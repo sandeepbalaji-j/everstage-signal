@@ -4,7 +4,6 @@ import {
   ALL_SIGNALS_SEED,
   NOW,
   SEEDED_DISCLOSURES,
-  SIGNAL_LEDGER,
   getDealById,
 } from "../data";
 import type { Disclosure, DisclosureChoice, DismissalReason, Signal } from "../data";
@@ -24,7 +23,7 @@ import type { Disclosure, DisclosureChoice, DismissalReason, Signal } from "../d
  *     while Narmada — taken on twelve days ago — is already escalated. A
  *     button that manufactured that effect would tell a reviewer the timer is
  *     a prop.
- *   - Dismissing a signal removes it from her list and moves the trust ledger.
+ *   - Dismissing a signal removes it from her list.
  *   - Sending the draft, editing a CRM write, and accepting a change all stick.
  *
  * Everything is in memory. Reloading resets to 20 February, which is the point
@@ -107,7 +106,6 @@ type Store = {
   resolveSignal: (signal: Signal) => Signal;
   /** Signals on a deal that the rep has not dismissed. */
   liveSignalsFor: (dealId: string, asOf?: string) => Signal[];
-  ledger: { shown: number; confirmedUseful: number; dismissed: number };
   writeValue: (writeId: string, fallback: string) => string;
 };
 
@@ -182,14 +180,6 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         )
           .map(resolveSignal)
           .sort((a, b) => b.detectedAt.localeCompare(a.detectedAt)),
-      ledger: {
-        shown: SIGNAL_LEDGER.shown,
-        confirmedUseful: SIGNAL_LEDGER.confirmedUseful,
-        dismissed:
-          SIGNAL_LEDGER.shown -
-          SIGNAL_LEDGER.confirmedUseful +
-          Object.keys(state.dismissed).length,
-      },
       writeValue: (writeId, fallback) => state.crmEdits[writeId] ?? fallback,
     };
   }, [state]);

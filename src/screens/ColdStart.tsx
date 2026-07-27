@@ -3,10 +3,10 @@
  * WEEK ONE — #/rep/coldstart
  *
  * Every other screen in this build is set on 20–23 February, with nine weeks
- * of calls behind it and a trust ledger reading 24 shown, 21 useful. That is
+ * of calls behind it and twenty-four signals already shown. That is
  * the product after it has earned something, and it is the easy case.
  *
- * This is the hard one. No call history, nothing written, no ledger, and a rep
+ * This is the hard one. No call history, nothing written, and a rep
  * who has been told by three previous vendors that the CRM would fill itself
  * in. What the product does in this state is the whole of assumption four —
  * a rep will tolerate visibility she controls — because there is nothing here
@@ -52,7 +52,7 @@ export default function ColdStart() {
           <h1 className="t-display">Week one</h1>
           <p className="band__lede">
             You connected your calendar and your call recording on Monday.
-            There is no history, no ledger, and nothing written yet.
+            There is no history and nothing written yet.
           </p>
         </div>
       </header>
@@ -86,10 +86,6 @@ export default function ColdStart() {
             After your first recorded call, one field. Next Step, in your own
             words from the call, shown to you before it is saved and editable in
             place. Not fourteen fields, not a summary paragraph, and not a risk.
-          </p>
-          <p className="cold__p">
-            The ledger in the sidebar starts at zero and counts up from real
-            use. 
           </p>
         </section>
       </div>

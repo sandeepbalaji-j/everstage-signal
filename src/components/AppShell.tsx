@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { useApp } from "../state/AppState";
 import TopBar from "./TopBar";
 
 /**
@@ -7,7 +6,8 @@ import TopBar from "./TopBar";
  *
  * A conventional left sidebar, which is what a dense multi-product application
  * has. Products, then the sections within Signal nested under it, then the
- * trust ledger, and the tour link and persona switch pinned to the foot.
+ * account block — help, the guided tour and the persona switch — pinned to the
+ * foot.
  *
  * PHASE 34 ADDS A TOP BAR, which reverses this file's original claim that there
  * is no top bar at all. The reversal is narrower than it looks and the original
@@ -25,19 +25,18 @@ import TopBar from "./TopBar";
  * So the two edges split by KIND. The sidebar answers "where can I go"; the
  * top bar answers "who am I and what changed". See TopBar.tsx.
  *
- * THE LEDGER MOVED UP. It used to be pinned to the foot with the tour and the
- * persona switch, which clumped every non-navigation item into the bottom
- * quarter and left the middle of the sidebar empty — the exact failure Phase 19
- * diagnosed, reintroduced by the fix for it. The ledger is about Signal, so it
- * now follows Signal's sections directly, and only the account block is pinned.
+ * PHASE 39 REMOVED THE SIGNAL LEDGER. It was a three-row count of signals
+ * shown, useful and dismissed, sitting under Signal's sections since Phase 19.
+ * Two things went with it, and they were only ever there to serve it: the
+ * `weekOne` flag, which zeroed the counts on `/rep/coldstart` so the sidebar
+ * did not read 24 / 21 / 3 beside a screen saying there is no history yet, and
+ * this file's dependency on the store. The shell no longer reads app state at
+ * all — it takes a persona and a route and renders chrome.
  *
  * It sits on --canvas rather than near-black. Dark chrome made it the loudest
  * thing on screen, and the loudest thing on screen should be the deal that
  * needs a decision. A warm surface one step off the sheet with a rule down its
  * right edge separates it perfectly well.
- *
- * The trust ledger is IN the navigation rather than buried on the correction
- * screen, because a precision figure nobody looks at is not precision.
  *
  * The other three products are visible because they establish the positioning,
  * and visibly inert because faking destinations for them would be worse than
@@ -94,8 +93,6 @@ export default function AppShell({
   onStartTour: () => void;
   children: ReactNode;
 }) {
-  const { ledger } = useApp();
-
   /*
    * A sub-nav exists to let you choose between sections. One section is not a
    * choice, so below two the row does not render at all and Signal itself
@@ -108,22 +105,6 @@ export default function AppShell({
   const sections = NAV[persona];
   const hasSubNav = sections.length > 1;
   const productPath = sections[0]?.path ?? "/rep/pipeline";
-
-  /*
-   * WEEK ONE TAKES THE CHROME WITH IT.
-   *
-   * The cold start says "the ledger starts at zero and counts up from real
-   * use" while the sidebar beside it read 24 / 21 / 3 — the screen arguing
-   * with itself, in the one place this product cannot afford to. On that route
-   * the ledger has genuinely counted nothing, so it shows nothing.
-   *
-   * This is the whole of the "fixture toggle": one route that puts the shell
-   * into the state its own copy describes. It is not a clock and it does not
-   * simulate elapsed time, which is the thing this build has refused since
-   * Phase 12 — it just declines to show a history the screen has already said
-   * does not exist.
-   */
-  const weekOne = route === "/rep/coldstart";
 
   return (
     <div className={`shell${presenting ? " shell--presenting" : ""}`}>
@@ -173,30 +154,6 @@ export default function AppShell({
               </div>
             ) : null}
           </div>
-
-          {/* The ledger belongs to Signal, so it follows Signal's sections
-              rather than being pinned to the foot with the account controls.
-              Pinning it there put every non-navigation item in the bottom
-              quarter and left the middle of the sidebar empty, which is the
-              failure Phase 19 was written to fix. */}
-          <dl className="trust" aria-label="Signal ledger">
-            <div className="trust__head">
-              <dt className="trust__caption">Signal ledger</dt>
-              <dd className="trust__caption-note" />
-            </div>
-            <div className="trust__row">
-              <dt>Signals shown</dt>
-              <dd>{weekOne ? 0 : ledger.shown}</dd>
-            </div>
-            <div className="trust__row">
-              <dt>Useful to you</dt>
-              <dd>{weekOne ? 0 : ledger.confirmedUseful}</dd>
-            </div>
-            <div className="trust__row">
-              <dt>Dismissed</dt>
-              <dd>{weekOne ? 0 : ledger.dismissed}</dd>
-            </div>
-          </dl>
 
           {/* Pinned to the foot: help, the tour, and who you are looking as.
               The persona switch stays HERE rather than moving into the top

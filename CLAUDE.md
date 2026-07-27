@@ -467,6 +467,77 @@ fixtures was checked arithmetically, not eyeballed.
 
 ## Phase log
 
+- **Phase 39 — THE SIGNAL LEDGER GOES, AND THE STAT TILES GET AN EDGE.**
+
+  **The ledger is removed, and it had two renderings, not one.** The visible one
+  was the three-row block in the sidebar — signals shown, useful to you,
+  dismissed. The second was on the correction screen under "Since you started
+  using this", which is where Phase 7 originally put it before Phase 8 lifted a
+  copy into the shell. A `tsc` error found the second one after the first was
+  removed; a grep had missed it.
+
+  **Four things went with it, and each was only ever there to serve it:**
+  - the `weekOne` flag in `AppShell`, which zeroed the counts on
+    `/rep/coldstart` so the sidebar did not read 24 / 21 / 3 beside a screen
+    saying there is no history yet. **`AppShell` no longer reads app state at
+    all** — it takes a persona and a route and renders chrome;
+  - `store.ledger` in `AppState`, which nothing consumed once both renderings
+    were gone, and the `SIGNAL_LEDGER` import that fed it;
+  - two sentences that pointed at something no longer on screen: the cold
+    start's "The ledger in the sidebar starts at zero and counts up from real
+    use", and the correction's "…and the ledger on the left has moved";
+  - 124 lines of `.trust` and `.ledger` CSS across `ledger.css` and
+    `screens.css`.
+
+  **`SIGNAL_LEDGER` SURVIVES IN ONE PLACE, deliberately.** `Comparison.tsx`
+  reads it for the line "Across Priya's book so far: 24 signals shown, 21 she
+  confirmed were worth reading." That is a sentence making a precision argument,
+  not the ledger component, and deleting it would remove a claim rather than a
+  panel. If the ledger is ever meant to be gone in the fullest sense, that line
+  is the last thing to remove.
+
+  **A NOTE ON HOW THE CSS WAS REMOVED, because the first attempt was wrong.** A
+  script that parsed selector lists to strip `.trust` and `.ledger` from shared
+  rules **split comment prose on its commas** and turned sentences into
+  selectors — `/* The trust ledger. Label and figure on one line,` became a rule
+  head. The build still passed, because CSS parsers discard what they cannot
+  read. It was reverted and done with literal, verified string replacements
+  instead. **A CSS edit that survives `vite build` has not been checked**; brace
+  balance and the diff itself are the check.
+
+  **THE STAT TILES WERE WHITE PANELS ON A WHITE BAND**, which is the whole
+  diagnosis of why they read as weak. `.band` is `--paper`, so three `--paper`
+  tiles on it had no fill difference against their own ground, and a 10%-alpha
+  hairline plus a single-layer shadow were carrying the entire job. Every other
+  panel in the system reads because it sits on `--canvas`; these had nothing to
+  sit against.
+
+  The fix is not a heavier tile but one fewer object: **the strip is the panel
+  and the tiles are cells in it.** One border instead of three, hairline
+  dividers between the figures, and equal columns from `1fr` tracks — so
+  `₹11.2Cr` and `3` occupy the same width. Phase 34 wanted that ("they are a
+  set and they measure the same book, so they share a width") and got it with a
+  `min-width` the widest cell then overran. Measured after: 128 · 128 · 128.
+
+  Two deliberate deviations, both stated. The outer edge is `--rule-column`
+  rather than `--rule-hair`, because the Cockpit panel recipe assumes a panel on
+  `--canvas` and this one is on `--paper` — a border nobody can see is the bug
+  being fixed. And the interior rules are not the column rules the system bans:
+  that ban is about ruled TABLES, where padding and alignment already hold
+  columns apart over many rows. Two figures side by side in one strip have no
+  rows to be held apart by.
+
+  **What the removal cost, stated rather than hidden.** Priya has one section,
+  so her sidebar is now Signal, a gap, and the pinned account block. That is the
+  conventional shape — nav at the top, account at the foot — but it is more
+  empty than Phase 19 left it, and Phase 19's own lesson was that a sidebar
+  carrying less information than the space it occupies is the thing to fix. If
+  anything is ever added back there, that is the reasoning to weigh it against.
+
+  Verified: standalone rebuilt at 673 kB and driven from `file://`; the guided
+  tour unchanged end to end; brace balance clean in both stylesheets; CSS 150.2
+  → 149.8 kB.
+
 - **Phase 38 — THE GUIDED TOUR.** The seven steps already existed and almost
   nobody met them in order, because the only way in was an underlined text link
   in the sidebar foot labelled "Walk through the story". A reviewer opening the

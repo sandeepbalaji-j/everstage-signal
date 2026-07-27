@@ -41,7 +41,7 @@ export default function SignalCorrection({
   signalId: string;
   onNext?: () => void;
 }) {
-  const { dispatch, state, ledger } = useApp();
+  const { dispatch, state } = useApp();
   const signal = getSignalById(signalId);
   const deal = signal ? getDealById(signal.dealId) : undefined;
   const account = signal ? getAccountForDeal(signal.dealId) : undefined;
@@ -185,8 +185,8 @@ export default function SignalCorrection({
         <div className="disclose__confirm">
           {alreadyDismissed ? (
             <p className="disclose__confirm-note">
-              Dismissed. It is off your list, the rule above is live on{" "}
-              {account.name}, and the ledger on the left has moved.
+              Dismissed. It is off your list and the rule above is live on{" "}
+              {account.name}.
             </p>
           ) : (
             <>
@@ -211,28 +211,6 @@ export default function SignalCorrection({
         </div>
       </section>
 
-      {/* ------------------------------------------------------- the ledger */}
-      <section className="correction__section">
-        <h2 className="correction__section-title">Since you started using this</h2>
-        <p className="correction__note">
-          Your numbers, not ours. 
-        </p>
-
-        <div className="ledger">
-          <div className="ledger__row">
-            <span>Signals shown</span>
-            <span className="ledger__count">{ledger.shown}</span>
-          </div>
-          <div className="ledger__row">
-            <span>Confirmed useful by you</span>
-            <span className="ledger__count">{ledger.confirmedUseful}</span>
-          </div>
-          <div className="ledger__row ledger__row--total">
-            <span>Dismissed, including this one</span>
-            <span className="ledger__count">{ledger.dismissed}</span>
-          </div>
-        </div>
-      </section>
       </aside>
       </div>
 

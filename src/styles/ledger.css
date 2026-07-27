@@ -231,36 +231,6 @@
   border-top: 1px solid var(--rule-hair);
 }
 
-/* The trust ledger. Label and figure on one line, mono and tabular, so three
-   counts read as a column of figures rather than three sentences. */
-.trust {
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0 var(--space-3);
-}
-
-.trust__row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.trust dt {
-  font-size: var(--text-caption);
-  letter-spacing: var(--text-caption--letter-spacing);
-  color: var(--ink-muted);
-}
-
-.trust dd {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-
 .tour-entry {
   margin: 0;
   padding: 0 var(--space-3);
@@ -1663,13 +1633,6 @@
   line-height: var(--text-lede--line-height);
   letter-spacing: var(--text-lede--letter-spacing);
   font-weight: 500;
-  color: var(--ink);
-}
-
-.ledger__count {
-  font-family: var(--font-mono);
-  font-size: var(--text-mono-lg);
-  font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 
@@ -3412,10 +3375,6 @@
   gap: var(--space-4);
   padding-top: var(--space-4);
   border-top: 1px solid var(--rule-hair);
-}
-
-.trust {
-  padding: 0 var(--space-2);
 }
 
 .tour-entry {
@@ -5250,7 +5209,6 @@
 .team__head,
 .th,
 .timeline__meta,
-.trust dt,
 .week__row-edited,
 .week__untouched,
 .writes__accepted,
@@ -5299,7 +5257,6 @@
 .followup__unsourced,
 .held__note,
 .held__reason,
-.ledger__row,
 .option__sub,
 .pipeline__decide,
 .pipeline__group-note,
@@ -5342,7 +5299,6 @@
 .did__when,
 .fields__now, .fields__was,
 .held__detected,
-.ledger__count,
 .pipeline__amount,
 .pipeline__amount, .pipeline__close, .pipeline__meeting,
 .pipeline__close,
@@ -5370,7 +5326,6 @@
 .team__row > .team__figure:nth-child(3),
 .timeline__date,
 .timeline__entry--gap .timeline__body,
-.trust dd,
 .week__day-label,
 .week__row-meta {
   line-height: var(--text-mono--line-height);
@@ -5395,7 +5350,6 @@
 }
 
 /* mono-lg — 5 selectors */
-.ledger__count,
 .pipeline__open,
 .t-mono-lg,
 .team__figure,
@@ -5660,43 +5614,10 @@
 }
 
 /* ---- 6 · the sidebar, rebalanced ------------------------------------------
-   The ledger moved out of the pinned foot and up under the navigation it
-   belongs to, so the sidebar reads top-down instead of clumping every
-   non-navigation item into the bottom quarter with a void above it.
+   Phase 39 removed the Signal ledger that used to sit here, under the
+   navigation it belonged to. The sidebar is navigation and the account block
+   now, and nothing else.
    ------------------------------------------------------------------------ */
-
-.trust {
-  gap: var(--space-1-5);
-  padding: var(--space-4) var(--space-3);
-  border: 1px solid var(--rule-hair);
-  border-radius: var(--radius-md);
-  background: var(--canvas);
-}
-
-.trust__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-1);
-}
-
-.trust__caption {
-  font-size: var(--text-section);
-  line-height: var(--text-section--line-height);
-  letter-spacing: var(--text-section--letter-spacing);
-  font-weight: var(--text-section--font-weight);
-  text-transform: uppercase;
-  color: var(--ink-secondary);
-}
-
-.trust__caption-note {
-  margin: 0;
-  font-size: var(--text-caption);
-  line-height: var(--text-caption--line-height);
-  letter-spacing: var(--text-caption--letter-spacing);
-  color: var(--ink-muted);
-}
 
 .nav-item--quiet {
   font-size: var(--text-caption);
@@ -6918,4 +6839,93 @@
   .tour__next:active {
     transform: none;
   }
+}
+
+/* ============================================================================
+   PHASE 39 · THE LEDGER GOES, AND THE STAT TILES GET AN EDGE
+   ========================================================================== */
+
+/* ---- 1 · the stat strip ---------------------------------------------------
+   THE TILES WERE WHITE PANELS ON A WHITE BAND, and that is the whole diagnosis.
+   `.band` is --paper, so three `--paper` tiles on it had no fill difference to
+   separate them from their own ground — a 10%-alpha hairline and a single-layer
+   shadow were carrying the entire job, and at that alpha on that ground they
+   were not carrying it. Every panel elsewhere in the system reads because it
+   sits on --canvas; these had nothing to sit against.
+
+   Two ways out: give the tiles a ground, or stop pretending they are three
+   objects. The second is better and it is also truer — Open, Need you and Held
+   back are one reading of one book, taken at one moment. They are a strip.
+
+   So the strip is the panel and the tiles are cells in it: ONE confident border
+   instead of three faint ones, hairline dividers between the figures, and equal
+   columns from `1fr` tracks so a four-character money value and a single digit
+   occupy the same width. Phase 34 wanted that ("they are a set and they measure
+   the same book, so they share a width") and got it with a `min-width` that the
+   widest cell then overran.
+
+   The outer edge is --rule-column rather than --rule-hair, and that is the one
+   place this deviates from the Cockpit panel recipe. The recipe assumes a panel
+   on --canvas, where a hair reads. On --paper it does not, and a border nobody
+   can see is the bug being fixed.
+
+   The interior rules are not the column rules the system bans: that ban is
+   about ruled TABLES, where padding and alignment already hold columns apart
+   over many rows. Two figures side by side in one strip have no rows to be held
+   apart by, and the divider is what makes them separate readings rather than
+   one run-on number.
+   ------------------------------------------------------------------------ */
+
+.band__stats {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  align-self: center;
+  margin: 0;
+  border: 1px solid var(--rule-column);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+}
+
+.band__stat {
+  display: grid;
+  align-content: center;
+  gap: 0;
+  min-width: 128px;
+  padding: var(--space-3) var(--space-5);
+  border: 0;
+  border-left: 1px solid var(--rule-hair);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+}
+
+/* The first cell has the panel's own edge to its left; a divider there would
+   double it. Same rule shape as `.crm__divide + .crm__row` in Phase 37. */
+.band__stat:first-child {
+  border-left: 0;
+}
+
+.band__stat dt {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  letter-spacing: var(--text-caption--letter-spacing);
+  font-weight: var(--text-caption--font-weight);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.band__stat dd {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-stat);
+  line-height: var(--text-stat--line-height);
+  letter-spacing: var(--text-stat--letter-spacing);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
 }

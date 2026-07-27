@@ -1127,48 +1127,6 @@
   color: var(--ink-body);
 }
 
-/* ---- the trust ledger -----------------------------------------------------
-   Plain counts in a column, because this is a number the rep should be able to
-   check rather than a score the product awards itself. No ring, no percentage
-   badge, no chart. It is a ledger and it looks like one.
-
-   Phase 8 lifts this into the app shell, where it belongs — a precision figure
-   that only appears on the screen about being wrong is a precision figure
-   nobody sees.
-   ------------------------------------------------------------------------- */
-
-.ledger {
-  display: grid;
-  gap: var(--space-2);
-  max-width: 42ch;
-}
-
-.ledger__row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--space-4);
-  align-items: baseline;
-  font-size: var(--text-secondary);
-  color: var(--ink-body);
-}
-
-.ledger__row--total {
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--hairline);
-  color: var(--ink-secondary);
-}
-
-.ledger__count {
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  color: var(--ink-body);
-  font-variant-numeric: tabular-nums;
-}
-
-.ledger__row--total .ledger__count {
-  color: var(--ink-secondary);
-}
-
 /* ----------------------------------------------------------------------------
    APP SHELL
 
