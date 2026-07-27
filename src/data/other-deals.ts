@@ -56,7 +56,7 @@ export const HALBERD_SEGMENTS: TranscriptSegment[] = [
     timestamp: "00:26:12",
     speakerId: "con-ortiz",
     speakerName: "Imran Shaikh",
-    text: "A mate of mine at Kavach runs Datamark for this — I've never used it myself. Anyway, the question is whether your alerts can route to a PagerDuty service or only to email.",
+    text: "A mate of mine at Kavach runs Datamark for this. I've never used it myself. Anyway, the question is whether your alerts can route to a PagerDuty service or only to email.",
   },
   {
     id: "seg-hal-03",
@@ -136,7 +136,7 @@ export const VANTAGE_EMAILS: EmailEvent[] = [
     fromName: "Priya Raghavan",
     toName: "Kavya Reddy",
     subject: "Pricing for the director review",
-    body: "Kavya — pricing attached, broken out the way you asked so the per-pipeline number is visible. Shout if your director wants it cut differently.",
+    body: "Kavya, pricing attached, broken out the way you asked so the per-pipeline number is visible. Shout if your director wants it cut differently.",
   },
   {
     id: "eml-van-02",
@@ -206,7 +206,7 @@ export const IRONVALE_EMAILS: EmailEvent[] = [
     fromName: "Nikhil Rao",
     toName: "Sanjay Pillai",
     subject: "Re: Plant 2 proposal",
-    body: "Thanks Sanjay. Fair warning — the whole platform team is on the Plant 2 migration until the 27th, so this will sit for a fortnight. Not a lack of interest.",
+    body: "Thanks Sanjay. Fair warning: the whole platform team is on the Plant 2 migration until the 27th, so this will sit for a fortnight. Not a lack of interest.",
   },
   {
     id: "eml-irc-02",
@@ -216,6 +216,6 @@ export const IRONVALE_EMAILS: EmailEvent[] = [
     fromName: "Sanjay Pillai",
     toName: "Nikhil Rao",
     subject: "Re: Plant 2 proposal",
-    body: "Understood — I'll leave it with you and pick it up after the 27th. Shout if anything changes.",
+    body: "Understood. I'll leave it with you and pick it up after the 27th. Shout if anything changes.",
   },
 ];

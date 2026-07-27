@@ -125,7 +125,7 @@ export default function ManagerTeam({
                       {getAccountForDeal(item.dealId)?.name}
                     </span>{" "}
                     <span className="team__item-reason">
-                      — {item.whatHappened}
+                      {item.whatHappened}
                     </span>
                   </button>
                 ))}

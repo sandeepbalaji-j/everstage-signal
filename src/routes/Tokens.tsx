@@ -253,7 +253,7 @@ export default function Tokens() {
         Development tool · not a screen in the prototype
       </p>
       <h1 className="mt-2 font-display text-display text-ink-display">
-        Everstage Signal — token specimen
+        Everstage Signal: token specimen
       </h1>
       <p className="mt-3 max-w-[74ch] text-lede text-ink-secondary">
         Direction: <strong className="font-medium text-ink-primary">Cockpit</strong>.
@@ -341,8 +341,8 @@ export default function Tokens() {
       </Section>
 
       <Section
-        title="Type — three voices"
-        note="Schibsted Grotesk carries mastheads and the two verdict figures on the comparison. Inter carries every title and all prose. IBM Plex Mono carries anything time-stamped or numeric, always with tabular figures. Hierarchy comes from size, weight, and space — never from colouring a word."
+        title="Type: three voices"
+        note="Schibsted Grotesk carries mastheads and the two verdict figures on the comparison. Inter carries every title and all prose. IBM Plex Mono carries anything time-stamped or numeric, always with tabular figures. Hierarchy comes from size, weight, and space, never from colouring a word."
       >
         {TYPE_SPECIMENS.map(({ token, voice, className, style, sample }) => (
           <div
@@ -366,8 +366,8 @@ export default function Tokens() {
       </Section>
 
       <Section
-        title="Colour — two rules, and they are the whole system"
-        note="One: colour marks where the user can ACT, never how bad something is. Two: --time is used only for elapsed and remaining time. Under Cockpit the accent is the teal, and it goes on the primary button, the selected option, the active nav item, an active filter chip, and a link — all five of which are places you can do something. Nothing diagnostic takes it. --time gets ink and a 1px rule; the wash exists for the two spans that genuinely need a ground behind them and is not a licence to chip every countdown. There is no red/amber/green health language anywhere, on any deal, any row, or any forecast category."
+        title="Colour: two rules, and they are the whole system"
+        note="One: colour marks where the user can ACT, never how bad something is. Two: --time is used only for elapsed and remaining time. Under Cockpit the accent is the teal, and it goes on the primary button, the selected option, the active nav item, an active filter chip, and a link. All five are places you can do something. Nothing diagnostic takes it. --time gets ink and a 1px rule; the wash exists for the two spans that genuinely need a ground behind them and is not a licence to chip every countdown. There is no red/amber/green health language anywhere, on any deal, any row, or any forecast category."
       >
         <div className="grid grid-cols-2 gap-10">
           <div>
@@ -382,7 +382,7 @@ export default function Tokens() {
             </button>
             <p className="mt-4 max-w-[46ch] text-secondary text-ink-secondary">
               Tab to it: the focus ring is the accent too, and it is the one
-              appearance that does not count — keyboard navigation has to be
+              appearance that does not count, because keyboard navigation has to be
               visible or it does not exist.
             </p>
           </div>
@@ -447,7 +447,7 @@ export default function Tokens() {
               --radius-sm
             </strong>
             <p className="text-secondary text-ink-secondary">
-              0px. Tables, sections, receipts, panels — everything structural.
+              0px. Tables, sections, receipts, panels, everything structural.
             </p>
           </div>
           <div className="min-h-24 rounded-input border border-hairline-strong p-4">

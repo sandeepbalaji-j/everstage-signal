@@ -79,7 +79,7 @@ export default function TourBar({
           aria-label="Collapse the tour"
           title="Collapse"
         >
-          <span aria-hidden="true">—</span>
+          <span className="tour__collapse-bar" aria-hidden="true" />
         </button>
       </div>
 

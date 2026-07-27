@@ -467,6 +467,66 @@ fixtures was checked arithmetically, not eyeballed.
 
 ## Phase log
 
+- **Phase 40 · NO EM DASHES IN THE COPY.** The em dash used as a dramatic pause
+  is the most recognisable tell that a sentence was machine-written, and this
+  prototype was full of them. Every one has been removed from what a reader
+  sees: **166 in rendered strings across 21 files, and the shipped bundle now
+  greps to zero.**
+
+  **The replacements are per instance, not a substitution.** A blind swap to
+  commas produces worse prose than the dashes did. Each case took the punctuation
+  its sentence actually wanted, and they fell into four groups:
+
+  - **Separators in titles and subjects** took a colon. Calendar entries
+    ("Anvaya / Sundaram: discovery"), email subjects ("Depots three and four:
+    next steps"), and the 22 opportunity names ("Sundaram Logistics: Observe").
+  - **Transcript verbatim became sentences**, because people speak in them.
+    "It breaks silently, the job reports success" is now two sentences. This is
+    the group to be most careful with, since the words are testimony.
+  - **CRM contact-role values took parentheses**: "Ravi Menon (Champion)". A
+    real CRM field would not use a dash there.
+  - **Prose took a full stop, a comma or a colon**, whichever the clause wanted.
+
+  **TWO USES WERE NOT COPY AT ALL and are now drawn in CSS.** The consequence
+  list bullet and the tour card's collapse control were both literal em-dash
+  characters in the markup. Neither is text: one is a bullet, one is a minimise
+  affordance. Drawing them removes two characters a screen reader had to be told
+  to ignore, and it means a sweep for em dashes returns only actual copy.
+
+  The consequence mark needed care. `.consequence` is a grid with a 12px marker
+  column, so a 1px-tall box lands hard against the top of the row, and it has to
+  sit at the optical middle of the FIRST line rather than centred in the row,
+  which would drift downwards as a sentence wraps to two and three lines. It is
+  computed as half a line box from the same two tokens the text uses. Measured
+  across all eleven rows: 1px off centre.
+
+  **THE RENAME BROKE A PARSER, and this is the thing to check first next time.**
+  `CrmRecord` displayed the account with `deal.name.split(" — ")[0]`. Renaming
+  22 deals from "X — Observe" to "X: Observe" left that split matching nothing,
+  so the panel would have read "Opportunity · Sundaram Logistics: Observe". A
+  copy change is a data change when any code parses the string.
+
+  **The byte-identical verbatims were re-verified, not assumed.** Three quotes
+  exist in more than one fixture: the 00:31:47 Sundaram line (transcript and
+  signal evidence), the Arka Datamark line (transcript and signal evidence), and
+  the 12 January internal-build line (transcript and retrieved facts). Every
+  replacement was applied across the whole of `src` rather than file by file, so
+  duplicates could not drift, and all three were checked afterwards.
+
+  **EN DASHES SURVIVE AND SHOULD.** Eight remain, all of them ranges: "8 Jan –
+  20 Feb", "21 Feb – 17 Mar", "0–100". A range en dash is correct typography and
+  reads as nothing but a range. It is not the tell.
+
+  **What was deliberately left.** 251 em dashes in code comments and 308 in this
+  file. Neither renders, and rewriting the reasoning attached to the code is a
+  much larger edit with a real risk of losing the argument in the process. If a
+  reviewer reading the source is a concern, the comments are the next pass, and
+  this file is the one after that.
+
+  Verified: a walk of every text node on all twelve routes returns zero em
+  dashes; the standalone bundle greps to zero; typecheck clean; the guided tour
+  unchanged end to end.
+
 - **Phase 39 — THE SIGNAL LEDGER GOES, AND THE STAT TILES GET AN EDGE.**
 
   **The ledger is removed, and it had two renderings, not one.** The visible one

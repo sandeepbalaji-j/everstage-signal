@@ -26,7 +26,7 @@ export const MANAGER_QUEUE: QueueItem[] = [
     dealId: "deal-sundaram",
     signalId: "sig-sun-competitor",
     whatHappened:
-      "A competitor was named on Friday's call, and it came from the VP who signs — someone Anvaya has never spoken to.",
+      "A competitor was named on Friday's call, and it came from the VP who signs, someone Anvaya has never spoken to.",
     recommendedIntervention:
       "Get in front of Shalini Verma. She's the economic buyer, she introduced the competitor, and she has never had a real conversation with us.",
     actions: ["Book time with Priya", "Draft intro to Shalini", "Not now"],

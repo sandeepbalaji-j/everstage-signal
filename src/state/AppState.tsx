@@ -132,7 +132,7 @@ function applyTime(disclosure: Disclosure, now: string): Disclosure {
   return {
     ...disclosure,
     choice: "escalated",
-    managerSees: "Escalated automatically — the window ran out.",
+    managerSees: "Escalated automatically. The window ran out.",
   };
 }
 

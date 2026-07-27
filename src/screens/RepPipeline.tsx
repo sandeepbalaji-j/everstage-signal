@@ -700,7 +700,7 @@ export default function RepPipeline({
       */}
       {held.length > 0 ? (
         <section className="held">
-          <h2 className="held__title">Held back this week — {held.length}</h2>
+          <h2 className="held__title">Held back this week · {held.length}</h2>
           <p className="held__note">
             Detected, and not worth interrupting you for. Shown so you can
             disagree.

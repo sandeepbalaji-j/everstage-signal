@@ -39,14 +39,14 @@ export const MERIDIAN_SIGNALS: Signal[] = [
       sourceLabel: "Sundaram call, 20 Feb",
       timestamp: "00:31:47",
       verbatim:
-        "Oh — one thing. Shalini asked me to look at one other option, just for due diligence. Cerebra, I think? Someone in her network uses them. I'm sure it's fine, I just have to be able to say we compared.",
+        "Oh, one thing. Shalini asked me to look at one other option, just for due diligence. Cerebra, I think? Someone in her network uses them. I'm sure it's fine, I just have to be able to say we compared.",
       speaker: "Ravi Menon",
       statedFact: null,
       callId: "call-sun-05",
       segmentId: "seg-05-12",
     },
     whyItMatters:
-      "The competitor came from Shalini, who signs — and she has never been on a call with you.",
+      "The competitor came from Shalini, who signs, and she has never been on a call with you.",
     suggestedAction:
       "Get twenty minutes with Shalini before the security review. Ravi can make the introduction.",
     confidence: "high",
@@ -176,7 +176,7 @@ export const MARGINAL_SIGNALS: Signal[] = [
       sourceLabel: "Arka call, 18 Feb",
       timestamp: "00:26:12",
       verbatim:
-        "A mate of mine at Kavach runs Datamark for this — I've never used it myself.",
+        "A mate of mine at Kavach runs Datamark for this. I've never used it myself.",
       speaker: "Imran Shaikh",
       statedFact: null,
       callId: "call-ark-01",
@@ -205,7 +205,7 @@ export const MARGINAL_SIGNALS: Signal[] = [
  * preset, never instead of one.
  */
 export const DISMISSAL_REASONS: { value: DismissalReason; label: string }[] = [
-  { value: "already_knew", label: "I already knew — handled it" },
+  { value: "already_knew", label: "I already knew, handled it" },
   { value: "misread_context", label: "Misread the context" },
   { value: "not_a_signal", label: "Not a real signal on this deal" },
 ];
@@ -237,7 +237,7 @@ export const TEAM_SIGNALS: Signal[] = [
         "Close Date has read 27 February since 6 January. Stage changed twice in that time.",
     },
     whyItMatters:
-      "The close date has said 27 February since 6 January while the stage moved twice — one of the two is wrong.",
+      "The close date has said 27 February since 6 January while the stage moved twice. One of the two is wrong.",
     suggestedAction:
       "Ask Ananya which date she would defend, then move whichever field is the lie.",
     confidence: "high",
@@ -290,7 +290,7 @@ export const TEAM_SIGNALS: Signal[] = [
       forecastHeldUntil: null,
       openedByManagerAt: null,
       managerSees:
-        "Sanjay dismissed this on 20 Feb — their whole platform team is on a plant migration until the 27th.",
+        "Sanjay dismissed this on 20 Feb. Their whole platform team is on a plant migration until the 27th.",
       dismissalReason: "already_knew",
       dismissalNote:
         "Their platform team is locked in the Plant 2 migration until the 27th. Nikhil told me on the 11th and put it in writing. Picking it back up the week after.",
@@ -372,14 +372,14 @@ export const SUPPRESSED_SIGNALS: SuppressedSignal[] = [
   {
     id: "sup-vantage",
     dealId: "deal-annapurna",
-    detected: "Silence since 14 Feb — no reply in nine days.",
+    detected: "Silence since 14 Feb, no reply in nine days.",
     notShown:
       "Kavya's automatic reply four minutes later said she was out until the 18th, and the thread has only been live one working day since.",
   },
   {
     id: "sup-ashcombe",
     dealId: "deal-vasant",
-    detected: "No reply since 12 Feb — eleven days.",
+    detected: "No reply since 12 Feb, eleven days.",
     notShown:
       "The last message on the thread is ours. They are waiting on the sandbox credentials, so the silence is on our side of the table.",
   },

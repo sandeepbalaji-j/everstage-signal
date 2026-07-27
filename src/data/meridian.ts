@@ -71,7 +71,7 @@ export const MERIDIAN_CALLS: CallRecord[] = [
   {
     id: "call-sun-05",
     dealId: "deal-sundaram",
-    title: "Technical follow-up — SSO and data residency",
+    title: "Technical follow-up: SSO and data residency",
     startedAt: "2026-02-20T13:00:00+00:00",
     durationMinutes: 41,
     attendeeIds: ["rep-raghavan", "con-ravi", "con-karthik"],
@@ -106,7 +106,7 @@ export const CALL_01_SEGMENTS: TranscriptSegment[] = [
     timestamp: "00:02:18",
     speakerId: "con-ravi",
     speakerName: "Ravi Menon",
-    text: "We run about four hundred pipelines into the warehouse. When one breaks, it breaks silently — the job reports success, the table just doesn't get the rows.",
+    text: "We run about four hundred pipelines into the warehouse. When one breaks, it breaks silently. The job reports success, the table just doesn't get the rows.",
   },
   {
     id: "seg-01-02",
@@ -122,7 +122,7 @@ export const CALL_01_SEGMENTS: TranscriptSegment[] = [
     timestamp: "00:11:52",
     speakerId: "con-ravi",
     speakerName: "Ravi Menon",
-    text: "We tried building this internally last year. Two engineers, one quarter. It failed — we could detect a job failing, but not a job succeeding with the wrong data, which is the one that actually hurts. I don't want to spend another quarter on it.",
+    text: "We tried building this internally last year. Two engineers, one quarter. It failed. We could detect a job failing, but not a job succeeding with the wrong data, which is the one that actually hurts. I don't want to spend another quarter on it.",
   },
   {
     id: "seg-01-04",
@@ -164,7 +164,7 @@ export const CALL_05_SEGMENTS: TranscriptSegment[] = [
     timestamp: "00:00:12",
     speakerId: "rep-raghavan",
     speakerName: "Priya Raghavan",
-    text: "Morning both. I've got the security questionnaire open — shall we work straight down it?",
+    text: "Morning both. I've got the security questionnaire open. Shall we work straight down it?",
   },
   {
     id: "seg-05-02",
@@ -188,7 +188,7 @@ export const CALL_05_SEGMENTS: TranscriptSegment[] = [
     timestamp: "00:06:10",
     speakerId: "rep-raghavan",
     speakerName: "Priya Raghavan",
-    text: "SAML 2.0, yes, and we have a certified Okta app in their catalogue. SCIM is in beta — I can get you onto it, but I'd rather be straight with you that it's beta than have it surprise you in month two.",
+    text: "SAML 2.0, yes, and we have a certified Okta app in their catalogue. SCIM is in beta. I can get you onto it, but I'd rather be straight with you that it's beta than have it surprise you in month two.",
   },
   {
     id: "seg-05-05",
@@ -196,7 +196,7 @@ export const CALL_05_SEGMENTS: TranscriptSegment[] = [
     timestamp: "00:09:55",
     speakerId: "con-karthik",
     speakerName: "Karthik Iyer",
-    text: "That's fine. What about group mapping — can an Okta group map to a role, or do we assign roles inside your product?",
+    text: "That's fine. What about group mapping? Can an Okta group map to a role, or do we assign roles inside your product?",
   },
   {
     id: "seg-05-06",
@@ -212,7 +212,7 @@ export const CALL_05_SEGMENTS: TranscriptSegment[] = [
     timestamp: "00:17:05",
     speakerId: "con-ravi",
     speakerName: "Ravi Menon",
-    text: "Good. Residency — we are under the DPDP Act now, so anything derived from their data needs to stay in India. Is that a region setting or a separate deployment?",
+    text: "Good. On residency, we are under the DPDP Act now, so anything derived from their data needs to stay in India. Is that a region setting or a separate deployment?",
   },
   {
     id: "seg-05-08",
@@ -236,7 +236,7 @@ export const CALL_05_SEGMENTS: TranscriptSegment[] = [
     timestamp: "00:27:40",
     speakerId: "rep-raghavan",
     speakerName: "Priya Raghavan",
-    text: "Metrics and schema only — row counts, null rates, freshness, distribution shape. No cell values ever leave. Retention on the metrics is thirteen months by default and configurable down.",
+    text: "Metrics and schema only: row counts, null rates, freshness, distribution shape. No cell values ever leave. Retention on the metrics is thirteen months by default and configurable down.",
   },
   {
     id: "seg-05-11",
@@ -244,7 +244,7 @@ export const CALL_05_SEGMENTS: TranscriptSegment[] = [
     timestamp: "00:30:20",
     speakerId: "con-karthik",
     speakerName: "Karthik Iyer",
-    text: "Last one from me — the audit log. Can we export it, and in what format? Our compliance team will want it in their SIEM.",
+    text: "Last one from me is the audit log. Can we export it, and in what format? Our compliance team will want it in their SIEM.",
   },
   {
     id: "seg-05-12",
@@ -252,7 +252,7 @@ export const CALL_05_SEGMENTS: TranscriptSegment[] = [
     timestamp: "00:31:47",
     speakerId: "con-ravi",
     speakerName: "Ravi Menon",
-    text: "Oh — one thing. Shalini asked me to look at one other option, just for due diligence. Cerebra, I think? Someone in her network uses them. I'm sure it's fine, I just have to be able to say we compared.",
+    text: "Oh, one thing. Shalini asked me to look at one other option, just for due diligence. Cerebra, I think? Someone in her network uses them. I'm sure it's fine, I just have to be able to say we compared.",
   },
   {
     id: "seg-05-13",
@@ -260,7 +260,7 @@ export const CALL_05_SEGMENTS: TranscriptSegment[] = [
     timestamp: "00:32:05",
     speakerId: "rep-raghavan",
     speakerName: "Priya Raghavan",
-    text: "Of course, totally normal. Right — Karthik, the audit log. Yes, exportable.",
+    text: "Of course, totally normal. Right. Karthik, the audit log. Yes, exportable.",
   },
   {
     id: "seg-05-14",
@@ -309,7 +309,7 @@ export const CALL_06_SEGMENTS: TranscriptSegment[] = [
     timestamp: "00:00:20",
     speakerId: "con-ravi",
     speakerName: "Ravi Menon",
-    text: "Shalini, this is Priya from Anvaya. Shalini runs engineering — she's been across the summary but not the detail.",
+    text: "Shalini, this is Priya from Anvaya. Shalini runs engineering. She's been across the summary but not the detail.",
   },
   {
     id: "seg-06-02",
@@ -317,7 +317,7 @@ export const CALL_06_SEGMENTS: TranscriptSegment[] = [
     timestamp: "00:01:35",
     speakerId: "con-sandra",
     speakerName: "Shalini Verma",
-    text: "Thanks for making the time. I've only got twenty minutes, so I'll be direct — Ravi's happy with the technical side, so I want to understand the commercial shape.",
+    text: "Thanks for making the time. I've only got twenty minutes, so I'll be direct. Ravi's happy with the technical side, so I want to understand the commercial shape.",
   },
   {
     id: "seg-06-03",
@@ -341,7 +341,7 @@ export const CALL_06_SEGMENTS: TranscriptSegment[] = [
     timestamp: "00:09:30",
     speakerId: "rep-raghavan",
     speakerName: "Priya Raghavan",
-    text: "There is — it's list price, so about thirty per cent more over the same period, and it doesn't carry the dedicated onboarding. Most teams your size take the term for that reason.",
+    text: "There is. It's list price, so about thirty per cent more over the same period, and it doesn't carry the dedicated onboarding. Most teams your size take the term for that reason.",
   },
   {
     id: "seg-06-06",
@@ -391,7 +391,7 @@ export const MERIDIAN_EMAILS: EmailEvent[] = [
     sentAt: "2026-02-21T09:12:00+00:00",
     fromName: "Ravi Menon",
     toName: "Priya Raghavan",
-    subject: "Re: SSO and residency — written answers",
+    subject: "Re: SSO and residency, written answers",
     body: "Perfect, thanks. Shalini can do Tuesday at 10 for the commercial piece. Twenty minutes is all she has.",
   },
   {
@@ -402,7 +402,7 @@ export const MERIDIAN_EMAILS: EmailEvent[] = [
     fromName: "Priya Raghavan",
     toName: "Ravi Menon",
     subject: "Checking in on the proposal",
-    body: "Hey Ravi, checking in on the proposal — any questions from Shalini?",
+    body: "Hey Ravi, checking in on the proposal. Any questions from Shalini?",
   },
   {
     id: "eml-mer-03",
@@ -412,7 +412,7 @@ export const MERIDIAN_EMAILS: EmailEvent[] = [
     fromName: "Priya Raghavan",
     toName: "Ravi Menon",
     subject: "Re: Checking in on the proposal",
-    body: "Hi Ravi — just floating this back up. Happy to jump on a call if it's easier than email. The 20 March pricing holds until then.",
+    body: "Hi Ravi, just floating this back up. Happy to jump on a call if it's easier than email. The 20 March pricing holds until then.",
   },
   {
     id: "eml-mer-04",
@@ -447,7 +447,7 @@ export const MERIDIAN_CALENDAR: CalendarEvent[] = [
   {
     id: "cal-mer-01",
     dealId: "deal-sundaram",
-    title: "Anvaya / Sundaram — discovery",
+    title: "Anvaya / Sundaram: discovery",
     startsAt: "2026-01-12T14:00:00+00:00",
     durationMinutes: 32,
     attendeeNames: ["Priya Raghavan", "Ravi Menon"],
@@ -455,7 +455,7 @@ export const MERIDIAN_CALENDAR: CalendarEvent[] = [
   {
     id: "cal-mer-02",
     dealId: "deal-sundaram",
-    title: "Anvaya / Sundaram — technical demo",
+    title: "Anvaya / Sundaram: technical demo",
     startsAt: "2026-01-19T15:00:00+00:00",
     durationMinutes: 55,
     attendeeNames: ["Priya Raghavan", "Ravi Menon", "Karthik Iyer"],
@@ -463,7 +463,7 @@ export const MERIDIAN_CALENDAR: CalendarEvent[] = [
   {
     id: "cal-mer-03",
     dealId: "deal-sundaram",
-    title: "Anvaya / Sundaram — POC kickoff",
+    title: "Anvaya / Sundaram: POC kickoff",
     startsAt: "2026-01-28T10:00:00+00:00",
     durationMinutes: 45,
     attendeeNames: ["Priya Raghavan", "Ravi Menon", "Karthik Iyer"],
@@ -471,7 +471,7 @@ export const MERIDIAN_CALENDAR: CalendarEvent[] = [
   {
     id: "cal-mer-04",
     dealId: "deal-sundaram",
-    title: "Anvaya / Sundaram — pilot review",
+    title: "Anvaya / Sundaram: pilot review",
     startsAt: "2026-02-11T15:30:00+00:00",
     durationMinutes: 38,
     attendeeNames: ["Priya Raghavan", "Ravi Menon"],
@@ -479,7 +479,7 @@ export const MERIDIAN_CALENDAR: CalendarEvent[] = [
   {
     id: "cal-mer-05",
     dealId: "deal-sundaram",
-    title: "Anvaya / Sundaram — SSO and data residency",
+    title: "Anvaya / Sundaram: SSO and data residency",
     startsAt: "2026-02-20T13:00:00+00:00",
     durationMinutes: 41,
     attendeeNames: ["Priya Raghavan", "Ravi Menon", "Karthik Iyer"],
@@ -487,7 +487,7 @@ export const MERIDIAN_CALENDAR: CalendarEvent[] = [
   {
     id: "cal-mer-06",
     dealId: "deal-sundaram",
-    title: "Anvaya / Sundaram — commercial review",
+    title: "Anvaya / Sundaram: commercial review",
     startsAt: "2026-02-24T10:00:00+00:00",
     durationMinutes: 18,
     attendeeNames: ["Priya Raghavan", "Ravi Menon", "Shalini Verma"],
@@ -633,8 +633,8 @@ export const MERIDIAN_PROPOSED_WRITES: ProposedCRMWrite[] = [
     id: "write-mer-03",
     dealId: "deal-sundaram",
     field: "Contact Roles",
-    previousValue: "Ravi Menon — Champion",
-    newValue: "Ravi Menon — Champion · Shalini Verma — Economic Buyer",
+    previousValue: "Ravi Menon (Champion)",
+    newValue: "Ravi Menon (Champion) · Shalini Verma (Economic Buyer)",
     sourceSignalId: "sig-sun-buyer-absent",
   },
 ];
@@ -676,7 +676,7 @@ export const MERIDIAN_RETRIEVED_FACTS: RetrievedFact[] = [
       sourceLabel: "Sundaram call, 12 Jan",
       timestamp: "00:11:52",
       verbatim:
-        "We tried building this internally last year. Two engineers, one quarter. It failed — we could detect a job failing, but not a job succeeding with the wrong data, which is the one that actually hurts.",
+        "We tried building this internally last year. Two engineers, one quarter. It failed. We could detect a job failing, but not a job succeeding with the wrong data, which is the one that actually hurts.",
       speaker: "Ravi Menon",
       statedFact: null,
       callId: "call-sun-01",
@@ -715,12 +715,12 @@ export const MERIDIAN_DRAFT_EMAIL: DraftEmail = {
   id: "draft-mer-01",
   dealId: "deal-sundaram",
   toName: "Ravi Menon",
-  subject: "SSO and residency, in writing — plus one ask",
+  subject: "SSO and residency, in writing, plus one ask",
   body: [
-    "Ravi — good call. Writing up the two that matter so you and Karthik have them in one place for the security review.",
-    "SSO: SAML 2.0, and we're a certified app in Okta's catalogue. Group-to-role mapping happens at the connection, so membership stays in Okta and nobody touches our admin screen after setup. SCIM provisioning is in beta — I'd rather you hear that from me now than find it in month two.",
-    "Data residency: the region is set at workspace creation, Mumbai for India, and it isn't migratable afterwards. That makes it a day-one decision rather than a later one. Only metrics and schema leave your network — row counts, null rates, freshness, distribution shape. No cell values, ever. Retention is thirteen months by default and we can take it down.",
-    "One ask. Back in January you said the fiscal year starts in July and you wanted this live and proven before then. If that's still the shape of it, it's worth putting twenty minutes with Shalini in the diary in the next fortnight — not a demo, but so she can put the residency and retention questions to us directly ahead of the security review instead of getting them second-hand. It is the single fastest way to keep a July start realistic.",
+    "Ravi, good call. Writing up the two that matter so you and Karthik have them in one place for the security review.",
+    "SSO: SAML 2.0, and we're a certified app in Okta's catalogue. Group-to-role mapping happens at the connection, so membership stays in Okta and nobody touches our admin screen after setup. SCIM provisioning is in beta. I'd rather you hear that from me now than find it in month two.",
+    "Data residency: the region is set at workspace creation, Mumbai for India, and it isn't migratable afterwards. That makes it a day-one decision rather than a later one. Only metrics and schema leave your network: row counts, null rates, freshness, distribution shape. No cell values, ever. Retention is thirteen months by default and we can take it down.",
+    "One ask. Back in January you said the fiscal year starts in July and you wanted this live and proven before then. If that's still the shape of it, it's worth putting twenty minutes with Shalini in the diary in the next fortnight. Not a demo, but so she can put the residency and retention questions to us directly ahead of the security review instead of getting them second-hand. It is the single fastest way to keep a July start realistic.",
   ],
   signOff: "Priya",
   draftedAt: "2026-02-20T13:44:00+00:00",

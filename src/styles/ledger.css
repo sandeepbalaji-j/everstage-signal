@@ -6929,3 +6929,31 @@
   color: var(--ink);
   white-space: nowrap;
 }
+
+/* ---- 2 · two marks that were em-dash CHARACTERS ---------------------------
+   The consequence list bullet and the tour card's collapse affordance were
+   both literal "—" in the markup. Neither is text: one is a bullet, one is a
+   minimise control. Drawing them removes two characters a screen reader had to
+   be told to ignore, and it means a sweep for em dashes in the copy returns
+   only actual copy.
+   ------------------------------------------------------------------------ */
+
+/* `.consequence` is a grid with a 12px marker column, so the mark is a grid
+   item and a 1px-tall box lands hard against the top of the row. It has to be
+   pushed to the optical middle of the FIRST line specifically — not centred in
+   the row, which would drift down as the sentence wraps to two and three
+   lines. Half a line box, computed from the same two tokens the text uses. */
+.consequence__mark {
+  align-self: start;
+  width: 10px;
+  height: 1px;
+  margin-top: calc(var(--text-secondary--line-height) * var(--text-secondary) / 2);
+  background: var(--rule-strong);
+}
+
+.tour__collapse-bar {
+  display: block;
+  width: 10px;
+  height: 1px;
+  background: currentcolor;
+}

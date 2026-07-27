@@ -135,8 +135,8 @@ export default function SignalCorrection({
               On {account.name}, a competitor named by a technical evaluator no
               longer surfaces on its own.
               <span className="rule__scope">
-                Scoped to this account only. Named by {dunne.name} —{" "}
-                {dunne.title}, and the person who signs — it still will, at the
+                Scoped to this account only. Named by {dunne.name},{" "}
+                {dunne.title}, and the person who signs, it still will, at the
                 same confidence as before.
               </span>
             </p>
@@ -176,7 +176,7 @@ export default function SignalCorrection({
             <span className="rule__label">What does not change</span>
             <p className="rule__body">
               Nothing on your other {otherDeals} deals. This is a rule about{" "}
-              {ortiz.name} on {account.name} — not a rule about engineers, and
+              {ortiz.name} on {account.name}. Not a rule about engineers, and
               not a rule about your book.
             </p>
           </div>

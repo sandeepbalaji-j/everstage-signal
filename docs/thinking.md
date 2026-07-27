@@ -1,4 +1,4 @@
-# Everstage Signal — the written argument
+# Everstage Signal: the written argument
 
 The five questions the brief asks, answered in prose.
 
@@ -45,7 +45,7 @@ of them asks the person holding the information to absorb the cost of moving it.
 ### What actually failed
 
 The convenient diagnosis is that the CRM was incomplete. On Meridian it was not.
-Negotiation, Commit, $72,000, close date 20 March — accurate on 14 February, and
+Negotiation, Commit, $72,000, close date 20 March. Accurate on 14 February, and
 still accurate on 17 March. The record was not wrong. It was old in the one place
 that mattered.
 

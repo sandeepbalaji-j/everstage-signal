@@ -119,8 +119,8 @@ export default function Gallery() {
   return (
     <div className="mx-auto max-w-[960px] px-8 pb-16">
       <Row
-        title="Receipt — call"
-        note="The signature component. A 1px rule in a mid grey, not a 4px coloured border: the difference between evidence and a generic callout. Expandable, inline, never a modal — the mundanity of the audit-log question either side of the quote is the argument for how it was missed."
+        title="Receipt: call"
+        note="The signature component. A 1px rule in a mid grey, not a 4px coloured border: the difference between evidence and a generic callout. Expandable, inline, never a modal. The mundanity of the audit-log question either side of the quote is the argument for how it was missed."
       >
         <div className="max-w-[62ch]">
           <Receipt evidence={competitor.evidence} />
@@ -128,7 +128,7 @@ export default function Gallery() {
       </Row>
 
       <Row
-        title="Receipt — the other three variants"
+        title="Receipt: the other three variants"
         note="Email carries a verbatim and a span. Calendar and CRM have no sentence to quote, so they render a stated fact in the same slot against the same rule. The receipt reads identically whatever it is made of."
       >
         <div className="grid gap-8 max-w-[62ch]">
@@ -142,7 +142,7 @@ export default function Gallery() {
 
       <Row
         title="Signal card"
-        note="Headline is whyItMatters — plain sentence, medium weight, no badge and no colour. Then the receipt, then the suggested action, then the actions behind a hairline. No score, no status chip, no accent bar, and no card inside the card."
+        note="Headline is whyItMatters: a plain sentence, medium weight, no badge and no colour. Then the receipt, then the suggested action, then the actions behind a hairline. No score, no status chip, no accent bar, and no card inside the card."
       >
         <div className="grid gap-4 max-w-[62ch]">
           <SignalCard
@@ -159,7 +159,7 @@ export default function Gallery() {
       </Row>
 
       <Row
-        title="Signal card — medium confidence"
+        title="Signal card: medium confidence"
         note="The marginal Arka signal renders in exactly the same component at exactly the same weight. The product does not know it is wrong, and dressing a medium-confidence signal differently would be the product pretending it does."
       >
         <div className="max-w-[62ch]">
@@ -189,7 +189,7 @@ export default function Gallery() {
 
       <Row
         title="Field"
-        note="Monospace on numbers, dates, and durations only. The before → after form strikes the old value through in secondary grey. An empty field is designed rather than blank — Sundaram's Competitor field has been empty for nine weeks and that emptiness is the point."
+        note="Monospace on numbers, dates, and durations only. The before → after form strikes the old value through in secondary grey. An empty field is designed rather than blank. Sundaram's Competitor field has been empty for nine weeks and that emptiness is the point."
       >
         <div className="grid grid-cols-4 gap-6 max-w-[62ch]">
           <Field label="Amount" value={formatMoney(meridian.amount)} mono />
@@ -209,7 +209,7 @@ export default function Gallery() {
 
       <Row
         title="Timeline"
-        note="A hairline circle for an event, a hairline diamond for a signal — never a coloured dot, never a glow. The silence renders as a break in the rail carrying one label, because on this deal the gap is the finding."
+        note="A hairline circle for an event, a hairline diamond for a signal, never a coloured dot and never a glow. The silence renders as a break in the rail carrying one label, because on this deal the gap is the finding."
       >
         <div className="max-w-[62ch]">
           <Timeline entries={rail} />
@@ -218,7 +218,7 @@ export default function Gallery() {
 
       <Row
         title="Avatar stack"
-        note="Initials only. Someone invited who did not come renders as a dashed, unfilled circle — the whole single-threaded problem visible in a 24px row."
+        note="Initials only. Someone invited who did not come renders as a dashed, unfilled circle, putting the whole single-threaded problem in a 24px row."
       >
         <div className="grid gap-4">
           <AvatarStack
@@ -232,7 +232,7 @@ export default function Gallery() {
               attendees={[
                 { id: sandra.id, initials: sandra.initials, name: sandra.name, absent: true },
               ]}
-              label={`${sandra.name} — invited to ${sandra.callsInvited}, attended none by 20 Feb`}
+              label={`${sandra.name}, invited to ${sandra.callsInvited}, attended none by 20 Feb`}
             />
           ) : null}
         </div>

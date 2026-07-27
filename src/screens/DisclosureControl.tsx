@@ -432,7 +432,7 @@ function EscalationClock({
         style={{ left: `${position}%` }}
       >
         {dismissed
-          ? "closes — no escalation"
+          ? "closes, no escalation"
           : escalated
             ? "escalates today"
             : `escalates ${formatMoment(escalatesAt)}`}
@@ -452,7 +452,7 @@ function Consequence({
 }) {
   return (
     <p className="consequence" style={{ "--i": index } as React.CSSProperties}>
-      <span className="consequence__mark">—</span>
+      <span className="consequence__mark" aria-hidden="true" />
       <span>
         {children}
         {meta ? <span className="consequence__meta">{meta}</span> : null}
@@ -560,7 +560,7 @@ export default function DisclosureControl({
                         escalatesAt
                       )}`}
                     >
-                      You have {windowLabel}, counted from the call — not from
+                      You have {windowLabel}, counted from the call, not from
                       now.
                     </Consequence>
                     <Consequence index={3}>
@@ -634,7 +634,7 @@ export default function DisclosureControl({
                       meta={`Held until ${formatDay(FORECAST_HELD_UNTIL)}`}
                     >
                       Your forecast is held at Commit for fourteen days while
-                      you work it — it stays there even if the deal moves.
+                      you work it, and it stays there even if the deal moves.
                     </Consequence>
                     <Consequence index={3}>
                       Framed as you asking for a VP-to-VP conversation, not as a

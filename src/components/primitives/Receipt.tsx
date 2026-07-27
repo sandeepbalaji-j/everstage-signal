@@ -87,7 +87,7 @@ export default function Receipt({
             )}
           </div>
           {evidence.speaker ? (
-            <div className="receipt__attribution">— {evidence.speaker}</div>
+            <div className="receipt__attribution">{evidence.speaker}</div>
           ) : null}
         </>
       )}

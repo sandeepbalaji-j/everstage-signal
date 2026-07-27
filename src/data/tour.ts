@@ -39,7 +39,7 @@ export const TOUR_INTRO = {
   eyebrow: "Everstage Signal",
   title: "Sundaram Logistics, ₹72,00,000, lost over nine weeks.",
   lede: "Every warning sign was sitting in a system Anvaya Observe already pays for. A competitor was named for four seconds at 00:31:47 on a Friday, and nobody heard it.",
-  body: "The tour follows that one deal from the call that produced the signal through to the manager's Monday morning. Nothing is locked while it runs — leave at any point and you are left where you stand.",
+  body: "The tour follows that one deal from the call that produced the signal through to the manager's Monday morning. Nothing is locked while it runs. Leave at any point and you are left where you stand.",
   meta: "Seven steps · about three minutes",
   start: "Start the guided tour",
   skip: "Explore on your own",
@@ -70,7 +70,7 @@ export const TOUR: TourStep[] = [
   {
     path: "/rep/signal/sig-sun-competitor/decide",
     label: "What happens with this",
-    note: "She chooses how this reaches Rohit and how soon — not whether. Her commission figure is the same under all three.",
+    note: "She chooses how this reaches Rohit and how soon, but not whether. Her commission figure is the same under all three.",
   },
   /* THE COMPARISON MOVES FOURTH, from last.
      Last assumed a reviewer who finishes. Reviewers skim, and this is the

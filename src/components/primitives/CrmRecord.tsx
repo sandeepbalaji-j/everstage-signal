@@ -90,7 +90,7 @@ export default function CrmRecord({
   return (
     <div className="crm">
       <p className="crm__title">
-        Opportunity · {deal.name.split(" — ")[0]}
+        Opportunity · {deal.name.split(":")[0]}
         {readOnly && rep ? <span className="crm__owner">{rep.name}</span> : null}
       </p>
 

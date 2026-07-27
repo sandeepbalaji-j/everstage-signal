@@ -212,7 +212,7 @@ function QueueRow({ item, index = 0 }: { item: QueueItem; index?: number }) {
             {disclosure?.dismissalNote ? (
               <blockquote className="queue__reason">
                 {disclosure.dismissalNote}
-                <span className="queue__reason-attribution">— {rep?.name}</span>
+                <span className="queue__reason-attribution">{rep?.name}</span>
               </blockquote>
             ) : null}
 
@@ -521,7 +521,7 @@ export default function ManagerQueue({ onNext }: { onNext?: () => void }) {
 
       <div className="payback__next">
         <Button variant="secondary" onClick={onNext}>
-          Switch back to Priya — when it gets one wrong
+          Switch back to Priya, when it gets one wrong
         </Button>
       </div>
     </main>

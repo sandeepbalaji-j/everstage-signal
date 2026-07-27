@@ -28,7 +28,7 @@ export default function AvatarStack({
           key={attendee.id}
           className={`avatar${attendee.absent ? " avatar--absent" : ""}`}
           title={
-            attendee.absent ? `${attendee.name} — invited, did not attend` : attendee.name
+            attendee.absent ? `${attendee.name}, invited, did not attend` : attendee.name
           }
         >
           {attendee.initials}
