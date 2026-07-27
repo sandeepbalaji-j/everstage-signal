@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Everstage Signal — screens</title>
+    <link rel="stylesheet" href="./src/styles/tokens.css" />
+    <link rel="stylesheet" href="./src/styles/components.css" />
+    <link rel="stylesheet" href="./src/styles/screens.css" />
+    <style>
+      /* Static mirror of src/screens/RepCapture.tsx and RepPayback.tsx.
+         Every visual rule comes from the same stylesheets the React screens
+         use; only the markup is written twice. Copy is lifted from src/data. */
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--surface-canvas);
+        color: var(--ink-body);
+        font-family: var(--font-sans);
+        font-size: var(--text-body);
+        line-height: var(--text-body--line-height);
+        letter-spacing: var(--text-body--letter-spacing);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .stage {
+        padding: var(--space-12) var(--space-8);
+      }
+
+      .stage__label {
+        margin: 0 0 var(--space-6);
+        font-family: var(--font-mono);
+        font-size: var(--text-mono);
+        color: var(--ink-secondary);
+      }
+
+      .stage--mobile {
+        display: flex;
+        justify-content: center;
+      }
+
+      .stage--desktop {
+        border-top: 1px solid var(--hairline);
+      }
+
+      /* Both reveal states are shown open, so a still screenshot can verify
+         what a tap produces. */
+      .capture__reveal[data-open="true"],
+      .option--open .option__reveal {
+        grid-template-rows: 1fr;
+      }
+
+      .option--open .option__title {
+        color: var(--ink-display);
+      }
+
+      .w-full {
+        width: 100%;
+      }
+
+      .text-left {
+        text-align: left;
+      }
+
+      button.w-full {
+        padding: 0;
+        border: 0;
+        background: none;
+        font-family: inherit;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ==================================================================
+         PHASE 3 — rep capture, mobile
+         ================================================================== -->
+    <div class="stage stage--mobile">
+      <div>
+        <p class="stage__label">
+          RepCapture · 390 × 844 · Fri 20 Feb, 4:47pm
+        </p>
+
+        <div class="device">
+          <div class="device__scroll">
+            <header class="capture__header">
+              <h1 class="capture__account">Meridian Logistics</h1>
+              <p class="capture__meta">41 min call · 1:00pm today</p>
+            </header>
+
+            <p class="capture__orientation">
+              Three things from this call you'll want to know about.
+            </p>
+
+            <div class="capture__signals">
+              <!-- 1. competitor_named — open on arrival -->
+              <article class="signal-card">
+                <button type="button" class="w-full text-left" aria-expanded="true">
+                  <h3 class="signal-card__headline">
+                    The competitor came from Sandra, who signs — and she has never
+                    been on a call with you.
+                  </h3>
+                </button>
+                <div class="capture__reveal" data-open="true">
+                  <div>
+                    <div class="signal-card__receipt">
+                      <div class="receipt">
+                        <div class="receipt__source">
+                          00:31:47 · Meridian call, 20 Feb
+                        </div>
+                        <div class="receipt__body">
+                          Oh — one thing. Sandra asked me to look at one other
+                          option, just for due diligence. Clarion, I think?
+                          Someone in her network uses them. I'm sure it's fine, I
+                          just have to be able to say we compared.
+                        </div>
+                        <div class="receipt__attribution">— Ravi Menon</div>
+                        <button class="receipt__expand" type="button">
+                          Show what was said around this
+                        </button>
+                      </div>
+                    </div>
+                    <p class="signal-card__action">
+                      Get twenty minutes with Sandra before the security review.
+                      Ravi can make the introduction.
+                    </p>
+                  </div>
+                </div>
+              </article>
+
+              <!-- 2. buyer_absent — collapsed -->
+              <article class="signal-card">
+                <button type="button" class="w-full text-left" aria-expanded="false">
+                  <h3 class="signal-card__headline">
+                    Five calls in, and the person who signs has been in the room
+                    for none of them.
+                  </h3>
+                  <span class="signal-card__summary">
+                    8 Jan – 20 Feb · Meridian contact roles
+                  </span>
+                </button>
+              </article>
+
+              <!-- 3. no_next_meeting — collapsed -->
+              <article class="signal-card">
+                <button type="button" class="w-full text-left" aria-expanded="false">
+                  <h3 class="signal-card__headline">
+                    Nothing is booked after this call. That has not happened since
+                    January.
+                  </h3>
+                  <span class="signal-card__summary">
+                    20 Feb · Meridian calendar
+                  </span>
+                </button>
+              </article>
+            </div>
+
+            <section class="capture__crm">
+              <button type="button" class="capture__crm-toggle" aria-expanded="true">
+                <span>CRM updated · 3 fields</span>
+                <span class="capture__crm-hint">Hide</span>
+              </button>
+              <div class="capture__reveal" data-open="true">
+                <div>
+                  <div class="capture__crm-writes">
+                    <div class="field">
+                      <span class="field__label">Competitor</span>
+                      <span class="field__value">
+                        <span class="field__previous">Empty</span>
+                        <span class="field__arrow">→</span>
+                        <span>Clarion</span>
+                      </span>
+                    </div>
+                    <div class="field">
+                      <span class="field__label">Next Step</span>
+                      <span class="field__value">
+                        <span class="field__previous">Follow up with Ravi</span>
+                        <span class="field__arrow">→</span>
+                        <span>Get Sandra Whitfield on a call before the security review</span>
+                      </span>
+                    </div>
+                    <div class="field">
+                      <span class="field__label">Contact Roles</span>
+                      <span class="field__value">
+                        <span class="field__previous">Ravi Menon — Champion</span>
+                        <span class="field__arrow">→</span>
+                        <span>Ravi Menon — Champion · Sandra Whitfield — Economic Buyer</span>
+                      </span>
+                    </div>
+                    <p class="capture__crm-note">
+                      Stage, forecast, probability, and close date were not
+                      touched. Those stay yours.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <footer class="capture__footer">
+            <button class="btn btn--primary" type="button">
+              Decide what happens next
+            </button>
+          </footer>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================================================================
+         PHASE 4 — rep payback, desktop
+         ================================================================== -->
+    <div class="stage stage--desktop">
+      <p class="stage__label">RepPayback · 1440 · Sat 21 Feb, 9:10am</p>
+
+      <main class="payback">
+        <header class="payback__header">
+          <h1 class="payback__title">Meridian Logistics</h1>
+          <p class="payback__subtitle">
+            Three things done while you were on other calls. All of them
+            editable, none of them sent.
+          </p>
+        </header>
+
+        <div class="payback__columns">
+          <div>
+            <section class="payback__section">
+              <div class="payback__section-head">
+                <h2 class="payback__section-title">Follow-up, drafted</h2>
+                <p class="payback__section-note">Not sent</p>
+              </div>
+
+              <div class="draft">
+                <div class="draft__meta">
+                  <div class="draft__line">
+                    <span class="draft__key">To</span>
+                    <span class="draft__value">Ravi Menon</span>
+                  </div>
+                  <div class="draft__line">
+                    <span class="draft__key">Subject</span>
+                    <span class="draft__value">
+                      SSO and residency, in writing — plus one ask
+                    </span>
+                  </div>
+                </div>
+
+                <div class="draft__body">
+                  <p>
+                    Ravi — good call. Writing up the two that matter so you and
+                    Karthik have them in one place for the security review.
+                  </p>
+                  <p>
+                    SSO: SAML 2.0, and we're a certified app in Okta's
+                    catalogue. Group-to-role mapping happens at the connection,
+                    so membership stays in Okta and nobody touches our admin
+                    screen after setup. SCIM provisioning is in beta — I'd rather
+                    you hear that from me now than find it in month two.
+                  </p>
+                  <p>
+                    Data residency: the region is set at workspace creation,
+                    Frankfurt for the EU, and it isn't migratable afterwards.
+                    That makes it a day-one decision rather than a later one.
+                    Only metrics and schema leave your network — row counts, null
+                    rates, freshness, distribution shape. No cell values, ever.
+                    Retention is thirteen months by default and we can take it
+                    down.
+                  </p>
+                  <p>
+                    One ask. Back in January you said the fiscal year starts in
+                    July and you wanted this live and proven before then. If
+                    that's still the shape of it, it's worth putting twenty
+                    minutes with Sandra in the diary in the next fortnight — not
+                    a demo, but so she can put the residency and retention
+                    questions to us directly ahead of the security review instead
+                    of getting them second-hand. It is the single fastest way to
+                    keep a July start realistic.
+                  </p>
+                  <p>Audit log schema to follow separately.</p>
+                  <p>Priya</p>
+                </div>
+
+                <div class="draft__actions">
+                  <button class="btn btn--primary" type="button">Send</button>
+                  <button class="btn btn--secondary" type="button">Edit</button>
+                  <button class="btn btn--ghost" type="button">Regenerate</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="payback__section">
+              <div class="payback__section-head">
+                <h2 class="payback__section-title">Written to the CRM</h2>
+                <p class="payback__section-note">
+                  Stage, forecast, probability and close date<br />
+                  were not touched. Those stay yours.
+                </p>
+              </div>
+
+              <div class="writes">
+                <div class="writes__row">
+                  <span class="writes__field">Competitor</span>
+                  <span class="writes__change">
+                    <span class="field__previous">Empty</span>
+                    <span class="field__arrow">→</span>
+                    Clarion
+                  </span>
+                  <button class="btn btn--ghost btn--compact" type="button">Edit</button>
+                </div>
+                <div class="writes__row">
+                  <span class="writes__field">Next Step</span>
+                  <span class="writes__change">
+                    <span class="field__previous">Follow up with Ravi</span>
+                    <span class="field__arrow">→</span>
+                    Get Sandra Whitfield on a call before the security review
+                  </span>
+                  <button class="btn btn--ghost btn--compact" type="button">Edit</button>
+                </div>
+                <div class="writes__row">
+                  <span class="writes__field">Contact Roles</span>
+                  <span class="writes__change">
+                    <span class="field__previous">Ravi Menon — Champion</span>
+                    <span class="field__arrow">→</span>
+                    Ravi Menon — Champion · Sandra Whitfield — Economic Buyer
+                  </span>
+                  <button class="btn btn--ghost btn--compact" type="button">Edit</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="payback__section">
+              <div class="payback__section-head">
+                <h2 class="payback__section-title">Before your next call</h2>
+                <p class="payback__section-note">
+                  Said on 12 January.<br />Never made it into the record.
+                </p>
+              </div>
+
+              <div class="facts">
+                <div class="facts__item">
+                  <p class="facts__summary">
+                    Ravi's reason for buying is not uptime. It is that he had to
+                    sit in a board meeting while the CFO explained the numbers
+                    were wrong.
+                  </p>
+                  <div class="receipt">
+                    <div class="receipt__source">00:06:44 · Meridian call, 12 Jan</div>
+                    <div class="receipt__body">
+                      The worst one was in November. The CFO presented a revenue
+                      chart to the board off a table that hadn't loaded in nine
+                      days. I had to sit there while he explained the numbers
+                      were wrong. That is not happening to me again.
+                    </div>
+                    <div class="receipt__attribution">— Ravi Menon</div>
+                    <button class="receipt__expand" type="button">
+                      Show what was said around this
+                    </button>
+                  </div>
+                </div>
+
+                <div class="facts__item">
+                  <p class="facts__summary">
+                    They already tried building it. If Sandra raises internal
+                    build as the cheaper option, Ravi has the answer and it is
+                    his own.
+                  </p>
+                  <div class="receipt">
+                    <div class="receipt__source">00:11:52 · Meridian call, 12 Jan</div>
+                    <div class="receipt__body">
+                      We tried building this internally last year. Two engineers,
+                      one quarter. It failed — we could detect a job failing, but
+                      not a job succeeding with the wrong data, which is the one
+                      that actually hurts.
+                    </div>
+                    <div class="receipt__attribution">— Ravi Menon</div>
+                    <button class="receipt__expand" type="button">
+                      Show what was said around this
+                    </button>
+                  </div>
+                </div>
+
+                <div class="facts__item">
+                  <p class="facts__summary">
+                    July is not a preference, it is a budget cycle. That is the
+                    reason a fortnight of delay costs them something, and it is
+                    Sandra's reason rather than Ravi's.
+                  </p>
+                  <div class="receipt">
+                    <div class="receipt__source">00:19:30 · Meridian call, 12 Jan</div>
+                    <div class="receipt__body">
+                      Our fiscal year starts in July. I want this live and proven
+                      before then, so it's a running cost in the new budget and
+                      not a new line item I have to defend.
+                    </div>
+                    <div class="receipt__attribution">— Ravi Menon</div>
+                    <button class="receipt__expand" type="button">
+                      Show what was said around this
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="payback__right">
+            <div class="payback__section-head">
+              <h2 class="payback__section-title">Nine weeks</h2>
+            </div>
+
+            <div class="timeline">
+              <div class="timeline__entry">
+                <div class="timeline__date">12 Jan</div>
+                <div class="timeline__rail"><div class="timeline__marker"></div></div>
+                <div class="timeline__body">
+                  Discovery<span class="timeline__meta">32 min</span>
+                </div>
+              </div>
+              <div class="timeline__entry">
+                <div class="timeline__date">19 Jan</div>
+                <div class="timeline__rail"><div class="timeline__marker"></div></div>
+                <div class="timeline__body">
+                  Technical demo<span class="timeline__meta">55 min</span>
+                </div>
+              </div>
+              <div class="timeline__entry">
+                <div class="timeline__date">28 Jan</div>
+                <div class="timeline__rail"><div class="timeline__marker"></div></div>
+                <div class="timeline__body">
+                  POC kickoff<span class="timeline__meta">45 min · not logged</span>
+                </div>
+              </div>
+              <div class="timeline__entry">
+                <div class="timeline__date">11 Feb</div>
+                <div class="timeline__rail"><div class="timeline__marker"></div></div>
+                <div class="timeline__body">
+                  Pilot review<span class="timeline__meta">38 min</span>
+                </div>
+              </div>
+              <div class="timeline__entry">
+                <div class="timeline__date">20 Feb</div>
+                <div class="timeline__rail"><div class="timeline__marker"></div></div>
+                <div class="timeline__body">
+                  Technical follow-up — SSO and data residency<span
+                    class="timeline__meta"
+                    >41 min · not logged</span
+                  >
+                </div>
+              </div>
+              <div class="timeline__entry">
+                <div class="timeline__date">20 Feb</div>
+                <div class="timeline__rail">
+                  <div class="timeline__marker timeline__marker--signal"></div>
+                </div>
+                <div class="timeline__body">
+                  The competitor came from Sandra, who signs — and she has never
+                  been on a call with you.
+                </div>
+              </div>
+              <div class="timeline__entry">
+                <div class="timeline__date">20 Feb</div>
+                <div class="timeline__rail">
+                  <div class="timeline__marker timeline__marker--signal"></div>
+                </div>
+                <div class="timeline__body">
+                  Five calls in, and the person who signs has been in the room for
+                  none of them.
+                </div>
+              </div>
+              <div class="timeline__entry">
+                <div class="timeline__date">20 Feb</div>
+                <div class="timeline__rail">
+                  <div class="timeline__marker timeline__marker--signal"></div>
+                </div>
+                <div class="timeline__body">
+                  Nothing is booked after this call. That has not happened since
+                    January.
+                </div>
+              </div>
+              <div class="timeline__entry timeline__entry--gap">
+                <div class="timeline__date"></div>
+                <div class="timeline__rail"><div class="timeline__marker"></div></div>
+                <div class="timeline__body">Nothing booked after this</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+
+    <!-- ==================================================================
+         PHASE 5 — disclosure control, desktop
+         All three options are rendered open so a still screenshot can verify
+         every consequence panel. In the app only the selected one is open.
+         ================================================================== -->
+    <div class="stage stage--desktop">
+      <p class="stage__label">DisclosureControl · 1440 · Fri 20 Feb, 4:52pm</p>
+
+      <main class="disclose">
+        <header class="disclose__header">
+          <h1 class="disclose__title">Meridian Logistics — what happens with this</h1>
+          <p class="disclose__subtitle">
+            You choose how this travels. It travels either way.
+          </p>
+        </header>
+
+        <div class="disclose__columns">
+          <div>
+            <div class="options">
+              <!-- Option A -->
+              <div class="option option--open">
+                <label class="option__head">
+                  <input class="option__input" type="radio" name="d" checked />
+                  <span class="option__title">I've got this</span>
+                  <span class="option__sub">
+                    You work it. Daniel knows a signal exists and that you are on
+                    it.
+                  </span>
+                </label>
+                <div class="option__reveal">
+                  <div>
+                    <div class="option__consequences">
+                      <p class="consequence">
+                        <span class="consequence__mark">—</span>
+                        <span>Your forecast category stays Commit.</span>
+                      </p>
+                      <p class="consequence">
+                        <span class="consequence__mark">—</span>
+                        <span>
+                          Daniel sees that a signal exists and that you are
+                          handling it. He does not see the transcript.
+                        </span>
+                      </p>
+                      <p class="consequence">
+                        <span class="consequence__mark">—</span>
+                        <span>
+                          You have seven days.
+                          <span class="consequence__meta">
+                            Resolves 27 Feb · 7 days remaining
+                          </span>
+                        </span>
+                      </p>
+                      <p class="consequence">
+                        <span class="consequence__mark">—</span>
+                        <span>If it is still open then, it escalates on its own.</span>
+                      </p>
+                    </div>
+
+                    <div class="preview">
+                      <p class="preview__label">What Daniel sees under this option</p>
+                      <div class="preview__row">
+                        <span class="preview__deal">Meridian Logistics</span>
+                        <span class="preview__meta">
+                          Priya Raghavan · <span class="preview__figure">$72,000</span> · 7 days remaining
+                        </span>
+                      </div>
+                      <div class="preview__receipt">
+                        <div class="receipt receipt--withheld">
+                          <div class="receipt__source">
+                            00:31:47 · Meridian call, 20 Feb
+                          </div>
+                          <div class="receipt__body">Transcript not shared.</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Option B -->
+              <div class="option option--open">
+                <label class="option__head">
+                  <input class="option__input" type="radio" name="d" />
+                  <span class="option__title">Get Daniel meets Sandra</span>
+                  <span class="option__sub">
+                    A VP-to-VP conversation is a thing he can do and you cannot.
+                    This is how you ask for it.
+                  </span>
+                </label>
+                <div class="option__reveal">
+                  <div>
+                    <div class="option__consequences">
+                      <p class="consequence">
+                        <span class="consequence__mark">—</span>
+                        <span>Daniel gets the full evidence, transcript included.</span>
+                      </p>
+                      <p class="consequence">
+                        <span class="consequence__mark">—</span>
+                        <span>
+                          He gets the intervention already written, so the ask
+                          lands as a plan rather than a problem.
+                        </span>
+                      </p>
+                    </div>
+
+                    <div class="preview">
+                      <p class="preview__label">What he is asked to do</p>
+                      <p class="preview__row">
+                        Get in front of Sandra Whitfield. She's the economic
+                        buyer, she introduced the competitor, and she has never
+                        had a real conversation with us.
+                      </p>
+                    </div>
+
+                    <p class="consequence--load-bearing">
+                      Your forecast category stays Commit for fourteen days while
+                      you work it. Asking for help does not cost you your number.
+                    </p>
+                    <p class="consequence__meta">Held until 6 Mar</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Option C -->
+              <div class="option option--open">
+                <label class="option__head">
+                  <input class="option__input" type="radio" name="d" />
+                  <span class="option__title">This isn't a risk</span>
+                  <span class="option__sub">
+                    Tell us why. It closes the signal and changes what we surface
+                    on this account.
+                  </span>
+                </label>
+                <div class="option__reveal">
+                  <div>
+                    <div class="option__consequences">
+                      <p class="consequence">
+                        <span class="consequence__mark">—</span>
+                        <span>The signal closes.</span>
+                      </p>
+                      <p class="consequence">
+                        <span class="consequence__mark">—</span>
+                        <span>
+                          Your reason is recorded and changes what we surface
+                          here next time.
+                        </span>
+                      </p>
+                      <p class="consequence">
+                        <span class="consequence__mark">—</span>
+                        <span>
+                          Daniel sees that you dismissed it, and your reason. He
+                          does not see the transcript.
+                        </span>
+                      </p>
+                    </div>
+
+                    <div class="reasons">
+                      <label class="reason">
+                        <input type="radio" name="r" />
+                        <span>I already knew — handled it</span>
+                      </label>
+                      <label class="reason">
+                        <input type="radio" name="r" />
+                        <span>Misread the context</span>
+                      </label>
+                      <label class="reason">
+                        <input type="radio" name="r" />
+                        <span>Not a real signal on this deal</span>
+                      </label>
+                      <textarea
+                        class="reason-note"
+                        placeholder="Anything else worth knowing. Optional, but it is the part that actually teaches us something."
+                      ></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="disclose__confirm">
+              <button class="btn btn--primary" type="button">Confirm</button>
+              <p class="disclose__confirm-note">
+                You can change this until it escalates.
+              </p>
+            </div>
+          </div>
+
+          <aside class="disclose__right">
+            <h2 class="crystal__title">What this quarter is worth to you</h2>
+            <p class="crystal__lede">
+              Live from your pipeline, the same figures Crystal shows you.
+            </p>
+
+            <div class="crystal__figure">104%</div>
+            <p class="crystal__caption">Projected attainment against $225,000</p>
+
+            <div class="attainment">
+              <div class="attainment__fill" style="width: 86.67%"></div>
+              <div class="attainment__threshold" style="left: 83.33%">
+                <span class="attainment__threshold-label">100% accelerator</span>
+              </div>
+            </div>
+            <div class="attainment__scale">
+              <span>0%</span>
+              <span>120%</span>
+            </div>
+
+            <div class="crystal__block">
+              <div class="crystal__figure">$19,080</div>
+              <p class="crystal__caption">Projected payout</p>
+              <p class="crystal__note">
+                This number is the same under all three options above. Flagging a
+                risk does not change your forecast.
+              </p>
+            </div>
+
+            <div class="crystal__block">
+              <p class="crystal__note crystal__note--quiet">
+                If Meridian slips you land at 72% and $12,960, below the
+                accelerator. That is what losing the deal costs. Saying so today
+                costs nothing, and it is the only thing on this screen that gives
+                you a fortnight to stop it.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+
+    <!-- ==================================================================
+         PHASE 6 — manager queue, desktop
+         ================================================================== -->
+    <div class="stage stage--desktop">
+      <p class="stage__label">ManagerQueue · 1440 · Mon 23 Feb, 8:50am</p>
+
+      <main class="queue">
+        <header class="queue__header">
+          <h1 class="queue__title">4 deals need you this week</h1>
+          <p class="queue__meta">Monday 23 Feb · pipeline review at 9:00</p>
+        </header>
+
+        <!-- Row 1 — Meridian. Rep handling; transcript withheld. -->
+        <article class="queue__row">
+          <div class="queue__row-head">
+            <h2 class="queue__deal">Meridian Logistics</h2>
+            <span class="queue__owner">Priya Raghavan · <span class="queue__amount">$72,000</span></span>
+          </div>
+          <p class="queue__disclosure">
+            Priya is working this. 4 days remaining, then it comes to you
+            automatically.
+          </p>
+          <p class="queue__happened">
+            A competitor was named on Friday's call, and it came from the VP who
+            signs — someone Northwind has never spoken to.
+          </p>
+          <div class="queue__receipt">
+            <div class="receipt receipt--withheld">
+              <div class="receipt__source">00:31:47 · Meridian call, 20 Feb</div>
+              <div class="receipt__body">Transcript not shared.</div>
+            </div>
+          </div>
+          <p class="queue__withheld-note">
+            Priya shared the finding, not the recording.
+          </p>
+          <p class="queue__intervention">
+            <span class="queue__intervention-label">Worth doing</span>
+            Get in front of Sandra Whitfield. She's the economic buyer, she
+            introduced the competitor, and she has never had a real conversation
+            with us.
+          </p>
+          <div class="queue__actions">
+            <button class="btn btn--secondary" type="button">Book time with Priya</button>
+            <button class="btn btn--secondary" type="button">Draft intro to Sandra</button>
+            <button class="btn btn--ghost" type="button">Not now</button>
+          </div>
+        </article>
+
+        <!-- Row 2 — Kestrel. Escalated; Daniel sees everything. -->
+        <article class="queue__row">
+          <div class="queue__row-head">
+            <h2 class="queue__deal">Kestrel Financial</h2>
+            <span class="queue__owner">Grace Otieno · <span class="queue__amount">$64,000</span></span>
+          </div>
+          <p class="queue__disclosure">
+            Grace asked you in on 20 Feb. Full evidence shared.
+          </p>
+          <p class="queue__happened">
+            Kestrel's champion has taken their VP out of the loop until March,
+            and Grace asked you in on Friday.
+          </p>
+          <div class="queue__receipt">
+            <div class="receipt">
+              <div class="receipt__source">00:18:22 · Kestrel call, 19 Feb</div>
+              <div class="receipt__body">
+                Helena's deep in the audit until March, so I'll drive this from
+                here. Easier than trying to get time with her.
+              </div>
+              <div class="receipt__attribution">— Aleksander Nowak</div>
+              <button class="receipt__expand" type="button">
+                Show what was said around this
+              </button>
+            </div>
+          </div>
+          <p class="queue__intervention">
+            <span class="queue__intervention-label">Worth doing</span>
+            Take the next call yourself and bring Helena Vos into it. Grace has
+            asked for exactly this and given you everything.
+          </p>
+          <div class="queue__actions">
+            <button class="btn btn--secondary" type="button">Join the next call</button>
+            <button class="btn btn--secondary" type="button">Draft note to Helena</button>
+            <button class="btn btn--ghost" type="button">Not now</button>
+          </div>
+        </article>
+
+        <!-- Row 3 — Northgate. Rep handling; CRM evidence, still withheld. -->
+        <article class="queue__row">
+          <div class="queue__row-head">
+            <h2 class="queue__deal">Northgate Utilities</h2>
+            <span class="queue__owner">Aisha Bello · <span class="queue__amount">$87,000</span></span>
+          </div>
+          <p class="queue__disclosure">
+            Aisha is working this. 3 days remaining, then it comes to you
+            automatically.
+          </p>
+          <p class="queue__happened">
+            Northgate has been closing on 27 February since the first week of
+            January, and the stage has moved twice underneath it.
+          </p>
+          <div class="queue__receipt">
+            <div class="receipt receipt--withheld">
+              <div class="receipt__source">6 Jan – 19 Feb · Northgate CRM field history</div>
+              <div class="receipt__body">Field history not shared.</div>
+            </div>
+          </div>
+          <p class="queue__withheld-note">
+            Aisha shared the finding, not the field history.
+          </p>
+          <p class="queue__intervention">
+            <span class="queue__intervention-label">Worth doing</span>
+            Ask Aisha which of the two dates she would defend in front of the VP,
+            and move the other one.
+          </p>
+          <div class="queue__actions">
+            <button class="btn btn--secondary" type="button">Ask Aisha which date holds</button>
+            <button class="btn btn--ghost" type="button">Not now</button>
+          </div>
+        </article>
+
+        <!-- Row 4 — Ironvale. Dismissed; the rep's own words on the record. -->
+        <article class="queue__row">
+          <div class="queue__row-head">
+            <h2 class="queue__deal">Ironvale Manufacturing</h2>
+            <span class="queue__owner">Wei Chen · <span class="queue__amount">$45,000</span></span>
+          </div>
+          <p class="queue__disclosure">Wei dismissed this on 20 Feb.</p>
+          <p class="queue__happened">
+            Nine days of silence on a deal with a proposal out. Wei dismissed it,
+            and his reason is on the record.
+          </p>
+          <div class="queue__receipt">
+            <div class="receipt receipt--withheld">
+              <div class="receipt__source">11 Feb – 20 Feb · Ironvale email thread</div>
+              <div class="receipt__body">Thread not shared.</div>
+            </div>
+          </div>
+          <p class="queue__withheld-note">
+            Wei shared the finding, not the thread.
+          </p>
+          <blockquote class="queue__reason">
+            Their platform team is locked in the Plant 2 migration until the
+            27th. Nikhil told me on the 11th and put it in writing. Picking it
+            back up the week after.
+            <span class="queue__reason-attribution">— Wei Chen</span>
+          </blockquote>
+          <p class="queue__intervention">
+            <span class="queue__intervention-label">Worth doing</span>
+            Nothing this week. Worth a look on the 28th if the thread is still
+            quiet.
+          </p>
+          <div class="queue__actions">
+            <button class="btn btn--secondary" type="button">Look again on the 28th</button>
+            <button class="btn btn--ghost" type="button">Not now</button>
+          </div>
+        </article>
+
+        <p class="queue__forecast">
+          You are carrying <strong>$1,640,000</strong> against $1,800,000.
+          <strong>$268,000</strong> of it sits on these four. If all four go the
+          wrong way you land at <strong>$1,372,000</strong>, and you find that out
+          in the last fortnight of the quarter when there is nothing left to
+          replace it with.
+        </p>
+      </main>
+    </div>
+
+    <!-- ==================================================================
+         PHASE 7 — signal correction, desktop
+         ================================================================== -->
+    <div class="stage stage--desktop">
+      <p class="stage__label">SignalCorrection · 1440 · Mon 23 Feb</p>
+
+      <main class="correction">
+        <header class="correction__header">
+          <h1 class="correction__title">Halberd Systems</h1>
+          <p class="correction__subtitle">
+            One signal, and your read of it. The product has no way of knowing
+            this one is wrong until you say so.
+          </p>
+        </header>
+
+        <section class="correction__section">
+          <h2 class="correction__section-title">What we surfaced</h2>
+          <p class="correction__note">
+            Same component, same weight, same receipt as every other signal.
+          </p>
+          <div class="correction__signal">
+            <article class="signal-card">
+              <h3 class="signal-card__headline">
+                A competitor was named on the Halberd call, by a platform
+                engineer rather than by anyone who decides.
+              </h3>
+              <div class="signal-card__receipt">
+                <div class="receipt">
+                  <div class="receipt__source">00:26:12 · Halberd call, 18 Feb</div>
+                  <div class="receipt__body">
+                    A mate of mine at Corva runs Datafold for this — I've never
+                    used it myself.
+                  </div>
+                  <div class="receipt__attribution">— Ben Ortiz</div>
+                  <button class="receipt__expand" type="button">
+                    Show what was said around this
+                  </button>
+                </div>
+              </div>
+              <p class="signal-card__action">
+                Worth one question to Marguerite on the 26th. Not worth a pricing
+                response.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="correction__section">
+          <h2 class="correction__section-title">Why it isn't one</h2>
+          <p class="correction__note">
+            The preset tells us what kind of mistake it was. The sentence
+            underneath is the part that actually teaches us something, and it is
+            the part a rule cannot be written from without you.
+          </p>
+          <div class="reasons">
+            <label class="reason">
+              <input type="radio" name="cr" />
+              <span>I already knew — handled it</span>
+            </label>
+            <label class="reason">
+              <input type="radio" name="cr" checked />
+              <span>Misread the context</span>
+            </label>
+            <label class="reason">
+              <input type="radio" name="cr" />
+              <span>Not a real signal on this deal</span>
+            </label>
+            <textarea class="reason-note">That was Ben, one of Marguerite's platform engineers, not a decision maker. He mentions competitors on every call. Marguerite is the only one who matters here.</textarea>
+          </div>
+        </section>
+
+        <section class="correction__section">
+          <h2 class="correction__section-title">What changes because of that</h2>
+          <p class="correction__note">
+            Shown before you commit, not after. Corrections that go nowhere are
+            how a product teaches its users to stop correcting it, and you should
+            be able to see where this one lands before you spend the thirty
+            seconds.
+          </p>
+
+          <div class="rule__field">
+            <div class="rule">
+              <span class="rule__label">The rule that changes</span>
+              <p class="rule__body">
+                On Halberd Systems, a competitor named by a technical evaluator
+                no longer surfaces on its own.
+                <span class="rule__scope">
+                  Scoped to this account only. Named by Marguerite Dunne — VP
+                  Operations, and the person who signs — it still will, at the
+                  same confidence as before.
+                </span>
+              </p>
+            </div>
+
+            <div class="rule">
+              <span class="rule__label">The threshold that moves</span>
+              <p class="rule__body">
+                Competitor mentions on Halberd Systems now have to clear a higher
+                bar before you see them.
+              </p>
+              <div class="rule__field">
+                <div class="field">
+                  <span class="field__label">
+                    Display floor, competitor mentions on this account
+                  </span>
+                  <span class="field__value">
+                    <span class="field__previous">Medium confidence</span>
+                    <span class="field__arrow">→</span>
+                    <span>High confidence</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rule">
+              <span class="rule__label">What happens below that bar</span>
+              <p class="silence-rule">
+                Below this confidence, we say nothing rather than guess.
+              </p>
+              <span class="rule__scope">
+                There is no low-confidence tier and no digest of maybes. A signal
+                we are unsure about costs you more to read than it costs us to
+                withhold.
+              </span>
+            </div>
+
+            <div class="rule">
+              <span class="rule__label">What does not change</span>
+              <p class="rule__body">
+                Nothing on your other 18 deals. This is a rule about Ben Ortiz on
+                Halberd Systems — not a rule about engineers, and not a rule
+                about your book.
+              </p>
+            </div>
+          </div>
+
+          <div class="disclose__confirm">
+            <button class="btn btn--primary" type="button">Dismiss this signal</button>
+            <p class="disclose__confirm-note">
+              You can reopen it from the deal at any point.
+            </p>
+          </div>
+        </section>
+
+        <section class="correction__section">
+          <h2 class="correction__section-title">Since you started using this</h2>
+          <p class="correction__note">
+            Your numbers, not ours. If the middle line stops moving, the product
+            has stopped being worth reading and you should be able to see that
+            without anyone telling you.
+          </p>
+          <div class="ledger">
+            <div class="ledger__row">
+              <span>Signals shown</span>
+              <span class="ledger__count">24</span>
+            </div>
+            <div class="ledger__row">
+              <span>Confirmed useful by you</span>
+              <span class="ledger__count">21</span>
+            </div>
+            <div class="ledger__row ledger__row--total">
+              <span>Dismissed, including this one</span>
+              <span class="ledger__count">3</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ==================================================================
+         PHASE 8 — shell + before/after comparison
+         ================================================================== -->
+    <div class="stage stage--desktop" style="padding: 0">
+      <p class="stage__label" style="padding: var(--space-12) var(--space-8) 0">
+        AppShell + Comparison · 1440
+      </p>
+
+      <div class="shell">
+        <nav class="shell__nav">
+          <p class="shell__wordmark">Everstage</p>
+          <div class="shell__products">
+            <button class="shell__product" type="button">Incentives</button>
+            <button class="shell__product" type="button">CPQ</button>
+            <button class="shell__product" type="button">Planning</button>
+            <button class="shell__product" type="button" aria-current="page">Signal</button>
+          </div>
+          <div class="shell__ledger">
+            <div class="shell__ledger-row">
+              <span>Signals shown</span><span class="shell__ledger-count">24</span>
+            </div>
+            <div class="shell__ledger-row">
+              <span>Useful to you</span><span class="shell__ledger-count">21</span>
+            </div>
+          </div>
+        </nav>
+
+        <div class="shell__body">
+          <header class="shell__bar">
+            <span class="shell__step">6 / 6 · The same nine weeks, twice</span>
+            <div class="persona" role="group">
+              <button class="persona__option" type="button" aria-pressed="true">Priya · rep</button>
+              <button class="persona__option" type="button" aria-pressed="false">Daniel · manager</button>
+            </div>
+          </header>
+
+          <div class="shell__screen">
+            <main class="compare">
+              <header class="compare__header">
+                <h1 class="compare__title">Meridian Logistics, twice</h1>
+                <p class="compare__subtitle">
+                  The same nine weeks, the same calls, the same people. The only
+                  difference is how long the gap runs between a signal existing
+                  and somebody acting on it.
+                </p>
+              </header>
+
+              <div class="compare__scale">
+          <span class="compare__month" style="left: 0.0%">Jan</span>
+          <span class="compare__month" style="left: 29.27%">Feb</span>
+          <span class="compare__month" style="left: 63.41%">Mar</span>
+              </div>
+
+        <section class="rail">
+          <div>
+            <h2 class="rail__heading">What happened</h2>
+            <span class="rail__caption">No product. The record said Commit until the day it was lost.</span>
+          </div>
+          <div class="rail__plot">
+            <div class="rail__track">
+              <div class="rail__line"></div>
+              <div class="rail__tick" style="left: 0.0%"></div>
+              <div class="rail__tick" style="left: 4.88%"></div>
+              <div class="rail__tick" style="left: 13.41%"></div>
+              <div class="rail__tick" style="left: 24.39%"></div>
+              <div class="rail__tick" style="left: 41.46%"></div>
+              <div class="rail__tick" style="left: 45.12%"></div>
+              <div class="rail__moment" style="left: 52.44%"></div>
+              <div class="rail__tick" style="left: 57.32%"></div>
+              <div class="rail__tick" style="left: 64.63%"></div>
+              <div class="rail__tick" style="left: 68.29%"></div>
+              <div class="rail__tick" style="left: 73.17%"></div>
+              <div class="rail__tick" style="left: 74.39%"></div>
+              <div class="rail__moment" style="left: 84.15%"></div>
+              <div class="rail__span" style="left: 52.44%; width: 31.71%">
+                <span class="rail__span-label">26 days</span>
+              </div>
+            </div>
+            <div class="rail__labels">
+              <div class="rail__label" data-row="0" style="left: 0.0%">
+                <span class="rail__label-date">8 Jan</span>Opportunity created
+              </div>
+              <div class="rail__label" data-row="1" style="left: 13.41%">
+                <span class="rail__label-date">19 Jan</span>Demo
+              </div>
+              <div class="rail__label" data-row="0" style="left: 45.12%">
+                <span class="rail__label-date">14 Feb</span>Negotiation · Commit
+              </div>
+              <div class="rail__label" data-row="1" style="left: 52.44%">
+                <span class="rail__label-date">20 Feb</span>The signal existed
+              </div>
+              <div class="rail__label" data-row="0" style="left: 84.15%">
+                <span class="rail__label-date">18 Mar</span>Daniel finds out
+              </div>
+            </div>
+            <p class="rail__outcome">Closed Lost · 18 March</p>
+          </div>
+        </section>
+
+        <section class="rail">
+          <div>
+            <h2 class="rail__heading">With Signal</h2>
+            <span class="rail__caption">Same evidence, surfaced the afternoon it existed.</span>
+          </div>
+          <div class="rail__plot">
+            <div class="rail__track">
+              <div class="rail__line"></div>
+              <div class="rail__tick" style="left: 0.0%"></div>
+              <div class="rail__tick" style="left: 4.88%"></div>
+              <div class="rail__tick" style="left: 13.41%"></div>
+              <div class="rail__tick" style="left: 24.39%"></div>
+              <div class="rail__tick" style="left: 41.46%"></div>
+              <div class="rail__tick" style="left: 45.12%"></div>
+              <div class="rail__moment" style="left: 52.44%"></div>
+              <div class="rail__tick" style="left: 57.32%"></div>
+              <div class="rail__moment" style="left: 60.98%"></div>
+              <div class="rail__tick" style="left: 65.85%"></div>
+              <div class="rail__tick" style="left: 86.59%"></div>
+              <div class="rail__span" style="left: 52.44%; width: 8.54%">
+                <span class="rail__span-label">7 days</span>
+              </div>
+            </div>
+            <div class="rail__labels">
+              <div class="rail__label" data-row="0" style="left: 0.0%">
+                <span class="rail__label-date">8 Jan</span>Opportunity created
+              </div>
+              <div class="rail__label" data-row="1" style="left: 13.41%">
+                <span class="rail__label-date">19 Jan</span>Demo
+              </div>
+              <div class="rail__label" data-row="0" style="left: 45.12%">
+                <span class="rail__label-date">14 Feb</span>Negotiation · Commit
+              </div>
+              <div class="rail__label" data-row="1" style="left: 52.44%">
+                <span class="rail__label-date">20 Feb</span>Surfaced · Priya takes it
+              </div>
+              <div class="rail__label" data-row="0" style="left: 60.98%">
+                <span class="rail__label-date">27 Feb</span>Escalates to Daniel
+              </div>
+              <div class="rail__label" data-row="1" style="left: 65.85%">
+                <span class="rail__label-date">3 Mar</span>Daniel meets Sandra
+              </div>
+              <div class="rail__label" data-row="0" style="left: 86.59%">
+                <span class="rail__label-date">20 Mar</span>Close date
+              </div>
+            </div>
+            <p class="rail__outcome">Contested · still open at the close date</p>
+          <p class="rail__disclaimer">This doesn't guarantee the deal. It guarantees the conversation happens while it can still change the outcome.</p>
+          </div>
+        </section>
+
+              <p class="rail__disclaimer" style="margin-top: var(--space-8)">
+                Across Priya's book so far: 24 signals shown, 21 she confirmed
+                were worth reading.
+              </p>
+            </main>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

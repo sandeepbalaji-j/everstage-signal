@@ -1,0 +1,152 @@
+/* ============================================================================
+   Tailwind wiring.
+
+   tokens.css holds the values. This file does one job: expose them to Tailwind
+   so components can reach them as utility classes and never write a hex.
+
+   `@theme inline` means Tailwind generates utilities that reference the custom
+   properties rather than re-declaring them, so tokens.css stays the only place
+   a value is ever defined.
+   ========================================================================== */
+
+@import "tailwindcss";
+@import "./fonts.css";
+@import "./tokens.css";
+@import "./components.css";
+@import "./screens.css";
+/* Ledger last: it is the current direction and must win over the screen and
+   component styles it supersedes. Phase 19 — replaces record.css. Phase 30
+   appends the Cockpit section to the end of the same file, which is why the
+   order still holds: tokens → components → screens → ledger → cockpit. */
+@import "./ledger.css";
+
+@theme inline {
+  /* Brand. Rationed — see the note in tokens.css. */
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-hover: var(--brand-accent-hover);
+  --color-brand-accent-press: var(--brand-accent-press);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-paper: var(--brand-paper);
+
+  /* Neutral ramp. */
+  --color-grey-50: var(--grey-50);
+  --color-grey-100: var(--grey-100);
+  --color-grey-200: var(--grey-200);
+  --color-grey-300: var(--grey-300);
+  --color-grey-400: var(--grey-400);
+  --color-grey-500: var(--grey-500);
+  --color-grey-600: var(--grey-600);
+  --color-grey-700: var(--grey-700);
+  --color-grey-800: var(--grey-800);
+  --color-grey-900: var(--grey-900);
+  --color-grey-950: var(--grey-950);
+
+  /* Semantic surfaces and rules. */
+  --color-canvas: var(--surface-page);
+  --color-page: var(--surface-page);
+  --color-accent: var(--accent);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-time: var(--time);
+  --color-time-subtle: var(--time-subtle);
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-tertiary: var(--ink-tertiary);
+  --color-border-hairline: var(--border-hairline);
+  --color-border-strong: var(--border-strong);
+  --color-raised: var(--surface-raised);
+  --color-sunken: var(--surface-sunken);
+  --color-inset: var(--surface-inset);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+
+  /* Cockpit additions, Phase 30. The semantic pair is available to state
+     (sent, synced, dismissed) and is never wired to deal health. */
+  --color-head: var(--head-bg);
+  --color-row-hover: var(--row-hover);
+  --color-accent-vivid: var(--accent-vivid);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --shadow-card: var(--shadow-card);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-overlay: var(--shadow-overlay);
+  --radius-panel: var(--radius-sm);
+
+  /* Semantic text. */
+  --color-ink-display: var(--ink-display);
+  --color-ink-body: var(--ink-body);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-disabled: var(--ink-disabled);
+  --color-ink-inverse: var(--ink-inverse);
+
+  /* Families. */
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
+
+  /* Ledger additions. */
+  --color-ink-muted: var(--ink-muted);
+  --color-chrome: var(--chrome);
+  --color-chrome-text: var(--chrome-text);
+  --color-paper: var(--paper);
+  --color-rule-column: var(--rule-column);
+  --color-rule-record: var(--rule-record);
+  --text-hero: var(--text-hero);
+  --text-title: var(--text-title);
+  --text-lede: var(--text-lede);
+  --text-figure: var(--text-figure);
+  --text-stat: var(--text-stat);
+
+  /* Type. Tailwind reads the `--<size>--line-height` companions automatically,
+     so `text-body` carries its leading, tracking, and weight with it. */
+  --text-page: var(--text-page);
+  --text-section: var(--text-section);
+  --text-display: var(--text-display);
+  --text-heading: var(--text-heading);
+  --text-body: var(--text-body);
+  --text-secondary: var(--text-secondary);
+  --text-caption: var(--text-caption);
+  --text-mono: var(--text-mono);
+
+  /* 4px base: p-1 is 4px, p-4 is 16px, p-16 is 64px. */
+  --spacing: 4px;
+
+  --radius-card: var(--radius-card);
+  --radius-input: var(--radius-input);
+  --radius-avatar: var(--radius-avatar);
+
+  --shadow-floating: var(--shadow-floating);
+
+  --default-transition-duration: var(--duration-fast);
+  --default-transition-timing-function: var(--ease-standard);
+}
+
+@layer base {
+  html {
+    background: var(--surface-canvas);
+  }
+
+  body {
+    margin: 0;
+    background: var(--surface-canvas);
+    color: var(--ink-body);
+    font-family: var(--font-ui);
+    font-feature-settings: "ss01", "cv05";
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    letter-spacing: var(--text-body--letter-spacing);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Figures line up in columns everywhere, without asking. */
+  code,
+  kbd,
+  samp,
+  pre {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* One focus treatment, everywhere, built from the accent. */
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}

@@ -1,0 +1,403 @@
+/* ============================================================================
+   Everstage Signal — token layer
+   ----------------------------------------------------------------------------
+   DIRECTION: "Cockpit" (Phase 30). Supersedes "Ledger" (Phase 19).
+
+   Phase 30 adopts the design system of the FinOps bill-verification cockpit
+   wholesale — its palette, its type voices, its surfaces, its radii, its
+   elevation model — and keeps this product's argument intact underneath it.
+
+   What the cockpit is, in five decisions:
+
+     THE GROUND.    A cool light grey plane (#f5f6f8) that is never content.
+                    Everything that IS content sits on a white panel above it.
+                    Ledger had one warm sheet and forbade cards; the cockpit
+                    inverts that — the panel is the unit, and the ground exists
+                    to separate panels from each other.
+
+     ELEVATION.     Three layered shadows, each a stack of three: card for a
+                    resting panel, raised for something lifted, overlay for
+                    something floating over content. They are very low-contrast
+                    on purpose — the shadow is what says "panel", not a border.
+
+     SOFT CORNERS.  8px on panels, 6px on controls, 4px on pills. Ledger set
+                    structure to 0px specifically to stop the product looking
+                    like generic SaaS; the cockpit is confident enough in its
+                    density and its palette to round things and not read as
+                    generic. Radius comes back.
+
+     THE TEAL.      #0d5c63 — deep, desaturated, unmistakably not a default
+                    SaaS blue. It marks where the user can act, exactly as
+                    Everstage blue did, so rule 1 survives the swap untouched.
+
+     THREE VOICES.  Schibsted Grotesk for display, Inter for the interface,
+                    IBM Plex Mono for anything numeric or time-stamped. The
+                    display face is a grotesk, not a serif, so it no longer
+                    has to be rationed to once per screen — it earns mastheads
+                    and section titles by weight instead of by scarcity.
+
+   WHAT DOES NOT CHANGE — the two colour rules are the product, not the skin:
+
+     1. Colour marks where the user can ACT, never how bad something is. The
+        teal appears on the primary button, the selected row, the active nav
+        item, and nowhere else.
+     2. --time is used only for elapsed and remaining time. It moves from
+        ochre to the cockpit's amber (#b54708) and keeps its discipline: ink
+        and a 1px rule, never a filled severity chip.
+
+   The cockpit's full semantic palette (success / warning / danger / info) is
+   declared below because a design system is not adopted by taking half of it,
+   and because the receipt, the sync states and the empty states benefit from
+   having a vocabulary to draw on. It is NOT wired to deal health anywhere.
+   This product has no health score and must never look like it does.
+
+   NO component may use a raw hex value. Everything comes from here.
+   ========================================================================== */
+
+:root {
+  /* --------------------------------------------------------------------------
+     CHROME — the two genuinely dark surfaces left in the system: the device
+     staging area on the capture screen, and the guided-tour bar. Re-derived
+     from the cockpit's logo green rather than a neutral near-black, so the
+     dark surfaces belong to the same family as the accent.
+     ------------------------------------------------------------------------ */
+  --chrome: #14201d;
+  --chrome-raised: #1e2b28;
+  --chrome-rule: #2c3a36;
+  --chrome-text: #f3f4f2;
+  --chrome-muted: #93a09b;
+
+  /* --------------------------------------------------------------------------
+     SURFACES
+
+     --paper is the panel, and it is white. --canvas is the ground the panels
+     sit on. This is the inversion at the centre of Phase 30: under Ledger,
+     --paper was the single sheet everything lived on and --canvas was only the
+     sidebar. Now the ground is the page and the panel is the content.
+     ------------------------------------------------------------------------ */
+  --paper: #ffffff;
+  --canvas: #f5f6f8;
+
+  /* Table headers and other quiet strips: half a step off white, warm, so a
+     sticky header separates from the rows under it without a heavy rule. */
+  --head-bg: #fcfcfb;
+  --row-hover: #f9fafb;
+
+  /* --------------------------------------------------------------------------
+     SUNKEN — EVIDENCE ONLY. The receipt, and nothing else. Keeping it
+     exclusive is what makes a fragment of record read as a different material
+     from the interface quoting it.
+     ------------------------------------------------------------------------ */
+  --sunken: #eef0f2;
+
+  /* --------------------------------------------------------------------------
+     RULES — all four are the same warm near-black at rising alpha, which is
+     the cockpit's trick: rules tint themselves to whatever they sit on
+     instead of going chalky on white and invisible on grey.
+     ------------------------------------------------------------------------ */
+  --rule-hair: rgb(28 25 23 / 0.10);
+  --rule-column: rgb(28 25 23 / 0.14);
+  --rule-strong: rgb(28 25 23 / 0.28);
+  /* The timestamp rule. The rail, the receipt, the silence gap. */
+  --rule-record: rgb(28 25 23 / 0.42);
+
+  /* --------------------------------------------------------------------------
+     INK — the cockpit's stone ramp. Three steps and no more.
+     ------------------------------------------------------------------------ */
+  --ink: #1c1917;
+  --ink-secondary: #57534e;
+  --ink-muted: #706962;
+
+  /* --------------------------------------------------------------------------
+     ACCENT — the cockpit's teal. Rule 1 is unchanged: this marks where the
+     user can act, never how bad something is.
+     ------------------------------------------------------------------------ */
+  --accent: #0d5c63;
+  --accent-hover: #0a4a50;
+  --accent-press: #083e43;
+  --accent-wash: #e7f1f1;
+  --accent-rule: #bfd8da;
+  --accent-vivid: #17a2ae;
+  --accent-ring: rgb(23 162 174 / 0.55);
+
+  /* --------------------------------------------------------------------------
+     TIME — the cockpit's amber. Elapsed and remaining time only. It gets ink
+     and a rule; --time-wash exists for the two places that genuinely need a
+     ground behind a span (the silence gap, the escalation clock) and is not a
+     licence to chip every countdown.
+     ------------------------------------------------------------------------ */
+  --time: #b54708;
+  --time-rule: rgb(181 71 8 / 0.32);
+  --time-wash: #fbf1de;
+  --time-dot: #f79009;
+
+  /* --------------------------------------------------------------------------
+     SEMANTIC — the cockpit's full vocabulary, declared so the system is whole.
+     Wired to sync state, confirmation and evidence provenance. NEVER wired to
+     deal health, forecast category, or how worried anyone should be.
+     ------------------------------------------------------------------------ */
+  --success: #067647;
+  --success-dot: #16a34a;
+  --success-wash: #e7f4ec;
+  --success-rule: #c2e2d1;
+  --danger: #b42318;
+  --danger-dot: #f04438;
+  --danger-wash: #faebec;
+  --danger-rule: #f2c6c9;
+  --info: #2563eb;
+
+  /* --------------------------------------------------------------------------
+     TYPE — three voices.
+
+       display  Schibsted Grotesk. Mastheads, verdict figures, section titles.
+                A grotesk rather than a serif, so it carries weight instead of
+                contrast and does not have to be rationed to once per screen.
+       ui       Inter. Everything else.
+       mono     IBM Plex Mono. Anything time-stamped or numeric, always
+                tabular. Never prose, never a name.
+     ------------------------------------------------------------------------ */
+  --font-display: "Schibsted Grotesk", "Inter", system-ui, sans-serif;
+  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* The cockpit's scale is 12 · 14 · 16 · 20 · 28 · 36 and it stops there. A
+     64px serif masthead was a poster device; a 36px grotesk at 600 is a page
+     title, which is what these screens actually have. */
+  --text-hero: 36px;
+  --text-hero--line-height: 1.1;
+  --text-hero--letter-spacing: -1.1px;
+  --text-hero--font-weight: 600;
+
+  --text-display: 28px;
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.7px;
+  --text-display--font-weight: 600;
+
+  /* Mono, tabular. Every figure that is not a verdict. */
+  --text-figure: 28px;
+  --text-figure--line-height: 1.1;
+  --text-figure--letter-spacing: -0.9px;
+
+  /* The masthead stat strip and other secondary figures. */
+  --text-stat: 20px;
+  --text-stat--line-height: 1.15;
+  --text-stat--letter-spacing: -0.5px;
+
+  --text-title: 15px;
+  --text-title--line-height: 1.35;
+  --text-title--letter-spacing: -0.1px;
+  --text-title--font-weight: 600;
+
+  --text-lede: 15px;
+  --text-lede--line-height: 1.55;
+  --text-lede--letter-spacing: -0.05px;
+
+  --text-section: 11px;
+  --text-section--line-height: 1.35;
+  --text-section--letter-spacing: 0.72px;
+  --text-section--font-weight: 600;
+
+  /* 14px body, which is the cockpit's step-2 and one notch looser than
+     Ledger's 13.5. Density now comes from row height and panel padding
+     rather than from shrinking the text. */
+  --text-body: 14px;
+  --text-body--line-height: 1.55;
+  --text-body--letter-spacing: 0px;
+  --text-body--font-weight: 400;
+
+  --text-secondary: 13px;
+  --text-secondary--line-height: 1.5;
+  --text-secondary--letter-spacing: 0px;
+
+  --text-caption: 11px;
+  --text-caption--line-height: 1.35;
+  --text-caption--letter-spacing: 0.33px;
+  --text-caption--font-weight: 500;
+
+  /* IBM Plex Mono runs narrower than JetBrains at the same nominal size, so
+     the figure sizes go up half a step to hold their weight beside Inter. */
+  --text-mono: 12.5px;
+  --text-mono--line-height: 1.45;
+  --text-mono--letter-spacing: -0.05px;
+
+  /* The larger mono step carried a size and nothing else, so every element
+     using it inherited whatever leading its ancestor happened to have. Phase 34
+     found that omission repeated across 200 of the 300 token font-size
+     declarations in the system; every step now carries its own pair. */
+  --text-mono-lg: 14px;
+  --text-mono-lg--line-height: 1.45;
+  --text-mono-lg--letter-spacing: -0.05px;
+
+  /* --------------------------------------------------------------------------
+     SPACE — 4px base.
+
+     Two half-steps are declared because the system was already using them and
+     calling them exceptions: 2px between a pill's icon and its label, 6px
+     inside a chip. A value used thirty-eight times is part of the scale whether
+     or not the scale admits it, and naming them is what stops the next one
+     being 3px or 7px.
+     ------------------------------------------------------------------------ */
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* --------------------------------------------------------------------------
+     LAYOUT
+     ------------------------------------------------------------------------ */
+  --sidebar-width: 240px;
+  --topbar-height: 56px;
+  --rail-width: 96px;
+  /* Rows are 4px taller than Ledger's: 14px body inside a panel needs the
+     room, and the cockpit's own table sits at this height. */
+  --row-height: 38px;
+  --gutter: 24px;
+  --measure: 1560px;
+  --measure-prose: 74ch;
+  /* Panel padding, so every panel in the system opens the same distance from
+     its own edge. --panel-pad-lg is for a panel that carries a table or two
+     columns, where 20px against an 8px radius reads tight. */
+  --panel-pad: 20px;
+  --panel-pad-lg: 24px;
+
+  /* The masthead is a fixed two-row block on every screen — title row, then a
+     reserved row for the lede — so the page header does not change height as
+     you navigate. It measured seven different heights across twelve routes
+     before Phase 34. */
+  --band-min-height: 108px;
+
+  /* The account bar. --topbar-height was declared in Phase 30 and never used;
+     Phase 34 gives it something to measure. */
+  --avatar-size: 28px;
+
+  /* --------------------------------------------------------------------------
+     RADIUS — the cockpit rounds. 8px on panels, 6px on controls, 4px on pills
+     and other small marks.
+     ------------------------------------------------------------------------ */
+  --radius-sm: 8px;
+  --radius-md: 6px;
+  --radius-xs: 4px;
+  /* The phone frame on the capture screen. It is a device, not a panel, and a
+     device with a 8px corner is a rectangle nobody reads as a handset. */
+  --radius-device: 26px;
+  --radius-avatar: 9999px;
+
+  /* --------------------------------------------------------------------------
+     ELEVATION — three stacks of three. Each layer is nearly invisible alone;
+     together they read as a panel resting on the ground rather than a box
+     drawn on it. This is the single biggest departure from Ledger, which
+     permitted exactly two shadows in the whole system.
+     ------------------------------------------------------------------------ */
+  /* The lightest step, for a control that has lifted off its own track — the
+     selected half of the persona switch, and nothing else so far. */
+  --shadow-l1: 0 1px 2px rgb(28 25 18 / 0.06);
+  --shadow-card:
+    0 1px 2px rgb(28 25 18 / 0.04),
+    0 2px 6px rgb(28 25 18 / 0.04),
+    0 6px 20px -6px rgb(28 25 18 / 0.06);
+  --shadow-raised:
+    0 1px 2px rgb(28 25 18 / 0.05),
+    0 4px 12px rgb(28 25 18 / 0.06),
+    0 18px 40px -16px rgb(28 25 18 / 0.13);
+  --shadow-overlay:
+    0 2px 6px rgb(28 25 18 / 0.07),
+    0 12px 32px rgb(28 25 18 / 0.12),
+    0 32px 72px -18px rgb(28 25 18 / 0.20);
+  --shadow-floating: var(--shadow-overlay);
+  --scrim: rgb(28 25 23 / 0.42);
+
+  /* --------------------------------------------------------------------------
+     MOTION — the cockpit's three durations and its two curves. Faster than
+     Ledger across the board: a panel system reads as responsive or it reads
+     as sluggish, and there is no middle setting.
+     ------------------------------------------------------------------------ */
+  --dur-hover: 120ms;
+  --dur-press: 120ms;
+  --dur-reveal: 200ms;
+  --dur-enter: 200ms;
+  --dur-resolve: 320ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Two rings, offset off the panel, which is the cockpit's focus treatment
+     and reads correctly on both white and the ground. */
+  --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent-vivid);
+
+  /* ---- compatibility aliases ----------------------------------------------
+     screens.css and components.css are the structural base and speak an older
+     vocabulary. These resolve it into Cockpit rather than leaving it broken.
+
+     The important reversal is here: --surface-raised and --raised used to be
+     aliased onto the sheet to enforce "no cards, ever". Under Cockpit a raised
+     surface is real, so they resolve to white and every legacy rule that asked
+     for a panel now gets one. --surface-page is the ground. */
+  --raised: var(--paper);
+  --font-sans: var(--font-ui);
+  --surface-page: var(--canvas);
+  --surface-raised: var(--paper);
+  --surface-sunken: var(--sunken);
+  --surface-canvas: var(--canvas);
+  --surface-inset: var(--sunken);
+  --brand-paper: var(--paper);
+  --brand-accent: var(--accent);
+  --brand-accent-hover: var(--accent-hover);
+  --brand-accent-press: var(--accent-press);
+  --brand-ink: var(--ink);
+  --border-hairline: var(--rule-hair);
+  --border-strong: var(--rule-strong);
+  --hairline: var(--rule-hair);
+  --hairline-strong: var(--rule-strong);
+  --receipt-rule: var(--rule-record);
+  --ink-primary: var(--ink);
+  --ink-display: var(--ink);
+  --ink-body: var(--ink);
+  --ink-tertiary: var(--ink-muted);
+  --ink-disabled: var(--ink-muted);
+  --ink-inverse: #ffffff;
+  --accent-subtle: var(--accent-wash);
+  --time-subtle: var(--time-wash);
+  --radius-card: var(--radius-sm);
+  --radius-input: var(--radius-md);
+  --radius-receipt: var(--radius-md);
+  --text-page: var(--text-display);
+  --text-page--line-height: var(--text-display--line-height);
+  --text-page--letter-spacing: var(--text-display--letter-spacing);
+  --text-page--font-weight: var(--text-display--font-weight);
+  --text-heading: var(--text-title);
+  --text-heading--line-height: var(--text-title--line-height);
+  --text-heading--letter-spacing: var(--text-title--letter-spacing);
+  --text-heading--font-weight: var(--text-title--font-weight);
+  --duration-fast: var(--dur-reveal);
+  --grey-50: var(--canvas);
+  --grey-100: var(--rule-hair);
+  --grey-200: var(--rule-column);
+  --grey-300: var(--rule-strong);
+  --grey-400: var(--ink-muted);
+  --grey-500: var(--ink-muted);
+  --grey-600: var(--ink-secondary);
+  --grey-700: var(--ink-secondary);
+  --grey-800: var(--ink);
+  --grey-900: var(--ink);
+  --grey-950: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-hover: 0ms;
+    --dur-press: 0ms;
+    --dur-reveal: 0ms;
+    --dur-enter: 0ms;
+    --dur-resolve: 0ms;
+    --duration-fast: 0ms;
+  }
+}

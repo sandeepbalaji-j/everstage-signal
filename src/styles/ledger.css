@@ -1,0 +1,6921 @@
+/* ============================================================================
+   LEDGER — the visual language, Phase 19. Supersedes record.css.
+
+   Loaded last, so it wins over screens.css and components.css. Those two stay
+   as the structural base: they hold the grids, the reveal mechanics, and the
+   accessibility affordances, all of which were sound. What they do not hold is
+   the composition, and that is what this file replaces.
+
+   Three moves, and everything else follows from them:
+
+     1. NO CARDS. Every border, radius and background that made a floating box
+        is removed here. Containment is done with rules — and specifically with
+        VERTICAL rules, which is the one thing a card cannot do and the reason
+        a table reads as a ledger instead of a list.
+
+     2. THE RAIL. A fixed left column of timestamps with a rule down its edge,
+        on every screen that has a sequence in it.
+
+     3. THE SERIF IS RATIONED. Instrument Serif appears once per screen, on the
+        masthead, plus on the two verdict figures in the comparison. Titles are
+        Inter 600. Record had eight serif elements on one screen and no
+        hierarchy between any of them.
+   ========================================================================== */
+
+/* ----------------------------------------------------------------------------
+   TYPE VOICES
+   -------------------------------------------------------------------------- */
+
+.t-hero,
+.t-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--ink);
+  margin: 0;
+}
+
+.t-hero {
+  font-size: var(--text-hero);
+  line-height: var(--text-hero--line-height);
+  letter-spacing: var(--text-hero--letter-spacing);
+}
+
+.t-display {
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  letter-spacing: var(--text-display--letter-spacing);
+  /* The serif needs a small negative offset to align optically with the sans
+     beneath it. */
+  margin-left: -2px;
+}
+
+/* A title is Inter now. This single change is what puts distance between the
+   masthead and the eleven headings underneath it. */
+.t-title {
+  font-family: var(--font-ui);
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
+  font-weight: var(--text-title--font-weight);
+  color: var(--ink);
+  margin: 0;
+}
+
+.t-section {
+  font-family: var(--font-ui);
+  font-size: var(--text-section);
+  font-weight: var(--text-section--font-weight);
+  letter-spacing: var(--text-section--letter-spacing);
+  line-height: var(--text-section--line-height);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.t-mono,
+.t-mono-lg {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--text-mono--letter-spacing);
+}
+
+.t-mono {
+  font-size: var(--text-mono);
+}
+
+.t-mono-lg {
+  font-size: var(--text-mono-lg);
+}
+
+/* ============================================================================
+   CHROME
+   ========================================================================== */
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  align-items: start;
+  min-height: 100vh;
+  background: var(--paper);
+}
+
+.shell--presenting {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ----------------------------------------------------------------------------
+   THE SIDEBAR
+
+   Conventional, and it carries the entire chrome — products, the sections
+   nested under Signal, the trust ledger, the tour link, and the persona
+   switch. There is no top bar.
+
+   PHASE 34 QUALIFIES THAT LAST SENTENCE. There is a top bar, and it carries
+   identity and change — search, notifications, settings, profile — while every
+   piece of NAVIGATION stays here, which is what this section was always
+   arguing for. See section 1 of the PHASE 34 block at the foot of this file.
+
+   That completeness is the design. The original build's sidebar held eight
+   items and then seven hundred pixels of void, which made the most visually
+   dominant element on every screen the one carrying the least information.
+   The answer to that is not a narrower sidebar; it is a sidebar with
+   everything in it.
+
+   It sits on --canvas, one step off the sheet, with a rule down its right
+   edge. Near-black made it the loudest thing on screen, and the loudest thing
+   on screen should be the deal that needs a decision.
+   -------------------------------------------------------------------------- */
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-4);
+  background: var(--canvas);
+  border-right: 1px solid var(--rule-strong);
+}
+
+.sidebar__wordmark {
+  padding: 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.sidebar__products {
+  display: grid;
+  gap: 1px;
+}
+
+.nav-item {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-left: 2px solid transparent;
+  font-family: var(--font-ui);
+  font-size: var(--text-secondary);
+  line-height: 1.35;
+  color: var(--ink-secondary);
+  text-decoration: none;
+}
+
+.nav-item--inert {
+  color: var(--ink-muted);
+  cursor: default;
+}
+
+/* The active product is a heading for the sections beneath it, so it takes
+   weight and full ink rather than the accent. The accent belongs on the one
+   row that is actually the current destination. */
+.nav-item--product[aria-current="page"] {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Unless there are no sections under it, in which case the product row IS the
+   destination and takes the destination's treatment. One accent mark in the
+   chrome either way — it just moves up a level. */
+.nav-item--destination[aria-current="page"] {
+  background: var(--paper);
+  border-left-color: var(--accent);
+}
+
+.nav-item--product:hover {
+  color: var(--ink);
+}
+
+/* Sections, indented and on a guide rule — the indent is what says these
+   belong to Signal rather than sitting beside it. */
+.sidebar__sections {
+  display: grid;
+  gap: 1px;
+  margin: var(--space-1) 0 0 var(--space-3);
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--rule-column);
+}
+
+.nav-item--section {
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink-secondary);
+}
+
+.nav-item--section:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Navigating is an action, so the current destination is where the accent
+   goes — rule 1. One accent mark in the whole of the chrome. */
+.nav-item--section[aria-current="page"] {
+  background: var(--paper);
+  border-left-color: var(--accent);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ---- the foot ------------------------------------------------------------
+   margin-top: auto pins these three to the bottom. Empty space at the FOOT of
+   a sidebar reads as normal; empty space in the middle reads as unfinished,
+   which is what the original build had.
+   ------------------------------------------------------------------------ */
+
+.sidebar__foot {
+  margin-top: auto;
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--rule-hair);
+}
+
+/* The trust ledger. Label and figure on one line, mono and tabular, so three
+   counts read as a column of figures rather than three sentences. */
+.trust {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0 var(--space-3);
+}
+
+.trust__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.trust dt {
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+.trust dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.tour-entry {
+  margin: 0;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule-strong);
+  cursor: pointer;
+}
+
+.tour-entry:hover {
+  color: var(--ink);
+}
+
+/* Stacked, full width. A two-up pill would not fit a 232px column, and the
+   persona switch is the control a reviewer reaches for most. */
+.persona {
+  display: grid;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.persona__option {
+  min-height: 30px;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: var(--paper);
+  font-family: var(--font-ui);
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.persona__option + .persona__option {
+  border-left: 0;
+  border-top: 1px solid var(--rule-hair);
+}
+
+.persona__option[aria-pressed="true"] {
+  background: var(--sunken);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.shell__screen {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ============================================================================
+   THE MASTHEAD
+
+   Full-bleed, hairline-ruled at the foot, with a mono stat strip on the right.
+   The strip is doing real work: it is what occupies the third of the canvas
+   that a centred header used to leave empty.
+   ========================================================================== */
+
+.band {
+  padding: var(--space-8) var(--gutter) var(--space-6);
+  border-bottom: 1px solid var(--rule-strong);
+  background: var(--paper);
+}
+
+.band__inner {
+  max-width: var(--measure);
+  margin: 0 auto;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.band__inner--split {
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: nowrap;
+  gap: var(--space-8);
+}
+
+/* flex-basis 100% with shrink disabled. `width: 100%` alone lets a flex item
+   shrink back onto the previous line, which is how the lede ended up sitting
+   on the masthead's baseline instead of under it. */
+.band__sub {
+  flex: 0 0 100%;
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+}
+
+.band__inner--split .band__sub {
+  margin-top: var(--space-2);
+}
+
+.band__lede {
+  flex: 0 0 100%;
+  margin: var(--space-3) 0 0;
+  max-width: 68ch;
+  font-family: var(--font-ui);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  letter-spacing: var(--text-lede--letter-spacing);
+  color: var(--ink-secondary);
+}
+
+.band__figure {
+  font-family: var(--font-mono);
+  font-size: var(--text-figure);
+  line-height: var(--text-figure--line-height);
+  letter-spacing: var(--text-figure--letter-spacing);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.band__meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+/* ---- the stat strip ----------------------------------------------------- */
+
+.band__stats {
+  display: flex;
+  align-items: stretch;
+  margin: 0;
+  flex: none;
+}
+
+.band__stat {
+  padding: 0 var(--space-6);
+  border-left: 1px solid var(--rule-hair);
+  text-align: right;
+}
+
+.band__stat:first-child {
+  border-left: 0;
+}
+
+.band__stat:last-child {
+  padding-right: 0;
+}
+
+.band__stat dt {
+  font-size: var(--text-caption);
+  font-weight: var(--text-caption--font-weight);
+  letter-spacing: var(--text-caption--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.band__stat dd {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-stat);
+  line-height: var(--text-stat--line-height);
+  letter-spacing: var(--text-stat--letter-spacing);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* ============================================================================
+   THE RAIL CELL — the timestamp column, used by any ruled table
+   ========================================================================== */
+
+.rail-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--text-mono--letter-spacing);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* A row whose stamp is the moment evidence existed. Rule 2: this is a time,
+   so it is allowed the time hue, and it gets no fill. */
+.rail-cell--stamped .rail-cell__day,
+.rail-cell--stamped .rail-cell__clock {
+  color: var(--time);
+}
+
+.rail-cell__clock {
+  font-size: var(--text-caption);
+  letter-spacing: 0;
+  opacity: 0.85;
+}
+
+/* ============================================================================
+   THE SHEET — every screen's content region
+   ========================================================================== */
+
+.pipeline,
+.payback,
+.disclose,
+.queue,
+.team,
+.correction,
+.compare {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pipeline__body,
+.payback__columns,
+.disclose__columns,
+.queue__body,
+.team__body,
+.correction__body,
+.compare__body {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: var(--space-8) var(--gutter) var(--space-16);
+}
+
+/* Screens whose root element still carries the padding directly. */
+.queue,
+.team,
+.correction,
+.compare {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: var(--space-8) var(--gutter) var(--space-16);
+}
+
+/* On those four the masthead is a child of the already-padded root, so it was
+   getting the gutter twice and the title sat 32px right of the content
+   underneath it. Pulled back out to the container edges; the band's own
+   padding then puts the title on the same gutter as everything else. */
+.queue > .band,
+.team > .band,
+.correction > .band,
+.compare > .band {
+  margin: calc(var(--space-8) * -1) calc(var(--gutter) * -1) var(--space-8);
+}
+
+/* ============================================================================
+   REP PIPELINE — the screen the direction is proved on
+
+   A real ruled table: no panel, no card, no radius, and column rules that run
+   the full height of every row. Nineteen deals now read as one document.
+   ========================================================================== */
+
+.pipeline__panel {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.pipeline__count {
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  line-height: var(--text-hero--line-height);
+  letter-spacing: var(--text-hero--letter-spacing);
+  font-weight: 400;
+  color: var(--ink);
+  margin: 0 0 0 -3px;
+}
+
+.pipeline__open {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+}
+
+.pipeline__group {
+  margin: 0;
+}
+
+.pipeline__group-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-6) 0 var(--space-3);
+  background: none;
+}
+
+.pipeline__group:not(:first-child) .pipeline__group-head {
+  border-top: 0;
+  padding-top: var(--space-10);
+}
+
+.pipeline__group-label {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-section);
+  font-weight: var(--text-section--font-weight);
+  letter-spacing: var(--text-section--letter-spacing);
+  line-height: var(--text-section--line-height);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.pipeline__group-note {
+  margin: 0;
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+/* ---- the grid ------------------------------------------------------------
+   gap: 0 is load-bearing. A grid gap puts space between cells, and space
+   between cells means a border on a cell cannot become a continuous column
+   rule. The padding moves inside the cell instead.
+   ------------------------------------------------------------------------- */
+
+/* Stage is sized for "NEGOTIATION" set in caps — 88px of glyph plus the cell's
+   own 32px of padding. It used to be 104px and simply overflowed into CLOSE,
+   which was invisible only because CLOSE happens to start with whitespace.
+   Amount and next meeting each gave up a few pixels to make room for LAST
+   TOUCH; a three-character mono figure is the cheapest column on the table. */
+.pipeline__head,
+.pipeline__row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) 108px 124px 96px 96px 80px 100px 116px;
+  gap: 0;
+  align-items: stretch;
+  padding: 0;
+  border-left: 0;
+}
+
+.pipeline__head {
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+  font-size: var(--text-caption);
+  font-weight: var(--text-caption--font-weight);
+  letter-spacing: var(--text-caption--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.pipeline__head > * {
+  padding: var(--space-2) var(--space-3);
+  border-left: 1px solid var(--rule-hair);
+}
+
+.pipeline__row {
+  min-height: var(--row-height);
+  border-bottom: 1px solid var(--rule-hair);
+  border-top: 0;
+}
+
+.pipeline__row > * {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: var(--space-3) var(--space-3);
+  border-left: 1px solid var(--rule-hair);
+}
+
+.pipeline__head > *:first-child,
+.pipeline__row > *:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+/* The rail rule. Stronger than the interior column rules because it separates
+   the stamp from the record, which is the one division on the screen that is
+   about kind rather than about field. */
+/* The company column is first now, so the stronger rule moves to the boundary
+   between the name and the figures. */
+.pipeline__head > *:nth-child(2),
+.pipeline__row > *:nth-child(2) {
+  border-left-color: var(--rule-column);
+}
+
+/* The company cell stacks a name over a signal sentence. */
+.pipeline__row > *:nth-child(1) {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.pipeline__row:last-child {
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.pipeline__row:hover {
+  background: var(--accent-wash);
+}
+
+.pipeline__company {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pipeline__amount {
+  justify-content: flex-end;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.pipeline__close {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+}
+
+.pipeline__stage {
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  /* "negotiation" is the longest stage and the first thing to spill into the
+     next column when the table compresses. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  align-self: center;
+}
+
+/* The escalation window, on the signal, before she decides. Rule 2: this is
+   remaining time, so it takes the time hue — ink and nothing else. */
+.pipeline__window {
+  display: block;
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: 0;
+  color: var(--time);
+}
+
+.signal-card__window {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: 0;
+  color: var(--time);
+}
+
+/* The rule the group is ordered by, printed rather than implied. A grouping
+   nobody can explain reads as the designer picking favourites. */
+.pipeline__group-rule {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-secondary);
+  color: var(--ink-muted);
+}
+
+/* Classifications, lower case — they are field values, not proper nouns. */
+.pipeline__forecast {
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+/* Commit is the category the disclosure screen exists to protect, so it is
+   the one that reads as heavier. Weight and ink, never a badge or a colour. */
+.pipeline__forecast--commit {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.pipeline__type {
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* ---- last touch ----------------------------------------------------------
+   Days since anything happened on the deal. Under the threshold it is
+   deliberately unremarkable — sixteen of nineteen rows are fine and should
+   look it. Past the threshold it takes --time, which is exactly what --time is
+   for: this is elapsed time, not a severity.
+
+   NO rule and NO fill, which is one step quieter than "none booked" next to
+   it. That asymmetry is deliberate. The two columns are halves of one question
+   — when did anything last happen, and when is anything next going to happen —
+   and if both carry the same weight of treatment they stop reading as a pair
+   and start reading as two independent alarms.
+   ------------------------------------------------------------------------ */
+
+.pipeline__touch {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+}
+
+.pipeline__touch--stale {
+  color: var(--time);
+}
+
+.pipeline__meeting {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+}
+
+/* No fill. Record gave this an ochre chip, which is a traffic light in one
+   hue — the exact thing the system says it does not have. It is a time fact,
+   so it gets the time hue and a rule under it, and that is all. */
+.pipeline__meeting--none {
+  display: inline;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--time);
+  border-bottom: 1px solid var(--time-rule);
+  white-space: nowrap;
+}
+
+/* The signal sentence, under the company name, at full ink. This is the
+   reason the product exists. */
+.pipeline__signal {
+  display: block;
+  max-width: 82ch;
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+/* The decision carries the colour — rule 1 — but as accent text with an
+   arrow, not a filled chip parked in the middle of a ruled row. */
+.pipeline__decide {
+  margin-left: var(--space-2);
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--text-secondary);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.pipeline__signal:hover .pipeline__decide {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- held back ----------------------------------------------------------
+   The confidence floor. Same ruled-row treatment as everything else, so it
+   reads as another section of the record rather than a disclaimer.
+   ------------------------------------------------------------------------ */
+
+.held {
+  margin-top: var(--space-16);
+  padding-top: 0;
+  border-top: 0;
+}
+
+.held__title {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-ui);
+  font-size: var(--text-section);
+  font-weight: var(--text-section--font-weight);
+  letter-spacing: var(--text-section--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.held__note {
+  margin: 0 0 var(--space-4);
+  max-width: var(--measure-prose);
+  font-size: var(--text-secondary);
+  color: var(--ink-muted);
+}
+
+.held__item {
+  display: grid;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  gap: 0;
+  max-width: none;
+  padding: var(--space-4) 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--rule-hair);
+}
+
+.held__item:first-of-type {
+  border-top: 1px solid var(--rule-strong);
+}
+
+.held__item:last-of-type {
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.held__deal {
+  grid-column: 2;
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--rule-column);
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* The detection stamp is the rail entry, so it moves into column one. */
+.held__detected {
+  grid-row: 1;
+  grid-column: 1;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--time);
+}
+
+.held__reason {
+  grid-column: 2;
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--rule-column);
+  max-width: var(--measure-prose);
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+}
+
+.held__rule {
+  margin-top: var(--space-5);
+  font-family: var(--font-ui);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  letter-spacing: var(--text-lede--letter-spacing);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ============================================================================
+   THE RECEIPT — a fragment of record lifted into the interface
+
+   The one place in the system that keeps a filled surface, because the whole
+   point is that it is a different material from the interface reading it.
+   ========================================================================== */
+
+.receipt {
+  padding: var(--space-3) var(--space-4);
+  background: var(--sunken);
+  border-radius: 0;
+  border-left: 2px solid var(--rule-record);
+}
+
+.receipt__source {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--time);
+}
+
+.receipt__body,
+.receipt__fact {
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink);
+}
+
+.receipt__attribution {
+  text-align: right;
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+.receipt--withheld {
+  border-left-style: dashed;
+}
+
+.receipt--withheld .receipt__body {
+  color: var(--ink-muted);
+}
+
+.record-mark {
+  border-left: 2px solid var(--rule-record);
+  padding-left: var(--space-3);
+}
+
+.record-mark--dashed {
+  border-left-style: dashed;
+}
+
+.record-mark__stamp {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--text-mono--letter-spacing);
+  color: var(--time);
+}
+
+.record-mark__body {
+  margin-top: var(--space-1);
+}
+
+/* ============================================================================
+   TWO-COLUMN SCREENS — deal view and disclosure
+
+   The gap is zero and the division is a rule. A 48px gutter between two
+   columns is a gap; a rule is a spine.
+   ========================================================================== */
+
+.payback__columns,
+.disclose__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+}
+
+.payback__right,
+.disclose__right {
+  padding-left: var(--space-8);
+  border-left: 1px solid var(--rule-column);
+}
+
+.payback__section {
+  padding: 0 var(--space-10) var(--space-8) 0;
+  border-top: 0;
+}
+
+.payback__section + .payback__section {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--rule-hair);
+}
+
+.payback__section-title,
+.disclose__section-title {
+  font-family: var(--font-ui);
+  font-size: var(--text-section);
+  font-weight: var(--text-section--font-weight);
+  letter-spacing: var(--text-section--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.payback__section-note {
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+/* ---- the draft ---------------------------------------------------------- */
+
+.draft {
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+  border-radius: 0;
+}
+
+.draft__meta {
+  margin: 0;
+  padding: var(--space-3) 0;
+  background: none;
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.draft__line {
+  grid-template-columns: var(--rail-width) 1fr;
+}
+
+.draft__key {
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.draft__value {
+  font-size: var(--text-secondary);
+  color: var(--ink);
+}
+
+.draft__body {
+  padding: var(--space-4) 0 0;
+}
+
+.draft__actions {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--rule-hair);
+}
+
+/* ---- CRM writes --------------------------------------------------------- */
+
+.writes__row {
+  grid-template-columns: var(--rail-width) minmax(0, 1fr) auto;
+  padding: var(--space-3) 0;
+}
+
+.writes__field {
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.writes__change {
+  font-size: var(--text-body);
+  color: var(--ink);
+}
+
+.field__previous {
+  color: var(--ink-muted);
+  text-decoration-color: var(--ink-muted);
+}
+
+.field__arrow {
+  color: var(--ink-muted);
+}
+
+.facts__summary {
+  font-family: var(--font-ui);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  letter-spacing: var(--text-lede--letter-spacing);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ---- the vertical timeline ---------------------------------------------- */
+
+.timeline__entry {
+  grid-template-columns: var(--rail-width) 20px 1fr;
+}
+
+.timeline__date {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--time);
+}
+
+.timeline__rail::before {
+  background: var(--rule-hair);
+}
+
+.timeline__marker {
+  border-color: var(--rule-strong);
+  background: var(--paper);
+}
+
+.timeline__marker--signal {
+  border-color: var(--time);
+  background: var(--time);
+}
+
+.timeline__body {
+  font-size: var(--text-secondary);
+  color: var(--ink);
+}
+
+.timeline__meta {
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+/* The silence gap. It still gets physical height, because the hole is the
+   finding — but as space held open between two rules rather than as an ochre
+   block. An absence rendered as a filled surface is a contradiction. */
+.timeline__entry--gap .timeline__rail::before {
+  background: none;
+  border-left: 2px dashed var(--time);
+  width: 0;
+}
+
+.timeline__entry--gap .timeline__body {
+  margin: var(--space-2) 0;
+  padding: var(--space-5) 0;
+  background: none;
+  border-top: 1px solid var(--time-rule);
+  border-bottom: 1px solid var(--time-rule);
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--time);
+}
+
+/* ============================================================================
+   DISCLOSURE CONTROL — the screen the product exists for
+   ========================================================================== */
+
+.options {
+  display: grid;
+  gap: 0;
+  padding-right: var(--space-10);
+}
+
+/* Full-width ruled rows. Not cards — the previous build made each option a
+   bordered panel, so three of them read as a pricing table. */
+.option {
+  padding: var(--space-5) var(--space-5);
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--rule-hair);
+  border-left: 2px solid transparent;
+  border-radius: 0;
+}
+
+.option:first-child {
+  border-top: 1px solid var(--rule-strong);
+}
+
+.option:last-child {
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+/* The wash arrives from the ::before, which animates. Leaving screens.css's
+   static background on as well stacks two washes and turns the selected
+   option lavender. */
+.option:has(.option__input:checked) {
+  background: none;
+  border-left-color: var(--accent);
+}
+
+.option__title {
+  font-family: var(--font-ui);
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
+  font-weight: var(--text-title--font-weight);
+  color: var(--ink-secondary);
+}
+
+.option:has(.option__input:checked) .option__title {
+  color: var(--ink);
+}
+
+.option__sub {
+  font-size: var(--text-secondary);
+  color: var(--ink-muted);
+}
+
+.consequence {
+  font-size: var(--text-secondary);
+  color: var(--ink);
+}
+
+.consequence__mark {
+  color: var(--rule-strong);
+}
+
+/* Rule 2, without the highlighter. Block, because it is a second fact rather
+   than a continuation of the sentence above it — and inline it butts straight
+   against the full stop with no space. */
+.consequence__meta {
+  display: table;
+  margin-top: var(--space-2);
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--time-rule);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--time);
+}
+
+.consequence--load-bearing {
+  font-family: var(--font-ui);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  letter-spacing: var(--text-lede--letter-spacing);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* The manager's view. Still the evidence surface, because that is literally
+   what it is: a window onto the record as someone else receives it. */
+.preview {
+  background: var(--sunken);
+  border: 0;
+  border-radius: 0;
+  padding: var(--space-4);
+  max-width: none;
+}
+
+.preview__label {
+  font-size: var(--text-section);
+  font-weight: var(--text-section--font-weight);
+  letter-spacing: var(--text-section--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.preview__deal {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.preview__countdown {
+  color: var(--time);
+  border-bottom: 1px solid var(--time-rule);
+}
+
+/* ---- the commission panel ---------------------------------------------- */
+
+.crystal__title {
+  font-family: var(--font-ui);
+  font-size: var(--text-section);
+  font-weight: var(--text-section--font-weight);
+  letter-spacing: var(--text-section--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* Mono, not serif. These are figures a rep reconciles against her own
+   arithmetic, and the serif made them look like a pull quote. */
+.crystal__figure,
+.crystal__block .crystal__figure {
+  font-family: var(--font-mono);
+  font-size: var(--text-figure);
+  line-height: var(--text-figure--line-height);
+  letter-spacing: var(--text-figure--letter-spacing);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.crystal__caption {
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.crystal__block {
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--rule-hair);
+}
+
+.attainment {
+  height: 4px;
+  background: var(--sunken);
+  border-radius: 0;
+}
+
+.attainment__fill {
+  background: var(--accent);
+  border-radius: 0;
+}
+
+.attainment__threshold {
+  width: 1px;
+  background: var(--ink);
+}
+
+.attainment__threshold-label,
+.attainment__scale {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+/* ============================================================================
+   MANAGER QUEUE — four decisions, on a rail
+
+   Each item is a ruled entry with its countdown in the rail, not a card. Four
+   cards with half of each one empty was the worst use of space in the build.
+   ========================================================================== */
+
+.queue__row {
+  display: grid;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  gap: 0;
+  padding: var(--space-6) 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--rule-hair);
+  border-radius: 0;
+}
+
+/* No top rule on the first entry. The masthead's own bottom rule is 32px
+   above it, and two strong rules that close a gap containing nothing read as
+   a rendering fault rather than as a boundary. Same reasoning on the team
+   header and the comparison panel. */
+.queue__row:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.queue__row:last-of-type {
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+/* The rail carries the moment the evidence existed. Rule 2: it is a time, so
+   it takes the time hue and no fill. */
+.queue__rail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--time);
+  white-space: nowrap;
+}
+
+.queue__rail-clock {
+  font-size: var(--text-caption);
+  letter-spacing: 0;
+  opacity: 0.85;
+}
+
+/* One continuous rule for the whole entry. The previous pass put the border on
+   every child, which drew a column of disconnected ticks instead of a rail. */
+.queue__body {
+  min-width: 0;
+  padding-left: var(--space-5);
+  border-left: 1px solid var(--rule-column);
+}
+
+.queue__row-head {
+  align-items: baseline;
+}
+
+/* Evidence left, decision right. */
+/* stretch, not start: the rule between evidence and decision is the divider,
+   and a divider that stops two thirds down reads as a rendering bug. */
+.queue__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+  margin-top: var(--space-4);
+}
+
+.queue__evidence {
+  min-width: 0;
+  padding-right: var(--space-8);
+}
+
+.queue__act {
+  min-width: 0;
+  padding-left: var(--space-6);
+  border-left: 1px solid var(--rule-hair);
+}
+
+.queue__intervention {
+  margin-top: 0;
+}
+
+.queue__deal {
+  font-family: var(--font-ui);
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
+  font-weight: var(--text-title--font-weight);
+  color: var(--ink);
+}
+
+.queue__owner {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.queue__amount {
+  color: var(--ink);
+}
+
+.queue__countdown {
+  display: inline;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--time-rule);
+  color: var(--time);
+}
+
+.queue__happened,
+.queue__intervention {
+  max-width: var(--measure-prose);
+  font-size: var(--text-body);
+  color: var(--ink);
+}
+
+.queue__disclosure,
+.queue__withheld-note {
+  font-size: var(--text-secondary);
+  color: var(--ink-muted);
+}
+
+.queue__receipt,
+.queue__reason,
+.queue__escalated-note,
+.compose {
+  max-width: none;
+}
+
+.queue__actions {
+  margin-top: var(--space-5);
+  align-items: center;
+}
+
+.queue__forecast {
+  margin-top: var(--space-10);
+  padding: var(--space-5) 0 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--rule-strong);
+  border-radius: 0;
+  max-width: var(--measure-prose);
+}
+
+.compose {
+  background: var(--sunken);
+  border-radius: 0;
+}
+
+/* ============================================================================
+   MANAGER TEAM · SIGNAL CORRECTION
+   ========================================================================== */
+
+/* Four columns, and "this week" sits BESIDE the name rather than wrapping
+   underneath it. That is what turns eight sparse rows with an empty middle
+   into a table, and it halves the height of the screen. */
+.team__head,
+.team__row {
+  grid-template-columns: 220px minmax(0, 1fr) 110px 110px;
+  gap: var(--space-4);
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.team__row > .team__name--button {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.team__row > .team__figure:nth-child(2) {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.team__row > .team__figure:nth-child(3) {
+  grid-column: 4;
+  grid-row: 1;
+}
+
+.team__items,
+.team__nothing {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  padding-left: var(--space-5);
+  border-left: 1px solid var(--rule-column);
+}
+
+.team__head > *:nth-child(2) {
+  padding-left: var(--space-5);
+}
+
+.team__row {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--rule-hair);
+  border-left: 2px solid transparent;
+  border-radius: 0;
+  margin: 0;
+  padding: var(--space-4) 0;
+}
+
+.team__row:hover {
+  background: var(--accent-wash);
+  border-left-color: var(--accent);
+}
+
+.team__head {
+  border-bottom: 1px solid var(--rule-strong);
+  border-top: 0;
+  padding: var(--space-2) 0;
+}
+
+.team__name,
+.team__name--button {
+  font-family: var(--font-ui);
+  font-size: var(--text-title);
+  letter-spacing: var(--text-title--letter-spacing);
+  font-weight: var(--text-title--font-weight);
+}
+
+/* Ink, not accent. Eight blue names and four blue deal links meant colour
+   marked everything on this screen, which is the same as marking nothing.
+   The deal link keeps the accent because it is the one thing here that
+   changes what Daniel does next. */
+.team__name--button {
+  color: var(--ink);
+}
+
+.team__name--button:hover {
+  color: var(--ink);
+}
+
+.team__item-deal {
+  color: var(--accent);
+}
+
+.correction__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+}
+
+.correction__left {
+  min-width: 0;
+  padding-right: var(--space-10);
+}
+
+.correction__right {
+  min-width: 0;
+  padding-left: var(--space-10);
+  border-left: 1px solid var(--rule-column);
+}
+
+.correction__section {
+  padding: var(--space-8) 0;
+  border-top: 1px solid var(--rule-hair);
+}
+
+.correction__left > .correction__section:first-child,
+.correction__right > .correction__section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.correction__section-title {
+  font-family: var(--font-ui);
+  font-size: var(--text-section);
+  font-weight: var(--text-section--font-weight);
+  letter-spacing: var(--text-section--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.rule {
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--rule-hair);
+  border-radius: 0;
+  padding: var(--space-5) 0;
+  margin: 0;
+  max-width: var(--measure-prose);
+}
+
+.rule:first-child {
+  border-top: 1px solid var(--rule-strong);
+}
+
+.rule__label {
+  font-size: var(--text-section);
+  font-weight: var(--text-section--font-weight);
+  letter-spacing: var(--text-section--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.rule__body,
+.silence-rule {
+  font-family: var(--font-ui);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  letter-spacing: var(--text-lede--letter-spacing);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.ledger__count {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* ============================================================================
+   COMPARISON — the two rails
+
+   The one screen where the serif keeps its hero numbers. Twenty-six days
+   against seven is a verdict, not a measurement, and it is the last thing a
+   reviewer sees.
+   ========================================================================== */
+
+.compare__panel {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+
+.rail {
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 0;
+  padding: var(--space-10) 0;
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.compare__panel .rail:last-of-type {
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+/* The label column gets the rail rule, same as every other screen. */
+.rail > *:last-child {
+  padding-left: var(--space-8);
+  border-left: 1px solid var(--rule-column);
+}
+
+.rail__heading {
+  font-family: var(--font-ui);
+  font-size: var(--text-section);
+  font-weight: var(--text-section--font-weight);
+  letter-spacing: var(--text-section--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.rail__figure {
+  margin: var(--space-3) 0;
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  line-height: var(--text-hero--line-height);
+  letter-spacing: var(--text-hero--letter-spacing);
+  color: var(--time);
+}
+
+.rail__caption {
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+}
+
+.rail__span,
+.rail__span::before,
+.rail__span::after {
+  background: var(--time);
+}
+
+.rail__span-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--time);
+}
+
+.rail__outcome {
+  font-family: var(--font-ui);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  letter-spacing: var(--text-lede--letter-spacing);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.rail__moment {
+  border-color: var(--time);
+  background: var(--time);
+}
+
+.compare__scale {
+  margin-left: calc(200px + var(--space-8));
+}
+
+.compare__month {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--ink-muted);
+}
+
+/* ============================================================================
+   REP CAPTURE — the phone reads as a screen against the chrome
+   ========================================================================== */
+
+/* Chrome, not canvas. The phone has to read as a lit screen against something
+   darker than itself; on warm paper it reads as a rectangle drawn on a page. */
+.shell__screen {
+  display: flex;
+  flex-direction: column;
+}
+
+.shell__centered {
+  flex: 1;
+  background: var(--chrome);
+  padding: var(--space-12);
+}
+
+.device {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-floating);
+}
+
+.capture__account {
+  font-family: var(--font-ui);
+  font-size: var(--text-title);
+  letter-spacing: var(--text-title--letter-spacing);
+  font-weight: var(--text-title--font-weight);
+  text-transform: none;
+  color: var(--ink);
+}
+
+.capture__meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--time);
+}
+
+.capture__orientation {
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+}
+
+/* On a 390px viewport a ruled row IS the card, so the signal keeps a boundary
+   — but a rule at top and bottom, not a box. */
+.signal-card {
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--rule-hair);
+  border-radius: 0;
+  padding: var(--space-4) 0;
+}
+
+.capture__signals > *:last-child .signal-card {
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.signal-card__headline {
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.signal-card__action {
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+}
+
+.signal-card__summary {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--time);
+}
+
+.capture__footer {
+  background: var(--paper);
+  border-top: 1px solid var(--rule-strong);
+}
+
+/* ============================================================================
+   CONTROLS
+   ========================================================================== */
+
+.btn {
+  border-radius: var(--radius-md);
+  font-size: var(--text-secondary);
+  font-weight: 500;
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: var(--ink-inverse);
+}
+
+.btn--secondary {
+  background: var(--paper);
+  border-color: var(--rule-strong);
+  color: var(--ink);
+}
+
+.btn--secondary:hover {
+  background: var(--sunken);
+}
+
+.btn--recommend {
+  background: none;
+  border-color: var(--accent-rule);
+  color: var(--accent);
+}
+
+.btn--recommend:hover {
+  background: var(--accent-wash);
+  color: var(--accent-hover);
+}
+
+.reason-note,
+.writes__input {
+  border-color: var(--rule-strong);
+  background: var(--paper);
+  border-radius: var(--radius-md);
+}
+
+.empty-state {
+  max-width: var(--measure-prose);
+  color: var(--ink-muted);
+}
+
+.empty-state__title {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* The floating tour bar is the one genuinely floating element in the system,
+   so it is the one thing that keeps a shadow. */
+.tour {
+  background: var(--chrome);
+  border-top: 0;
+}
+
+.tour__label {
+  color: var(--chrome-text);
+}
+
+.tour__step {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--chrome-muted);
+}
+
+.tour__exit {
+  color: var(--chrome-muted);
+}
+
+.tour__exit:hover {
+  color: var(--chrome-text);
+}
+
+.tour .btn--secondary {
+  background: none;
+  border-color: var(--chrome-rule);
+  color: var(--chrome-text);
+}
+
+.tour .btn--secondary:hover {
+  background: var(--chrome-raised);
+}
+
+.tour .btn:disabled {
+  color: var(--chrome-muted);
+  opacity: 0.5;
+}
+
+/* ============================================================================
+   MOTION — six moments, unchanged in intent from Phase 18
+
+   Everything else stays still. No scroll-triggered animation, no parallax,
+   nothing ambient or looping: motion here either explains a state change or it
+   does not exist.
+   ========================================================================== */
+
+.screen-enter .band {
+  animation: enter-up var(--dur-enter) var(--ease-out) backwards;
+}
+
+.screen-enter .pipeline__body,
+.screen-enter .payback__columns,
+.screen-enter .disclose__columns,
+.screen-enter .queue,
+.screen-enter .team,
+.screen-enter .correction,
+.screen-enter .compare,
+.screen-enter .shell__centered {
+  animation: enter-up var(--dur-enter) var(--ease-out) 60ms backwards;
+}
+
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.pipeline__row,
+.queue__row {
+  animation: row-in var(--dur-reveal) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 24ms);
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* The commission bar that refuses to move. On a 4px bar the brief's 1.06
+   scale is a quarter of a pixel, so this uses 1.6 over the same 140ms: the
+   intent is preserved, the value is not. A gesture nobody can see is not
+   restraint, it is an animation that failed. */
+.attainment[data-impulse="true"] .attainment__fill {
+  animation: attainment-hold 140ms var(--ease-standard);
+}
+
+@keyframes attainment-hold {
+  50% {
+    transform: scaleY(1.6);
+  }
+}
+
+/* Option selection: the wash fills from the left rule outward, so the colour
+   arrives from the edge that marks the decision. */
+.option {
+  position: relative;
+  isolation: isolate;
+}
+
+.option::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent-wash);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-reveal) var(--ease-out);
+}
+
+.option:has(.option__input:checked)::before {
+  transform: scaleX(1);
+}
+
+.option:has(.option__input:checked) .consequence {
+  animation: enter-up var(--dur-reveal) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 20ms + 80ms);
+}
+
+.btn,
+.tab,
+.product,
+.pipeline__decide,
+.persona__option,
+.team__row,
+.team__item,
+.pipeline__row,
+.receipt__expand,
+.tour-entry {
+  transition:
+    background-color var(--dur-hover) var(--ease-standard),
+    border-color var(--dur-hover) var(--ease-standard),
+    color var(--dur-hover) var(--ease-standard),
+    transform var(--dur-press) var(--ease-standard);
+}
+
+.btn:active,
+.persona__option:active {
+  transform: scale(0.98);
+}
+
+:where(a, button, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.pipeline__row:focus-visible {
+  outline-offset: -2px;
+  background: var(--accent-wash);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-enter .band,
+  .screen-enter .pipeline__body,
+  .screen-enter .payback__columns,
+  .screen-enter .disclose__columns,
+  .screen-enter .queue,
+  .screen-enter .team,
+  .screen-enter .correction,
+  .screen-enter .compare,
+  .screen-enter .shell__centered,
+  .pipeline__row,
+  .queue__row,
+  .attainment[data-impulse="true"] .attainment__fill,
+  .option:has(.option__input:checked) .consequence,
+  .receipt__segment,
+  .queue__countdown,
+  .crystal__note--resolve {
+    animation: none;
+  }
+
+  .option::before {
+    transition: none;
+  }
+}
+
+/* ============================================================================
+   NARROW VIEWPORTS
+
+   The two narrowest table columns give up width first, because a date and a
+   stage compress better than a company name. Below 1100 the rail is the first
+   thing to go: it is the best column on the screen and it is still the one
+   that costs the most for what it carries.
+   ========================================================================== */
+
+@media (max-width: 1360px) {
+  .pipeline__head,
+  .pipeline__row {
+    grid-template-columns:
+      minmax(0, 1fr) 100px 116px 88px 88px 74px 92px 108px;
+  }
+}
+
+/* The rail narrows; it is never removed.
+   An earlier pass hid the rail cell with `display: none`, which takes the
+   element out of grid flow entirely — so every remaining cell auto-placed one
+   column to the left and the company name ended up rendering inside a 0px
+   column. A column you intend to collapse has to lose its WIDTH, not its
+   participation in the grid. */
+@media (max-width: 1100px) {
+  :root {
+    --rail-width: 60px;
+    --gutter: 20px;
+  }
+
+  .pipeline__head,
+  .pipeline__row {
+    /* 108 on stage, because "negotiation" set in caps needs 103 and an
+       ellipsised stage name is worse than a narrower company column. */
+    grid-template-columns:
+      minmax(0, 1fr) 92px 108px 80px 80px 68px 84px 98px;
+  }
+
+  .pipeline__head > *,
+  .pipeline__row > * {
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+  }
+
+  .rail-cell,
+  .queue__rail {
+    font-size: var(--text-caption);
+    letter-spacing: 0;
+  }
+
+  .team__head,
+  .team__row {
+    grid-template-columns: 160px minmax(0, 1fr) 80px 70px;
+  }
+
+  .queue__split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .queue__evidence {
+    padding-right: 0;
+  }
+
+  .queue__act {
+    margin-top: var(--space-6);
+    padding-top: var(--space-5);
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule-hair);
+  }
+
+  .payback__columns,
+  .disclose__columns,
+  .correction__columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .correction__left {
+    padding-right: 0;
+  }
+
+  .payback__right,
+  .disclose__right,
+  .correction__right {
+    margin-top: var(--space-8);
+    padding-left: 0;
+    padding-top: var(--space-6);
+    border-left: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .options {
+    padding-right: 0;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   FULL ACCESS — Phase 21
+
+   The transcript lock is gone; managers open recordings the way they do in
+   Gong, Chorus and Clari. What is retained is the other half of the fact: the
+   rep sees that it was opened.
+
+   That line is a FACT, not a warning. Caption weight, muted ink, no icon, no
+   colour — anything louder would turn a piece of mutual visibility into an
+   accusation, which is the failure mode this whole product is built to avoid.
+   -------------------------------------------------------------------------- */
+
+.queue__seen {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-4);
+  max-width: var(--measure-prose);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+/* The preview now shows the manager's queue row and its status line rather
+   than a locked evidence block, so it needs the status line's own styling. */
+.preview__status {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+/* ============================================================================
+   THE COMMISSION CURVE — Phase 23
+
+   Supporting context under the attainment bar, not a hero. Two strokes for the
+   function, one dashed tie for the fall, two dots, and an axis hairline.
+   Everything else is text.
+
+   Text wears text tokens throughout — the dots carry the colour, the labels do
+   not. That keeps identity off colour-alone (filled vs hollow, plus a direct
+   label on each) and keeps --accent and --time out of running prose, where
+   this system does not let them go.
+   ========================================================================== */
+
+.curve {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: var(--space-8);
+  overflow: visible;
+}
+
+/* Stroke one. Below the accelerator, so subordinate ink — the flatter slope is
+   the thing she is trying not to fall back onto. */
+.curve__base {
+  fill: none;
+  stroke: var(--ink-secondary);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+/* Stroke two. Full ink above the kink. */
+.curve__accel {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The fall. Dashed, in the time hue, tracing the curve between the markers. */
+.curve__fall {
+  fill: none;
+  stroke: var(--time);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Axis and unlabelled ticks. Solid hairlines one shade off the sheet — never
+   dashed, which would read as a threshold rather than a rule. */
+.curve__axis {
+  stroke: var(--rule-hair);
+  stroke-width: 1;
+}
+
+/* The one vertical in the chart, and it is an annotation rather than a grid:
+   it marks the single x value the whole panel is about. A step stronger than
+   the axis so it reads as meaning something, a step weaker than the curve so
+   it stays behind it. */
+.curve__threshold {
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+}
+
+/* The surface ring is what separates a dot from the stroke it sits on, rather
+   than a border drawn around it. */
+.curve__dot {
+  stroke-width: 2;
+}
+
+.curve__dot--now {
+  fill: var(--accent);
+  stroke: var(--paper);
+}
+
+.curve__dot--slip {
+  fill: var(--paper);
+  stroke: var(--time);
+  stroke-width: 1.75;
+}
+
+.curve__figure {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink);
+}
+
+.curve__name {
+  font-family: var(--font-ui);
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  fill: var(--ink-muted);
+}
+
+.curve__tick {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink-muted);
+}
+
+.curve__note {
+  margin: var(--space-4) 0 0;
+  max-width: 46ch;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-body);
+}
+
+/* ============================================================================
+   THIS WEEK — Phase 24
+
+   What the product did for her, across the whole book, first on the screen.
+   The brief opens on operational work feeling like reporting up rather than
+   doing the job; this is the answer, and the risk signals underneath are the
+   byproduct.
+
+   Two lines and a link. No tiles, no icons, no chart. A stats dashboard here
+   would be the product congratulating itself.
+   ========================================================================== */
+
+.week {
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.week__label {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-ui);
+  font-size: var(--text-section);
+  font-weight: var(--text-section--font-weight);
+  letter-spacing: var(--text-section--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.week__figures {
+  margin: 0;
+  font-size: var(--text-body);
+  color: var(--ink-secondary);
+}
+
+/* Mono on the counts only. They are figures; "calls" is a word. */
+.week__figure {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* The argument. Its own line, and deliberately NOT enlarged — it does not need
+   to be loud to be the point. */
+.week__hours {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+}
+
+.week__toggle {
+  margin-top: var(--space-4);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--text-secondary);
+  font-weight: 500;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.week__toggle:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- the review panel ----------------------------------------------------
+   Inline, never a modal. It is a list of things she can check, and a modal
+   would make checking feel like an interruption rather than a glance.
+   ------------------------------------------------------------------------ */
+
+.week__panel {
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--rule-strong);
+}
+
+.week__day {
+  padding-top: var(--space-5);
+}
+
+.week__day-label {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--time);
+}
+
+.week__row {
+  display: grid;
+  grid-template-columns: 200px 72px minmax(0, 1fr) 56px;
+  gap: var(--space-4);
+  align-items: baseline;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--rule-hair);
+}
+
+.week__row-deal {
+  font-size: var(--text-secondary);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.week__row-meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.week__row-wrote {
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+}
+
+/* Untouched is the normal case and gets no marking at all. */
+.week__row-edited {
+  margin-left: var(--space-2);
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+/* INK, NOT ACCENT — same reasoning as `.team__name--button` in Phase 29.
+   Twenty-three rows each ending in an accent-coloured "Open" put twenty-three
+   accent marks on one screen, which is colour marking everything and therefore
+   marking nothing. The one accent on this screen belongs to the toggle that
+   opens the panel; inside it, every row is the same kind of thing and none of
+   them is the one you came for. */
+.week__row-open {
+  font-size: var(--text-secondary);
+  color: var(--ink-muted);
+  text-decoration: none;
+  text-align: right;
+}
+
+.week__row-open:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The boundary of the whole product, where she sees it weekly. */
+.week__boundary {
+  margin: var(--space-6) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule-strong);
+  max-width: var(--measure-prose);
+  font-size: var(--text-secondary);
+  color: var(--ink);
+}
+
+/* The pipeline groups now follow a section, so the first needs its own air. */
+.pipeline__body > .week + .pipeline__panel .pipeline__group:first-child
+  .pipeline__group-head {
+  padding-top: var(--space-8);
+}
+
+/* ============================================================================
+   THE ESCALATION CLOCK — Phase 25
+
+   A 120-hour window sitting inside a 25-day close. The proportion IS the
+   argument, which is why the track runs the full width of the options column:
+   squeeze it and the two spans stop being comparable.
+
+   ON MOTION. The escalation marker is the one marker in the product allowed to
+   move. The attainment bar directly across from it receives an impulse and then
+   refuses to shift, because her forecast does not change with her choice; the
+   timing does. Exactly one thing moves, and it is the honest one.
+
+   It transitions `left` rather than `transform`, which is the one deliberate
+   exception to the transform-only rule in this system: a percentage translateX
+   resolves against the element's own 2px width, not the track's, so the
+   transform version would need a counter-scaled wrapper to say something a
+   200ms one-shot on two 2px elements says directly.
+   ========================================================================== */
+
+.clock {
+  position: relative;
+  /* Reserves the caption's own row. Without it the caption sits on the same
+     line as the end labels and collides with "today" whenever the window is
+     short — which, given the whole point is that the window IS short, is
+     every time that matters. */
+  margin-bottom: var(--space-10);
+  padding-right: var(--space-10);
+  padding-bottom: var(--space-5);
+}
+
+.clock__track {
+  position: relative;
+  height: 4px;
+  background: var(--sunken);
+}
+
+/* Solid --time, not --time-wash. The wash is 6% alpha, which is correct behind
+   text and invisible on a 4px bar — and this is a mark, not a highlight. Rule 2
+   holds either way: the span is remaining time, which is what --time is for. */
+.clock__span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--time);
+  transition: width var(--dur-reveal) var(--ease-standard);
+}
+
+.clock__edge {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  background: var(--ink);
+}
+
+.clock__edge--today {
+  left: 0;
+}
+
+.clock__edge--close {
+  right: 0;
+}
+
+/* The escalation. Taller than the ends, because it is the one being read. */
+.clock__mark {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--time);
+  transition:
+    left 200ms var(--ease-standard),
+    opacity var(--dur-reveal) var(--ease-standard);
+}
+
+.clock__mark--gone {
+  opacity: 0;
+}
+
+.clock__labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-3);
+}
+
+.clock__label {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+/* Anchored under its own mark and reading rightward, so a window this close to
+   the left end cannot push its label off the track. */
+.clock__caption {
+  position: absolute;
+  bottom: 0;
+  margin: 0;
+  padding-left: var(--space-2);
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--time);
+  transition:
+    left 200ms var(--ease-standard),
+    opacity var(--dur-reveal) var(--ease-standard);
+}
+
+.clock__caption--gone {
+  color: var(--ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock__span,
+  .clock__mark,
+  .clock__caption {
+    transition: none;
+  }
+}
+
+/* ============================================================================
+   THE CRM RECORD — Phase 26
+
+   The answer to "what does it actually automate", made pointable. Arranged so
+   the boundary is the first thing read: the four fields the rep's commission is
+   computed from sit at the top, marked "yours", visually inert and carrying no
+   control anywhere; everything Signal wrote sits below the rule with the date
+   it was written.
+
+   No badges, no colour-coding of touched versus untouched. The mark is a word.
+   ========================================================================== */
+
+.crm {
+  border-top: 1px solid var(--rule-strong);
+}
+
+.crm__title {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: var(--space-4) 0 var(--space-3);
+  font-size: var(--text-section);
+  font-weight: var(--text-section--font-weight);
+  letter-spacing: var(--text-section--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.crm__owner {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.crm__row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: baseline;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--rule-hair);
+}
+
+.crm__field {
+  font-size: var(--text-secondary);
+  color: var(--ink-muted);
+}
+
+.crm__value {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink);
+}
+
+.crm__value--mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The refused four. Inert on purpose — they read as belonging to someone else,
+   which they do. */
+.crm__row--yours .crm__value {
+  color: var(--ink-secondary);
+}
+
+.crm__mark {
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+/* The rule between the two halves IS the product's boundary. Strong, so it
+   reads as a division of kind rather than another row separator. */
+.crm__divide {
+  height: 0;
+  margin: var(--space-2) 0;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.crm__written {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.crm__stamp {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  color: var(--time);
+  cursor: pointer;
+  border-bottom: 1px solid var(--time-rule);
+}
+
+.crm__previous {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-secondary);
+  color: var(--ink-muted);
+}
+
+.crm__struck {
+  text-decoration: line-through;
+  text-decoration-color: var(--ink-muted);
+}
+
+.crm__edited {
+  margin-left: var(--space-2);
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+.crm__boundary {
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule-strong);
+  max-width: var(--measure-prose);
+  font-size: var(--text-secondary);
+  color: var(--ink);
+}
+
+/* ---- completeness --------------------------------------------------------
+   Two numbers side by side. No bars, no percentages, no chart — the pair IS
+   the point, and a bar would make it a dashboard.
+   ------------------------------------------------------------------------ */
+
+.fields {
+  padding-bottom: var(--space-6);
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.fields__label {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-ui);
+  font-size: var(--text-section);
+  font-weight: var(--text-section--font-weight);
+  letter-spacing: var(--text-section--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.fields__list {
+  margin: 0;
+  max-width: 520px;
+}
+
+.fields__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px 72px;
+  gap: var(--space-4);
+  align-items: baseline;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--rule-hair);
+}
+
+.fields__row:first-child {
+  border-top: 0;
+}
+
+.fields__name {
+  font-size: var(--text-secondary);
+  color: var(--ink);
+}
+
+.fields__now,
+.fields__was {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.fields__now {
+  color: var(--ink);
+}
+
+.fields__was {
+  color: var(--ink-muted);
+}
+
+.fields__note {
+  margin: var(--space-4) 0 0;
+  max-width: var(--measure-prose);
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+}
+
+/* ---- the weekly review, field level -------------------------------------- */
+
+.week__fields {
+  display: block;
+}
+
+.week__field {
+  color: var(--ink);
+}
+
+.week__change {
+  color: var(--ink-secondary);
+}
+
+.week__untouched {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+/* ============================================================================
+   REP TABS, SEARCH AND FILTER CHIPS — Phase 27
+
+   Two tabs split by JOB, not by urgency. "Needs you" and "Everything else"
+   stay together on the pipeline tab: three of nineteen needing attention is
+   the argument of that screen, and tabbing them apart builds the alarm list
+   this product exists to argue against.
+   ========================================================================== */
+
+.reptabs {
+  display: flex;
+  gap: var(--space-1);
+  padding: 0 calc(var(--gutter) - var(--space-3));
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.reptab {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 var(--space-3);
+  border-bottom: 2px solid transparent;
+  font-size: var(--text-secondary);
+  color: var(--ink-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.reptab:hover {
+  color: var(--ink);
+}
+
+.reptab[aria-current="page"] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+  font-weight: 500;
+}
+
+/* ---- the sift row -------------------------------------------------------- */
+
+.sift {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+  padding-bottom: var(--space-5);
+}
+
+.sift__chips {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.sift__group {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.sift__group-label {
+  margin-right: var(--space-1);
+  font-size: var(--text-caption);
+  font-weight: var(--text-caption--font-weight);
+  letter-spacing: var(--text-caption--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* Chips, not dropdowns. Three groups on one line and nothing else — a row of
+   six dropdowns is CRM furniture. */
+.chip {
+  padding: 2px var(--space-2);
+  border: 1px solid var(--rule-hair);
+  border-radius: 2px;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--rule-strong);
+  color: var(--ink);
+}
+
+/* Filtering is an action, so an active chip carries the accent — rule 1. */
+.chip[aria-pressed="true"] {
+  background: var(--accent-wash);
+  border-color: var(--accent-rule);
+  color: var(--accent);
+}
+
+.sift__right {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin-left: auto;
+}
+
+.sift__open,
+.sift__clear {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--text-secondary);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.sift__open:hover,
+.sift__clear:hover {
+  color: var(--ink);
+}
+
+.sift__key {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
+}
+
+/* Inline, at the head of the table. A modal would drop a scrim over the very
+   rows you are trying to narrow. */
+.sift__input {
+  width: 260px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  font-family: var(--font-ui);
+  font-size: var(--text-secondary);
+  color: var(--ink);
+}
+
+.sift__hidden {
+  font-size: var(--text-secondary);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.sift__clear {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pipeline__group-count {
+  margin-left: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+/* A deal can carry more than one undecided signal. The row shows the most
+   urgent; this says so rather than letting the others disappear. */
+.pipeline__also {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+/* ============================================================================
+   THE OVERFLOW LIST — Phase 28
+
+   The queue caps at five expanded items. Everything else flagged sits here, one
+   line each, expandable in place.
+
+   The cap is the product decision. A queue that grows to forty is a dashboard
+   with extra steps and the manager is back to thirty seconds a deal — so the
+   rule is printed under the header rather than left to be inferred, because
+   without it a cap looks like a limitation.
+   ========================================================================== */
+
+.rest {
+  margin-top: var(--space-12);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--rule-strong);
+}
+
+.rest__label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-ui);
+  font-size: var(--text-section);
+  font-weight: var(--text-section--font-weight);
+  letter-spacing: var(--text-section--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.rest__note {
+  font-weight: 400;
+  letter-spacing: var(--text-caption--letter-spacing);
+  text-transform: none;
+  color: var(--ink-muted);
+}
+
+/* 36px rows. Dense on purpose: this is the list you scan, not the one you
+   read. */
+.rest__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px 100px 220px;
+  gap: var(--space-4);
+  align-items: center;
+  width: 100%;
+  min-height: 36px;
+  padding: var(--space-2) 0;
+  border: 0;
+  border-top: 1px solid var(--rule-hair);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rest__row:hover {
+  background: var(--accent-wash);
+}
+
+.rest__deal {
+  font-size: var(--text-body);
+  color: var(--ink);
+}
+
+.rest__rep,
+.rest__amount {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+}
+
+.rest__amount {
+  text-align: right;
+}
+
+.rest__status {
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+/* Any remaining time in the status carries the time hue — rule 2. */
+.rest__status--timed {
+  color: var(--time);
+}
+
+/* ---- what the rep has done ---------------------------------------------- */
+
+.did__row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--rule-hair);
+}
+
+.did__row:first-child {
+  border-top: 0;
+}
+
+.did__when {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.did__what {
+  font-size: var(--text-secondary);
+  color: var(--ink);
+}
+
+.did__own {
+  color: var(--ink-muted);
+}
+
+@media (max-width: 1100px) {
+  .rest__row {
+    grid-template-columns: minmax(0, 1fr) 110px 90px;
+  }
+  .rest__status {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ============================================================================
+   CONVENTIONAL TABLE AFFORDANCES — Phase 29
+
+   The table kept the Ledger's rules and refused the things every SaaS data
+   table has: a sticky header, sortable columns, right-aligned numerics, status
+   pills. Those are conventions readers arrive with, and refusing them was
+   costing more than it bought.
+
+   What is STILL refused, because it is the thesis rather than a style: no
+   red/amber/green status, no health score, no colour-coded rows. A pill here
+   carries weight and a border, never a hue.
+   ========================================================================== */
+
+/* Sticky through the scroll. Nineteen rows is enough to lose the header. */
+.pipeline__head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--paper);
+}
+
+.th {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-left: 1px solid var(--rule-hair);
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--text-caption);
+  font-weight: var(--text-caption--font-weight);
+  letter-spacing: var(--text-caption--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  text-align: left;
+  cursor: pointer;
+}
+
+.th:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.th:hover {
+  color: var(--ink);
+}
+
+.th[aria-sort="ascending"],
+.th[aria-sort="descending"] {
+  color: var(--ink);
+}
+
+/* Numerics right-align, header and cell alike, so the caret sits over the
+   digits it sorts. */
+.th--numeric {
+  justify-content: flex-end;
+}
+
+.th__caret {
+  font-size: 8px;
+  line-height: 1;
+  color: var(--accent);
+}
+
+/* Right-aligned numeric cells. Dates and counts belong under their heading,
+   not floating at the left edge of a column three times their width. */
+.pipeline__row > *:nth-child(2),
+.pipeline__row > *:nth-child(6),
+.pipeline__row > *:nth-child(7),
+.pipeline__row > *:nth-child(8) {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+/* ---- status pills --------------------------------------------------------
+   Outline by default. `--strong` fills, and it is the only differentiation:
+   Commit is a heavier commitment, not a worse one, so the difference is weight
+   rather than colour.
+   ------------------------------------------------------------------------ */
+
+.pill {
+  display: inline-block;
+  padding: 1px var(--space-2);
+  border: 1px solid var(--rule-column);
+  border-radius: 2px;
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.pill--strong {
+  background: var(--sunken);
+  border-color: var(--rule-strong);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* Two lines of sentence, every signal row, so the rows are a uniform height.
+   The clamp is on the SENTENCE only — the escalation window and the "+N more"
+   line sit outside it, because a clamp that eats a deadline is worse than a
+   ragged row. */
+.pipeline__why {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---- chart conventions — Phase 29 ---------------------------------------
+   A labelled y axis, hairline gridlines, and a hover readout. Unlabelled ticks
+   meant a reader could see the shape and not read a value off it, which is a
+   chart asking to be taken on trust.
+   ------------------------------------------------------------------------ */
+
+.curve {
+  cursor: crosshair;
+}
+
+/* One shade off the sheet, solid. Never dashed — dashing on a grid reads as a
+   threshold or a projection when it is only a rule. */
+.curve__grid {
+  stroke: var(--rule-hair);
+  stroke-width: 1;
+}
+
+.curve__tick--y {
+  fill: var(--ink-muted);
+}
+
+.curve__crosshair {
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+}
+
+.curve__hover-dot {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+
+.curve__readout {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink);
+}
+
+/* The attainment bar gains its value inline, which is what every progress
+   control in every SaaS product does and what this one was missing. */
+.attainment__value {
+  position: absolute;
+  right: 0;
+  top: -22px;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+/* ============================================================================
+   PHASE 30 · COCKPIT — the panel system
+
+   The design system of the FinOps bill-verification cockpit, applied to this
+   product. Everything above this line is Ledger and stays where it is; this
+   section is the direction, and it is last in the file so it wins.
+
+   THE INVERSION. Ledger was one warm sheet with no cards on it anywhere, and
+   structure came from rules. Cockpit is a cool grey ground that is never
+   content, with white panels on it that always are. Every surface decision
+   below follows from that one swap:
+
+     · rules stop being the only means of containment, so the interior COLUMN
+       rules come off the tables. The cockpit's own table has none; it holds
+       eight columns apart with cell padding and alignment instead, and a
+       ruled grid inside a shadowed panel is two containment systems arguing.
+     · the sticky table header moves onto --head-bg rather than the sheet,
+       because it now has a panel edge to sit against.
+     · row hover moves from the accent wash to --row-hover. Hover is not an
+       action, and under Cockpit the accent has a filled button to live on.
+
+   WHAT SURVIVES UNCHANGED, because it is the product rather than the skin:
+   colour marks where you can act and never how bad something is; --time is
+   only ever elapsed or remaining time; there is no red/amber/green health
+   language on any deal, any row, or any forecast category.
+   ========================================================================== */
+
+/* ---- 1 · the ground ------------------------------------------------------ */
+
+.shell,
+.shell__screen {
+  background: var(--canvas);
+}
+
+/* ---- 2 · the sidebar ------------------------------------------------------
+   White, not the ground — the cockpit's navigation is a panel with the page
+   beside it, which is the opposite of Ledger's arrangement and the reason its
+   right edge only needs a hairline.
+   ------------------------------------------------------------------------ */
+
+.sidebar {
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-3) var(--space-5);
+  background: var(--paper);
+  border-right: 1px solid var(--rule-hair);
+}
+
+/* The brand lockup: a tile and a wordmark, which is how the cockpit opens its
+   sidebar and the one piece of pure identity in the whole chrome. */
+.sidebar__wordmark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--space-1) var(--space-2) var(--space-3);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: var(--ink);
+}
+
+.sidebar__wordmark::before {
+  content: "E";
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--ink-inverse);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.sidebar__products {
+  gap: 2px;
+}
+
+.nav-item {
+  position: relative;
+  padding: 7px var(--space-3);
+  border-left: 0;
+  border-radius: var(--radius-md);
+  font-size: var(--text-secondary);
+  transition:
+    background var(--dur-hover) var(--ease-standard),
+    color var(--dur-hover) var(--ease-standard);
+}
+
+.nav-item:not(.nav-item--inert):hover {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.nav-item--product[aria-current="page"] {
+  font-weight: 600;
+}
+
+/* The current destination: a filled rounded row with a short accent bar in the
+   gutter beside it. The bar sits OUTSIDE the fill rather than being a border on
+   it, because a 2px border on a 6px radius bends around the corner and stops
+   reading as a marker. */
+.nav-item--destination[aria-current="page"],
+.nav-item--section[aria-current="page"] {
+  background: var(--canvas);
+  color: var(--ink);
+  font-weight: 600;
+  border-left-color: transparent;
+}
+
+.nav-item--destination[aria-current="page"]::before,
+.nav-item--section[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  width: 2px;
+  height: 16px;
+  border-radius: 1px;
+  background: var(--accent);
+  transform: translateY(-50%);
+}
+
+/* Indent without a guide rule. The rule was Ledger's way of saying "these
+   belong to Signal"; indentation says it on its own once the items are filled
+   shapes rather than text on a sheet. */
+.sidebar__sections {
+  gap: 2px;
+  margin: var(--space-1) 0 0 var(--space-4);
+  padding-left: 10px;
+  border-left: 0;
+}
+
+.sidebar__foot {
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule-hair);
+}
+
+.trust {
+  padding: 0 var(--space-2);
+}
+
+.tour-entry {
+  padding: 0 var(--space-2);
+  text-decoration: none;
+  color: var(--ink-muted);
+}
+
+.tour-entry:hover {
+  color: var(--accent);
+}
+
+.persona {
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  padding: 3px;
+  gap: 2px;
+  overflow: visible;
+}
+
+.persona__option {
+  min-height: 28px;
+  border-radius: var(--radius-xs);
+  background: none;
+  transition:
+    background var(--dur-hover) var(--ease-standard),
+    color var(--dur-hover) var(--ease-standard);
+}
+
+.persona__option + .persona__option {
+  border-top: 0;
+}
+
+.persona__option[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-l1);
+}
+
+/* ---- 3 · the masthead ----------------------------------------------------
+   A white strip across the top of the ground, hairline at its foot. The stat
+   figures become tiles, which is what the cockpit puts under its own top bar
+   and what stops three numbers reading as a caption.
+   ------------------------------------------------------------------------ */
+
+.band {
+  padding: var(--space-6) var(--gutter);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.band__stats {
+  gap: var(--space-2);
+}
+
+.band__stat {
+  min-width: 116px;
+  padding: 10px var(--space-4);
+  border-left: 0;
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+}
+
+.band__stat:last-child {
+  padding-right: var(--space-4);
+}
+
+.band__stat dd {
+  margin-top: var(--space-1);
+}
+
+/* The display face is a grotesk now, so page titles carry weight instead of
+   contrast and no longer need the optical outdent a serif wanted. */
+.pipeline__count {
+  margin-left: 0;
+  font-weight: var(--text-hero--font-weight);
+}
+
+/* ---- 4 · panels -----------------------------------------------------------
+   One treatment, applied everywhere something is a discrete piece of content:
+   white, hairline, 8px, and the resting card shadow.
+   ------------------------------------------------------------------------ */
+
+.pipeline__group,
+.held,
+.rest,
+.week,
+.fields,
+.queue__row,
+.compare__panel,
+.payback__section,
+.payback__right,
+.disclose__right,
+.compose,
+.preview {
+  background: var(--paper);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+}
+
+/* Panels sit apart on the ground rather than being divided from each other by
+   rules, so the separators between them come off. */
+.held,
+.rest,
+.week {
+  border-top: 1px solid var(--rule-hair);
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.pipeline__panel {
+  display: grid;
+  gap: var(--space-6);
+  background: none;
+  border: 0;
+  overflow: visible;
+}
+
+.pipeline__group:not(:first-child) .pipeline__group-head {
+  padding-top: var(--space-5);
+}
+
+.pipeline__group-head {
+  padding: var(--space-5) var(--panel-pad) var(--space-2);
+}
+
+.pipeline__group-rule {
+  margin: 0;
+  padding: 0 var(--panel-pad) var(--space-4);
+}
+
+.held {
+  margin-top: var(--space-8);
+  padding: var(--space-5) var(--panel-pad);
+}
+
+.held__item:first-of-type {
+  border-top: 1px solid var(--rule-hair);
+}
+
+.held__item:last-of-type {
+  border-bottom: 0;
+}
+
+.rest {
+  margin-top: var(--space-8);
+  padding: var(--space-5) var(--panel-pad);
+}
+
+.week {
+  margin-bottom: var(--space-6);
+  padding: var(--space-5) var(--panel-pad);
+}
+
+.fields {
+  margin-bottom: var(--space-6);
+  padding: var(--space-5) var(--panel-pad);
+}
+
+/* Completeness is a top-level panel on the team screen and a block INSIDE the
+   week panel on the rep's. One class, two contexts, so the nested case has to
+   give its containment back — a bordered panel inside a bordered panel is the
+   card-in-a-card this system spends most of its rules avoiding. */
+.week .fields {
+  margin: 0 0 var(--space-5);
+  padding: 0 0 var(--space-5);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--rule-hair);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.compare__panel {
+  padding: var(--panel-pad);
+}
+
+/* ---- 4b · two-column screens ----------------------------------------------
+   The spine goes. Under Ledger a 1px rule divided the two columns because a
+   48px gutter between two things on one sheet is a gap and a rule is a spine —
+   but two panels on the ground are already separate objects, and a rule
+   between them would be drawing a boundary that the ground has drawn already.
+   ------------------------------------------------------------------------ */
+
+.payback__columns,
+.disclose__columns {
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.payback__right,
+.disclose__right {
+  padding: var(--space-5) var(--panel-pad);
+  border-left: 0;
+}
+
+.payback__section {
+  padding: var(--space-5) var(--panel-pad);
+}
+
+/* The three options are one panel of ruled rows, not three panels. Under
+   Ledger they were rules on a sheet for the same reason: three bordered boxes
+   side by side read as a pricing table, and this is a decision, not a plan
+   comparison. The panel is the container; the rows inside it stay rows. */
+.options {
+  padding: 0;
+  background: var(--paper);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.option:first-child {
+  border-top: 0;
+}
+
+.option:last-child {
+  border-bottom: 0;
+}
+
+/* The clock sits above the options on its own strip, so it needs the same
+   ground separation the panels have. */
+.clock {
+  margin-bottom: var(--space-6);
+  padding: var(--space-5) var(--panel-pad) var(--space-6);
+  padding-right: var(--space-12);
+  background: var(--paper);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+}
+
+.disclose__confirm {
+  margin-top: var(--space-6);
+  padding-top: 0;
+  border-top: 0;
+}
+
+.payback__section + .payback__section {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--rule-hair);
+}
+
+/* The correction screen takes the same treatment: two columns of panels with
+   the ground between them instead of a spine. */
+.correction__columns {
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.correction__left {
+  padding-right: 0;
+}
+
+.correction__right {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.correction__section {
+  padding: var(--space-5) var(--panel-pad);
+  background: var(--paper);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+}
+
+.correction__section + .correction__section {
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--rule-hair);
+}
+
+.correction__left > .correction__section:first-child,
+.correction__right > .correction__section:first-child {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--rule-hair);
+}
+
+/* The draft and the CRM record are INSIDE a panel, so they lose their own
+   containment. A bordered block inside a bordered panel is a card in a card. */
+.draft {
+  border: 0;
+  border-radius: 0;
+}
+
+.crm {
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--rule-hair);
+}
+
+/* Evidence keeps its own material. Sunken is still exclusive to the receipt
+   and the two composed-message surfaces that quote one. */
+.compose,
+.preview {
+  background: var(--sunken);
+  box-shadow: none;
+}
+
+/* ---- 5 · the table --------------------------------------------------------
+   No column rules. The cockpit holds its columns apart with padding and
+   alignment, and a ruled grid inside a shadowed panel is two containment
+   systems doing the same job in different languages.
+   ------------------------------------------------------------------------ */
+
+.pipeline__head > *,
+.pipeline__row > *,
+.th {
+  border-left: 0;
+}
+
+.pipeline__head > *,
+.th {
+  padding: var(--space-2) var(--space-4);
+}
+
+.pipeline__row > * {
+  padding: var(--space-3) var(--space-4);
+}
+
+.pipeline__head > *:first-child,
+.pipeline__row > *:first-child,
+.th:first-child {
+  padding-left: var(--panel-pad);
+}
+
+.pipeline__head > *:last-child,
+.pipeline__row > *:last-child,
+.th:last-child {
+  padding-right: var(--panel-pad);
+}
+
+.pipeline__head {
+  background: var(--head-bg);
+  border-top: 1px solid var(--rule-hair);
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.pipeline__row {
+  border-bottom: 1px solid var(--rule-hair);
+  transition: background var(--dur-hover) var(--ease-standard);
+}
+
+.pipeline__row:last-child {
+  border-bottom: 0;
+}
+
+/* Hover is not an action, so it does not take the accent. */
+.pipeline__row:hover {
+  background: var(--row-hover);
+}
+
+.th__caret {
+  font-size: 9px;
+}
+
+/* ---- 6 · pills ------------------------------------------------------------
+   The cockpit's form — rounded, 11px medium, sentence case, room for a dot —
+   with this product's restraint kept intact. Stage and forecast carry NO hue.
+   Commit is a heavier commitment, not a worse one, so it differs by weight and
+   fill. The dot variants exist for genuine state (sent, synced, dismissed) and
+   are never wired to how a deal is doing.
+   ------------------------------------------------------------------------ */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  text-transform: capitalize;
+  color: var(--ink-secondary);
+}
+
+.pill--strong {
+  background: var(--sunken);
+  border-color: var(--rule-column);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pill--dot::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-avatar);
+  background: currentColor;
+}
+
+.pill--time {
+  background: var(--time-wash);
+  border-color: var(--time-rule);
+  color: var(--time);
+}
+
+.pill--done {
+  background: var(--success-wash);
+  border-color: var(--success-rule);
+  color: var(--success);
+}
+
+/* ---- 7 · controls --------------------------------------------------------- */
+
+.btn {
+  border-radius: var(--radius-md);
+  transition:
+    background var(--dur-hover) var(--ease-standard),
+    border-color var(--dur-hover) var(--ease-standard),
+    color var(--dur-hover) var(--ease-standard);
+}
+
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink-inverse);
+}
+
+.btn--primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn--primary:active {
+  background: var(--accent-press);
+  border-color: var(--accent-press);
+}
+
+.btn--secondary {
+  background: var(--paper);
+  border-color: var(--rule-column);
+  color: var(--ink);
+}
+
+.btn--secondary:hover {
+  background: var(--canvas);
+  border-color: var(--rule-strong);
+}
+
+.btn--recommend {
+  background: var(--paper);
+  border-color: var(--accent-rule);
+  color: var(--accent);
+}
+
+.btn--recommend:hover {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+.reason-note,
+.writes__input,
+.sift__input {
+  border-color: var(--rule-column);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+
+/* Controls that sit on the ground are white, which is how the cockpit's own
+   Filters button and search field read against it. A canvas-filled control on
+   a canvas ground is a border pretending to be a control. */
+.chip {
+  padding: 3px var(--space-3);
+  border-radius: var(--radius-md);
+  border-color: var(--rule-hair);
+  background: var(--paper);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--accent-wash);
+  border-color: var(--accent-rule);
+}
+
+/* ---- 8 · rounded structure ------------------------------------------------
+   Every square corner Ledger set to 0 on purpose, given the cockpit's radius.
+   Buttons and inputs were already 6px and are covered above.
+   ------------------------------------------------------------------------ */
+
+.receipt,
+.rule,
+.attainment,
+.attainment__fill,
+.clock__track,
+.queue__countdown,
+.queue__forecast,
+.consequence__meta,
+.timeline__entry--gap .timeline__body {
+  border-radius: var(--radius-md);
+}
+
+.device {
+  border-radius: var(--radius-device);
+  box-shadow: var(--shadow-overlay);
+}
+
+.receipt {
+  border-left-width: 3px;
+}
+
+/* The one thing that stays square: the underline under "none booked" is a rule
+   under two words, not a shape. */
+.pipeline__meeting--none,
+.pipeline__decide {
+  border-radius: 0;
+}
+
+/* ---- 9 · the manager queue and the team table -----------------------------
+   Queue items are already panels above; they only need spacing off the ground
+   and their internal rules softened, because a rule inside a panel and a rule
+   between panels cannot be the same weight.
+   ------------------------------------------------------------------------ */
+
+.queue__row {
+  margin-bottom: var(--space-4);
+  padding: var(--panel-pad);
+}
+
+.team__head {
+  padding: var(--space-2) var(--panel-pad);
+  background: var(--head-bg);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+.team__row {
+  padding: var(--space-3) var(--panel-pad);
+  background: var(--paper);
+  border: 1px solid var(--rule-hair);
+  border-top: 0;
+  transition: background var(--dur-hover) var(--ease-standard);
+}
+
+.team__row:hover {
+  background: var(--row-hover);
+}
+
+.team__row:last-of-type {
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+/* ---- 10 · tabs ------------------------------------------------------------
+   The cockpit underlines the active tab in ink and puts a count beside the
+   label. Two tabs, so the strip sits on the white masthead's foot rather than
+   floating on the ground.
+   ------------------------------------------------------------------------ */
+
+.reptabs {
+  padding: 0 calc(var(--gutter) - var(--space-3));
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.reptab[aria-current="page"] {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+}
+
+/* ---- 11 · rules inside panels ---------------------------------------------
+   A --rule-strong was Ledger's way of closing a section on an open sheet.
+   Inside a panel the panel's own edge does that job, so the interior dividers
+   all drop to the hairline. Two weights of rule inside one bordered box reads
+   as a mistake rather than a hierarchy.
+   ------------------------------------------------------------------------ */
+
+.rule:first-child,
+.option:first-child,
+.held__item:first-of-type,
+.crm,
+.queue__row .receipt + * {
+  border-top-color: var(--rule-hair);
+}
+
+.correction__section .rule:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* ---- 13 · the drafted follow-up -------------------------------------------
+   Paragraph left, its receipts right. The two-column row is the whole screen:
+   an email anyone could generate, beside the sentences it was generated from.
+
+   The prose column caps at --measure-prose and the evidence column takes what
+   is left, so the email reads as an email rather than as a wide document with
+   quotes bolted to the side.
+   ------------------------------------------------------------------------ */
+
+.followup__body {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: var(--space-8) var(--gutter) var(--space-16);
+}
+
+.followup__panel {
+  background: var(--paper);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-6) var(--space-8) var(--space-8);
+}
+
+.followup__para {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  gap: var(--space-8);
+  align-items: start;
+  padding: var(--space-6) 0;
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+.followup__text {
+  max-width: var(--measure-prose);
+  margin: 0;
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  letter-spacing: var(--text-lede--letter-spacing);
+  color: var(--ink);
+}
+
+.followup__signoff {
+  color: var(--ink-secondary);
+}
+
+.followup__sources {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.followup__unsourced {
+  margin: 0;
+  font-size: var(--text-secondary);
+  color: var(--ink-muted);
+}
+
+.followup__restraint {
+  max-width: var(--measure-prose);
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-secondary);
+}
+
+.followup__inert {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-secondary);
+  color: var(--ink-muted);
+}
+
+.followup__pager {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+  font-size: var(--text-secondary);
+}
+
+.followup__pager a,
+.followup__next {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-secondary);
+  color: var(--ink-muted);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.followup__pager a:hover,
+.followup__next:hover {
+  color: var(--ink);
+}
+
+/* Below this the evidence column stops being readable beside the prose, so it
+   goes underneath the paragraph it belongs to rather than getting narrower. */
+@media (max-width: 1180px) {
+  .followup__para {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}
+
+/* The follow-up row on the phone. Same shape as the CRM row directly beneath
+   it, because they are the same kind of thing — a piece of work already done,
+   available to check. It carries no accent: the one action on this screen is
+   the button pinned to the foot. */
+.capture__followup {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--rule-hair);
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+  text-decoration: none;
+}
+
+.capture__followup:hover {
+  color: var(--ink);
+}
+
+/* The CRM row sits under the follow-up now, so its own top rule would draw a
+   second line 20px below the first. */
+.capture__followup + .capture__crm {
+  margin-top: var(--space-5);
+  padding-top: 0;
+  border-top: 0;
+}
+
+@media (pointer: coarse) {
+  .capture__followup {
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
+/* The derivation under the hours figure, and the line saying what it is not.
+   Caption scale and muted ink: they are the apparatus around a claim, not the
+   claim, and setting them at body size would make the panel read as three
+   competing statements. */
+.week__derivation {
+  max-width: var(--measure-prose);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-muted);
+}
+
+.week__hours + .week__derivation {
+  margin-top: var(--space-3);
+}
+
+/* The only field name on a week row that goes somewhere. */
+.week__field--link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 2px;
+}
+
+.week__field--link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---- 14 · commit at risk ---------------------------------------------------
+   The forecasting half of the brief, on the manager's screen. The figure is
+   the largest thing on the page because it is the one number he cannot get
+   from anywhere else; the queue underneath is what he does about it.
+
+   THE BAR IS INK. See the note on the component: the accent marks where you
+   can act, and a risk quantity is a diagnosis. A teal bar that grows as things
+   get worse is a traffic light with one bulb.
+   ------------------------------------------------------------------------ */
+
+.atrisk {
+  max-width: var(--measure);
+  margin: var(--space-6) auto 0;
+  padding: var(--space-6) var(--space-8) var(--space-7);
+  background: var(--paper);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+}
+
+.atrisk__figure {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-hero);
+  line-height: var(--text-hero--line-height);
+  letter-spacing: var(--text-hero--letter-spacing);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* One track, one fill, nothing else. 6px so the proportion is readable at a
+   glance without the bar becoming a chart. */
+.atrisk__bar {
+  height: 6px;
+  margin-top: var(--space-4);
+  background: var(--rule-hair);
+  overflow: hidden;
+}
+
+.atrisk__fill {
+  height: 100%;
+  background: var(--ink);
+}
+
+.atrisk__basis,
+.atrisk__line,
+.atrisk__whole {
+  max-width: var(--measure-prose);
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-secondary);
+}
+
+.atrisk__line {
+  color: var(--ink);
+}
+
+.atrisk__whole {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule-hair);
+  font-size: var(--text-secondary);
+  color: var(--ink-muted);
+}
+
+/* ---- 15 · hierarchy on the dense screens -----------------------------------
+   Three screens carry more than one decision per viewport, and on all three
+   the thing that decides where the eye goes was set at the same size as the
+   thing that explains it. Fixed with size, weight and space only. There is no
+   new colour anywhere in this section, and there must not be: the moment a
+   queue row is tinted by how bad it is, the product has a health score.
+   ------------------------------------------------------------------------ */
+
+/* THE QUEUE. Two facts decide order of attention — how much is on the deal,
+   and how long is left. Everything else on the row is why. */
+
+.queue__amount {
+  font-size: var(--text-stat);
+  line-height: var(--text-stat--line-height);
+  letter-spacing: var(--text-stat--letter-spacing);
+  color: var(--ink);
+}
+
+/* The owner's name sat at the same size as the amount beside it. It is the
+   label on the figure, so it drops and the figure rises. */
+.queue__owner {
+  font-size: var(--text-secondary);
+}
+
+.queue__countdown {
+  font-size: var(--text-lede);
+  font-weight: 500;
+}
+
+/* Supporting prose down a step. It is what you read once the row has already
+   won your attention, and at 14px it was competing with the sentence above
+   it for the job of being read first. */
+.queue__happened,
+.queue__intervention {
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+}
+
+/* Five decisions, not one list. At 16px apart the rows read as a table of
+   five things; at 32px they read as five separate things to decide, which is
+   what the screen claims they are. */
+.queue__row {
+  margin-bottom: var(--space-8);
+}
+
+/* THE PIPELINE. "Needs you" and "Everything else" were two panels 24px apart
+   carrying the same label at the same weight, so the only thing distinguishing
+   three urgent deals from sixteen ordinary ones was the words in them.
+
+   TWO MOVES, space and rule weight.
+
+   SPACE first. The first pass put a --rule-strong and 32px of padding INSIDE
+   the second panel's head, which drew an empty white strip above "Everything
+   else" that read as a rendering fault. Two panels are already separate
+   objects, so the separation belongs in the ground between them, not in a
+   rule drawn inside one of them. 24px to 48px.
+
+   RULE WEIGHT second, and it goes on the panel edges rather than between
+   them. "Needs you" takes --rule-strong; everything else keeps the hairline
+   every other panel in the system has. The heavier edge is doing the same job
+   the heavier edge does on a form field that needs filling in — it says this
+   box is the one with something in it for you — and it does it without a
+   single unit of colour. */
+
+.pipeline__panel {
+  gap: var(--space-12);
+}
+
+.pipeline__group:first-child {
+  border-color: var(--rule-strong);
+}
+
+/* The first group's label carries full ink; the second's is muted, because
+   "everything else" is a heading for the part of the book that is fine, and
+   two identical labels at identical weight is what made them read as one
+   continuous list. */
+.pipeline__group:not(:first-child) .pipeline__group-label {
+  color: var(--ink-muted);
+}
+
+/* THE TEAM. Attainment was set at --text-mono in secondary ink, which made it
+   quieter than the rep's name beside it — a figure the whole column exists to
+   carry, styled as an afterthought. It goes to the system's figure weight and
+   full ink, and the name stops competing by staying exactly where it is.
+
+   It is still unranked, uncoloured, and sorted by need rather than by number.
+   Legibility is not a leaderboard. */
+.team__figure {
+  font-size: var(--text-mono-lg);
+  color: var(--ink);
+}
+
+/* Attainment only. The open-deal count beside it is context for the row, not
+   a headline, and raising both put two 20px figures on a row whose subject is
+   a person's name. */
+.team__row > .team__figure:nth-child(3) {
+  font-size: var(--text-mono);
+  color: var(--ink-muted);
+}
+
+/* ---- 16 · week one --------------------------------------------------------
+   The cold start. Two narrow panels side by side because "what it does" and
+   "what it will not do" are the same kind of claim and have to be read
+   against each other, then one wide panel for the argument underneath.
+   ------------------------------------------------------------------------ */
+
+.cold__body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: var(--space-8) var(--gutter) var(--space-16);
+  align-items: start;
+}
+
+.cold__panel {
+  background: var(--paper);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-6) var(--space-8) var(--space-7);
+}
+
+/* Spans the grid so it reads as the panel under the pair, but stops at the
+   prose measure. A full-width panel holding a 74ch paragraph strands a third
+   of itself, which is the arrangement this system bans everywhere else. */
+.cold__panel--wide {
+  grid-column: 1 / -1;
+  max-width: calc(var(--measure-prose) + var(--space-8) * 2);
+}
+
+.cold__list {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cold__item {
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--rule-hair);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-secondary);
+}
+
+.cold__item:first-child {
+  border-top: 0;
+  padding-top: var(--space-2);
+}
+
+.cold__p {
+  max-width: var(--measure-prose);
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  letter-spacing: var(--text-lede--letter-spacing);
+  color: var(--ink-secondary);
+}
+
+/* The two claims stop being comparable side by side below this, so they
+   stack. */
+@media (max-width: 1100px) {
+  .cold__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The surface-strategy line on the phone. Caption scale and muted ink: it is
+   an annotation on the prototype rather than something Priya would read in a
+   car park. */
+.capture__surface {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-caption);
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+/* The scope line on the team screen. Body scale rather than caption: it is a
+   claim about the product's boundary, not an annotation, and the link at the
+   end of it is the only accent on the row. */
+/* The container spans the content measure so its left edge lines up with the
+   panels beneath it; the paragraph inside caps at the prose measure. Setting
+   the cap on the paragraph itself centred a 74ch line in a 1560px canvas,
+   which floated it in the middle of the page with nothing either side. */
+.team__scope {
+  max-width: var(--measure);
+  margin: var(--space-6) auto 0;
+  padding: 0 var(--gutter);
+}
+
+.team__scope p {
+  max-width: var(--measure-prose);
+  margin: 0;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-muted);
+}
+
+
+/* ---- 17 · keep and edit on the record ------------------------------------
+   The row's three states — pending, kept, edited — carried by the stamp's
+   wording and one quiet caption. No badge, no pill, no colour: a record that
+   colour-coded its own confidence would be the health score this product
+   refuses, wearing a different name.
+   ------------------------------------------------------------------------ */
+
+/* The positive half of the rule, at the top of the panel. Body scale, because
+   it is the claim the panel exists to demonstrate rather than a caption on
+   it. */
+.crm__rule {
+  max-width: var(--measure-prose);
+  margin: var(--space-2) 0 var(--space-5);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+/* Text buttons, not filled ones. Five rows each carrying two filled controls
+   would put ten accent marks in a panel whose subject is restraint. */
+.crm__action {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.crm__action:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Inline, in place, at the size of the value it replaces. The correction
+   happens where the mistake is. */
+.crm__input {
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink);
+}
+
+.crm__input:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+/* ---- 18 · the conflict ----------------------------------------------------
+   The suggestion sits UNDER the value, indented, in the same shape as the
+   before-and-after this panel already uses for a replaced value. It is not a
+   card, not a callout, and carries no colour: a field the product is unsure
+   about must not look more alarming than a field it is sure about, or the
+   uncertainty becomes a severity signal by the back door.
+   ------------------------------------------------------------------------ */
+
+.crm__suggestion {
+  display: block;
+  margin-top: var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--rule-strong);
+}
+
+.crm__suggestion-head {
+  display: block;
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+.crm__suggestion-value {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-secondary);
+}
+
+.crm__suggestion-actions {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+/* The cold-start link at the foot of the week panel. Same weight and the same
+   quiet treatment as the review toggle directly above it, in ink rather than
+   the accent: this screen's one accent belongs to the control that opens the
+   panel, and a second mark beside it would make both mean less. */
+.week__coldstart {
+  display: block;
+  margin-top: var(--space-3);
+  font-family: var(--font-ui);
+  font-size: var(--text-secondary);
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.week__coldstart:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ============================================================================
+   PHASE 34 · PRODUCTION PASS
+
+   No new argument. This section closes the gap between a prototype that makes
+   its case and a product that looks like it shipped, and it is last in the last
+   stylesheet so it wins.
+
+   THE FINDINGS IT ANSWERS, all measured off live computed styles across the
+   twelve routes rather than eyeballed:
+
+     52 rendered type styles from an 11-step scale.  The cause was mechanical
+        and singular: 200 of the 300 token font-size declarations in the system
+        set a size and no line-height, so each one inherited whatever leading
+        its nearest ancestor happened to have. 13px rendered at five different
+        leadings; 11px at four leadings across three letter-spacings; mono
+        12.5px at five. Section 2 binds every size to its own pair.
+
+     7 masthead heights across 12 routes.  The page header changed height on
+        every navigation — 84px on the disclosure screen, 129px on the queue.
+        Section 3 makes the band one fixed two-row block.
+
+     Two names for one thing.  `.band__sub` and `.band__lede` were the same
+        element with different type, chosen per screen by whoever wrote it.
+
+     162 off-grid spacing values.  7px nav padding, 3px chip padding, 10px
+        gaps — a 4px scale with a third of its uses off it. Section 4 either
+        moves them onto the scale or names the half-step they were reaching for.
+
+     Half-empty panels.  The at-risk panel, the team scope note and the
+        completeness table each capped their prose at the measure inside a
+        full-width panel, leaving 40% of a white field empty — the "narrow
+        column on a wide canvas" this system's own constraints ban.
+
+     One real contrast failure at 3.24:1, and prose set in monospace in four
+        places, both of which the project had previously verified clean and
+        both of which had drifted back.
+
+   AND ONE ADDITION: a top bar, which reverses Phase 19's "there is no top bar
+   at all". See the note in AppShell.tsx — navigation stays entirely in the
+   sidebar and the top bar carries the other kind of chrome, the kind whose
+   absence read as a prototype.
+
+   THE TWO COLOUR RULES ARE UNTOUCHED. Nothing below wires a hue to health, and
+   the new chrome adds no accent that is not a place you can act.
+   ========================================================================== */
+
+/* ---- 1 · shell and the top bar -------------------------------------------
+   The main column becomes a flex column so the bar can sit above the screen
+   and stick to the top of the viewport while the sidebar sticks independently.
+   ------------------------------------------------------------------------ */
+
+.shell__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+  background: var(--canvas);
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  min-height: var(--topbar-height);
+  padding: 0 var(--gutter);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+/* ---- breadcrumb ---- */
+
+.topbar__crumbs {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar__crumb {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.topbar__crumb-sep {
+  padding: 0 var(--space-2);
+  color: var(--rule-strong);
+}
+
+/* The last crumb is where you are, so it takes ink and weight. It is NOT a
+   link and it does not take the accent — you cannot go to where you already
+   are, and rule 1 says colour marks where you can act. */
+.topbar__crumb-here {
+  color: var(--ink);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- tools cluster ---- */
+
+.topbar__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+
+.topbar__divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--space-1);
+  background: var(--rule-hair);
+}
+
+/* ---- global search ---- */
+
+.topbar__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 268px;
+  height: 32px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+  transition:
+    border-color var(--dur-hover) var(--ease-standard),
+    background var(--dur-hover) var(--ease-standard);
+}
+
+.topbar__search:hover {
+  border-color: var(--rule-column);
+}
+
+/* The one place the accent is allowed on this bar, and it is a place you are
+   acting: the field you are typing into.
+
+   THE RING IS ON THE WRAPPER, NOT THE INPUT, because the input is borderless
+   inside a bordered shell and an outline on it would draw a second rectangle
+   inside the first. It uses --accent-ring rather than --accent-wash: tabbing
+   through the bar showed the wash at 3px is nearly invisible on white, and a
+   focus indicator nobody can see is the same as not having one. Verified by
+   driving real Tab presses rather than calling .focus(), which does not set
+   :focus-visible. */
+.topbar__search:focus-within {
+  background: var(--paper);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-ring);
+}
+
+.topbar__search-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--ink-muted);
+}
+
+.topbar__search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink);
+}
+
+.topbar__search-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.topbar__search-input:focus {
+  outline: none;
+}
+
+/* Chrome draws its own clear affordance on type="search" and it does not
+   match anything else in this system. */
+.topbar__search-input::-webkit-search-decoration,
+.topbar__search-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.topbar__key,
+.menu__key {
+  flex: none;
+  padding: var(--space-0-5) var(--space-1-5);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-xs);
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.topbar__search:focus-within .topbar__key {
+  opacity: 0;
+}
+
+/* ---- search results ---- */
+
+.topbar__results {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: 0;
+  right: 0;
+  z-index: 50;
+  padding: var(--space-1);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  box-shadow: var(--shadow-overlay);
+}
+
+.topbar__results-empty {
+  margin: 0;
+  padding: var(--space-3);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-muted);
+}
+
+.topbar__result {
+  display: grid;
+  gap: 1px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-xs);
+  text-decoration: none;
+}
+
+.topbar__result.is-active {
+  background: var(--canvas);
+}
+
+.topbar__result-name {
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.topbar__result-detail {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- icon buttons ---- */
+
+.topbar__menu-wrap {
+  position: relative;
+}
+
+.topbar__icon-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition:
+    background var(--dur-hover) var(--ease-standard),
+    color var(--dur-hover) var(--ease-standard);
+}
+
+.topbar__icon-btn:hover,
+.topbar__icon-btn.is-open {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+/* THE UNREAD MARK IS INK, NOT RED.
+   A count of things waiting is not a severity, and this product refuses a
+   colour that means "bad" on every other surface. A red dot in the corner of
+   the chrome would be the traffic light, permanently on, on every screen. */
+.topbar__badge {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 var(--space-0-5);
+  border: 1.5px solid var(--paper);
+  border-radius: var(--radius-avatar);
+  background: var(--ink);
+  color: var(--ink-inverse);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* ---- profile ---- */
+
+.topbar__profile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: pointer;
+  transition: background var(--dur-hover) var(--ease-standard);
+}
+
+.topbar__profile:hover,
+.topbar__profile.is-open {
+  background: var(--canvas);
+}
+
+.topbar__profile-name {
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* NEUTRAL, NOT ACCENT, and this is rule 1 rather than taste.
+   A tinted avatar is the conventional choice and it was the first version of
+   this. It also put one accent instance into persistent chrome, which raised
+   the accent count on ALL TWELVE screens by one — measured — including the two
+   that are deliberately at zero. Phase 8 learned this exact lesson about the
+   active nav item: persistent chrome is the most expensive possible place to
+   spend a rationed colour, because you pay for it on every screen forever.
+   An avatar is also not a place you can act; the button around it is. */
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-avatar);
+  background: var(--canvas);
+  color: var(--ink-secondary);
+  font-family: var(--font-ui);
+  font-size: var(--text-caption);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.avatar--lg {
+  width: 36px;
+  height: 36px;
+  font-size: var(--text-secondary);
+}
+
+/* ---- menus ----------------------------------------------------------------
+   One popover treatment for all three. Overlay elevation, because these
+   genuinely float over content, which is the distinction --shadow-overlay
+   exists to draw.
+   ------------------------------------------------------------------------ */
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 50;
+  width: 260px;
+  padding: var(--space-1);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  box-shadow: var(--shadow-overlay);
+}
+
+.menu--wide {
+  width: 380px;
+}
+
+.menu__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+
+.menu__title {
+  font-size: var(--text-section);
+  line-height: var(--text-section--line-height);
+  letter-spacing: var(--text-section--letter-spacing);
+  font-weight: var(--text-section--font-weight);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.menu__count {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: var(--text-mono--line-height);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.menu__label {
+  display: block;
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+.menu__rule {
+  height: 1px;
+  margin: var(--space-1) var(--space-2);
+  background: var(--rule-hair);
+}
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--dur-hover) var(--ease-standard);
+}
+
+.menu__item:hover {
+  background: var(--canvas);
+}
+
+/* Same honesty the sidebar applies to the other three products: visible,
+   because it establishes what the settings would hold, and visibly inert,
+   because faking a destination is worse than admitting where this stops. */
+.menu__item--inert {
+  color: var(--ink-muted);
+  cursor: default;
+}
+
+.menu__item--inert:hover {
+  background: none;
+}
+
+.menu__empty {
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-4);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+.menu__foot-link {
+  display: block;
+  margin-top: var(--space-1);
+  padding: var(--space-3);
+  border-top: 1px solid var(--rule-hair);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.menu__foot-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.menu__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.menu__identity-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.menu__identity-name {
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.menu__identity-role {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+/* ---- connected sources ---- */
+
+.menu__sources {
+  display: grid;
+  gap: 1px;
+  padding: 0 var(--space-1);
+}
+
+.source {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1-5) var(--space-2);
+}
+
+.source__name {
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink);
+}
+
+/* State, which is what the semantic palette is declared FOR. A connection is
+   either up or it is not, and that is not a claim about a deal. */
+.source__state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+.source__state::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-avatar);
+  background: var(--success-dot);
+}
+
+/* ---- notification rows ---- */
+
+/* Tall enough that both personas' full lists fit without scrolling — the rep
+   caps at five undecided signals and the manager's bell caps at five by
+   construction. A count in the header that is larger than the rows underneath
+   it is the panel telling you it is hiding something. */
+.menu__list {
+  display: grid;
+  max-height: min(60vh, 560px);
+  overflow-y: auto;
+}
+
+.alert {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-xs);
+  text-decoration: none;
+  transition: background var(--dur-hover) var(--ease-standard);
+}
+
+.alert:hover {
+  background: var(--canvas);
+}
+
+.alert__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.alert__title {
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.alert__age {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.alert__body {
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+/* Rule 2: this is remaining time, so it takes --time — and it takes ink and a
+   rule rather than a fill, exactly as every other countdown in the system. */
+.alert__countdown {
+  justify-self: start;
+  margin-top: var(--space-0-5);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--time-rule);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-variant-numeric: tabular-nums;
+  color: var(--time);
+}
+
+/* ---- 2 · type: every size carries its own leading -------------------------
+   THE SINGLE BIGGEST SOURCE OF DRIFT IN THE SYSTEM, and it is mechanical.
+
+   `font-size: var(--text-secondary)` sets a size and nothing else, so the
+   element inherits whatever line-height its nearest styled ancestor happens to
+   have. 200 of the 300 token font-size declarations in this codebase did
+   exactly that, which is how an 11-step scale rendered as 52 distinct styles:
+   13px appeared at 15.6 / 17.55 / 19.5 / 20 / 20.15px leading depending only
+   on where it sat, and 11px appeared at four leadings across three different
+   letter-spacings.
+
+   Below, every selector that sets a size token is bound to that token's own
+   line-height and letter-spacing. The list is explicit rather than clever
+   because CSS has no way to make a size token carry its pair automatically —
+   IF YOU ADD A RULE THAT SETS A --text-* SIZE, EITHER SET ITS LINE-HEIGHT
+   ALONGSIDE IT OR ADD THE SELECTOR HERE. Those are the only two options that
+   keep the scale a scale.
+
+   Controls are deliberately excluded — buttons, chips, pills, nav items and
+   the persona switch size themselves with padding and min-height, so binding a
+   leading to them would change their box rather than their text.
+   ------------------------------------------------------------------------ */
+
+/* caption — 50 selectors */
+.attainment__value,
+.avatar-stack__label,
+.band__stat dt,
+.capture__crm-hint,
+.clock__caption,
+.clock__label,
+.compose__label,
+.compose__note,
+.crm__action,
+.crm__edited,
+.crm__mark,
+.crm__stamp,
+.crm__suggestion-head,
+.crystal__caption,
+.curve__name,
+.curve__readout,
+.curve__tick,
+.disclose__confirm-note,
+.draft__key,
+.payback__section-note,
+.pipeline__also,
+.pipeline__forecast,
+.pipeline__group-note,
+.pipeline__head,
+.pipeline__stage,
+.pipeline__type,
+.pipeline__window,
+.preview__label,
+.queue__intervention-label,
+.queue__rail-clock,
+.queue__reason-attribution,
+.rail-cell, .queue__rail,
+.rail-cell__clock,
+.receipt__attribution,
+.receipt__expand,
+.receipt__segment-speaker,
+.rest__status,
+.rule__label,
+.shell__ledger-row,
+.sift__group-label,
+.sift__key,
+.signal-card__window,
+.team__head,
+.th,
+.timeline__meta,
+.trust dt,
+.week__row-edited,
+.week__untouched,
+.writes__accepted,
+.writes__field {
+  line-height: var(--text-caption--line-height);
+  letter-spacing: var(--text-caption--letter-spacing);
+}
+
+/* body — 13 selectors */
+.empty-state__title,
+.held__deal,
+.held__title,
+.pipeline__company,
+.queue__happened, .queue__intervention,
+.rail__heading,
+.rest__deal,
+.sheet__title,
+.shell__wordmark,
+.signal-card__headline,
+.team__name,
+.week__figures,
+.writes__change {
+  line-height: var(--text-body--line-height);
+  letter-spacing: var(--text-body--letter-spacing);
+}
+
+/* secondary — 49 selectors */
+.atrisk__whole,
+.band__sub,
+.capture__crm-toggle,
+.capture__followup,
+.capture__orientation,
+.consequence,
+.crm__boundary,
+.crm__field,
+.crm__previous,
+.crystal__caption,
+.did__what,
+.draft__sent,
+.draft__value,
+.fields__name,
+.fields__note,
+.followup__inert,
+.followup__pager,
+.followup__pager a, .followup__next,
+.followup__unsourced,
+.held__note,
+.held__reason,
+.ledger__row,
+.option__sub,
+.pipeline__decide,
+.pipeline__group-note,
+.pipeline__group-rule,
+.pipeline__meeting--none,
+.pipeline__meta,
+.preview__meta,
+.queue__disclosure, .queue__withheld-note,
+.queue__owner,
+.rail__caption,
+.reason,
+.shell__product,
+.shell__step,
+.shell__subnav-item,
+.sift__hidden,
+.sift__open, .sift__clear,
+.signal-card__action,
+.team__nothing,
+.timeline__body,
+.week__boundary,
+.week__coldstart,
+.week__hours,
+.week__row-deal,
+.week__row-open,
+.week__row-wrote,
+.week__toggle,
+.writes__field {
+  line-height: var(--text-secondary--line-height);
+  letter-spacing: var(--text-secondary--letter-spacing);
+}
+
+/* mono — 41 selectors */
+.attainment__scale,
+.attainment__threshold-label,
+.attainment__threshold-label, .attainment__scale,
+.band__meta,
+.capture__meta,
+.compare__month,
+.consequence__meta,
+.did__when,
+.fields__now, .fields__was,
+.held__detected,
+.ledger__count,
+.pipeline__amount,
+.pipeline__amount, .pipeline__close, .pipeline__meeting,
+.pipeline__close,
+.pipeline__group-count,
+.pipeline__meeting,
+.pipeline__meeting--none,
+.pipeline__touch,
+.preview__countdown,
+.preview__figure,
+.queue__amount,
+.queue__countdown,
+.queue__meta,
+.queue__owner,
+.queue__rail,
+.rail-cell,
+.rail__label-date,
+.rail__span-label,
+.receipt__source,
+.record-mark__stamp,
+.rest__rep, .rest__amount,
+.shell__ledger-count,
+.signal-card__summary,
+.t-mono,
+.team__figure,
+.team__row > .team__figure:nth-child(3),
+.timeline__date,
+.timeline__entry--gap .timeline__body,
+.trust dd,
+.week__day-label,
+.week__row-meta {
+  line-height: var(--text-mono--line-height);
+  letter-spacing: var(--text-mono--letter-spacing);
+}
+
+/* section — 12 selectors */
+.correction__section-title,
+.crm__title,
+.crystal__title,
+.fields__label,
+.held__title,
+.payback__section-title, .disclose__section-title,
+.pipeline__group-label,
+.preview__label,
+.rail__heading,
+.rest__label,
+.rule__label,
+.week__label {
+  line-height: var(--text-section--line-height);
+  letter-spacing: var(--text-section--letter-spacing);
+}
+
+/* mono-lg — 5 selectors */
+.ledger__count,
+.pipeline__open,
+.t-mono-lg,
+.team__figure,
+.week__figure {
+  line-height: var(--text-mono-lg--line-height);
+  letter-spacing: var(--text-mono-lg--letter-spacing);
+}
+
+/* title — 1 selectors */
+.capture__account {
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
+}
+
+/* lede — 1 selectors */
+.queue__countdown {
+  line-height: var(--text-lede--line-height);
+  letter-spacing: var(--text-lede--letter-spacing);
+}
+
+/* ---- 3 · the masthead, one shape ------------------------------------------
+   It measured seven heights across twelve routes, because each screen chose
+   its own vertical padding and its own name for the line under the title. A
+   page header that changes height on every navigation makes the whole
+   application feel like a set of separate documents, which is the single
+   cheapest thing to fix and the most visible once fixed.
+
+   The band is now a fixed two-row block: title row, then a reserved row for
+   the supporting line. Screens that have no supporting line still reserve it,
+   because a header that is shorter on some screens is the bug, not a saving.
+   ------------------------------------------------------------------------ */
+
+.band {
+  display: flex;
+  align-items: center;
+  min-height: var(--band-min-height);
+  padding: var(--space-5) var(--gutter);
+}
+
+.band__inner {
+  width: 100%;
+  align-items: baseline;
+  row-gap: 0;
+}
+
+/* THE BUG THIS FIXES, because it is subtle and it will come back.
+   The supporting line was `flex: 0 0 100%`, which is the flex idiom for "break
+   onto your own row" — and it did not work, on five of the twelve screens, for
+   as long as the band has existed. A max-width on a flex item CLAMPS ITS
+   HYPOTHETICAL MAIN SIZE, and line-breaking is decided from the clamped value:
+   the moment the line was capped at a reading measure it became 74ch wide, 74ch
+   fits beside a page title, and it stopped wrapping. That is why the queue's
+   lede sat on the title's baseline while the pipeline's sat under it — the
+   pipeline uses --split, which nests the two in a div and never relied on it.
+
+   Grid decides placement from the template rather than from the item's size, so
+   the supporting line spans regardless of what caps its measure. The --split
+   variant keeps flex; its markup already nests, and it carries the stat strip. */
+.band__inner:not(.band__inner--split) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--space-3);
+}
+
+.band__inner:not(.band__inner--split) > .band__meta {
+  justify-self: start;
+}
+
+.band__inner:not(.band__inner--split) > .band__sub,
+.band__inner:not(.band__inner--split) > .band__lede {
+  grid-column: 1 / -1;
+}
+
+/* --- ONE NAME FOR ONE THING ---
+   `.band__sub` and `.band__lede` were the same element with different type,
+   picked per screen by whoever wrote it: five screens said sub, two said lede,
+   and they rendered at 13px/1.5 and 15px/1.55 respectively. They are now the
+   same line. The 15px step goes back to being what it is for — prose inside a
+   panel — rather than a second header voice. */
+.band__sub,
+.band__lede {
+  flex: 0 0 100%;
+  max-width: var(--measure-prose);
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  letter-spacing: var(--text-secondary--letter-spacing);
+  color: var(--ink-secondary);
+}
+
+.band__inner--split .band__sub,
+.band__inner--split .band__lede {
+  margin-top: var(--space-2);
+}
+
+/* The mono meta beside a title is a date or a count, never a sentence, and it
+   sits on the title's baseline rather than starting a second voice. */
+.band__meta {
+  font-size: var(--text-mono);
+  line-height: var(--text-mono--line-height);
+  letter-spacing: var(--text-mono--letter-spacing);
+}
+
+.band__stats {
+  gap: var(--space-2);
+  align-self: center;
+}
+
+.band__stat {
+  padding: var(--space-3) var(--space-4);
+}
+
+/* ---- 4 · the grid ---------------------------------------------------------
+   162 spacing values sat off the 4px scale. Each one below is either moved
+   onto the scale or moved onto the half-step the token layer now names — a
+   value used thirty-eight times is part of a scale whether the scale admits it
+   or not, and naming it is what stops the next one being 3px.
+   ------------------------------------------------------------------------ */
+
+.sidebar__wordmark {
+  gap: var(--space-2);
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.sidebar__products,
+.sidebar__sections {
+  gap: var(--space-0-5);
+}
+
+.nav-item {
+  padding: var(--space-2) var(--space-3);
+}
+
+.sidebar__sections {
+  padding-left: var(--space-2);
+}
+
+.nav-item--destination[aria-current="page"]::before,
+.nav-item--section[aria-current="page"]::before {
+  left: calc(var(--space-2) * -1);
+}
+
+.persona {
+  padding: var(--space-1);
+  gap: var(--space-0-5);
+}
+
+.chip {
+  padding-block: var(--space-1);
+}
+
+.pill,
+.pill--strong {
+  padding-block: var(--space-0-5);
+  gap: var(--space-1-5);
+}
+
+.pipeline__also {
+  margin-top: var(--space-0-5);
+}
+
+/* ---- 5 · panels open the same distance from their own edge -----------------
+   Panels carrying a table or two columns get the larger step; 20px against an
+   8px radius and a 1560px measure reads tight, and the difference between a
+   panel that looks considered and one that looks cramped is almost entirely
+   this value.
+   ------------------------------------------------------------------------ */
+
+.held,
+.rest,
+.week,
+.fields,
+.compare__panel,
+.payback__section,
+.payback__right,
+.disclose__right,
+.clock {
+  padding: var(--panel-pad-lg);
+}
+
+/* The week panel's two columns. The nested completeness block still gives its
+   containment back — a bordered panel inside a bordered panel — but it is now
+   divided from the summary beside it by a column rule rather than by the
+   bottom border it used when the two were stacked. */
+.week__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-10);
+  align-items: start;
+}
+
+.week .fields {
+  margin: 0;
+  padding: 0 var(--space-10) 0 0;
+  border: 0;
+  border-right: 1px solid var(--rule-hair);
+}
+
+.week__summary {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.week__summary > * {
+  margin: 0;
+}
+
+/* The review toggle is a button, and a stretched grid item inherits the
+   centred text a button element defaults to. Everything else in this column
+   starts at the same left edge and so does this. */
+.week__toggle {
+  justify-self: start;
+  margin-top: var(--space-2);
+  padding-left: 0;
+  text-align: left;
+}
+
+/* The cold start is the only way into that screen from the UI, so it has to
+   read as a link rather than as the caption it currently resembles. */
+.week__coldstart {
+  justify-self: start;
+  margin-top: var(--space-1);
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-rule);
+  text-underline-offset: 3px;
+}
+
+.week__panel {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--rule-hair);
+}
+
+@media (max-width: 1180px) {
+  .week__top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .week .fields {
+    padding: 0 0 var(--space-5);
+    border-right: 0;
+    border-bottom: 1px solid var(--rule-hair);
+  }
+}
+
+.pipeline__group-head {
+  padding: var(--panel-pad-lg) var(--panel-pad-lg) var(--space-2);
+}
+
+.pipeline__group:not(:first-child) .pipeline__group-head {
+  padding-top: var(--panel-pad-lg);
+}
+
+.pipeline__group-rule {
+  padding: 0 var(--panel-pad-lg) var(--space-4);
+}
+
+/* ---- 6 · the sidebar, rebalanced ------------------------------------------
+   The ledger moved out of the pinned foot and up under the navigation it
+   belongs to, so the sidebar reads top-down instead of clumping every
+   non-navigation item into the bottom quarter with a void above it.
+   ------------------------------------------------------------------------ */
+
+.trust {
+  gap: var(--space-1-5);
+  padding: var(--space-4) var(--space-3);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-md);
+  background: var(--canvas);
+}
+
+.trust__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.trust__caption {
+  font-size: var(--text-section);
+  line-height: var(--text-section--line-height);
+  letter-spacing: var(--text-section--letter-spacing);
+  font-weight: var(--text-section--font-weight);
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.trust__caption-note {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+.nav-item--quiet {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+.sidebar__foot {
+  gap: var(--space-3);
+}
+
+/* ---- 7 · contrast ---------------------------------------------------------
+   One real failure, and it was on a label doing real work: the accelerator
+   threshold on the commission scale, at 3.24:1. --ink-muted is a 5.4:1 value
+   on the panel and a 3.2:1 value here, because this label sits on the scale
+   track rather than on white.
+   ------------------------------------------------------------------------ */
+
+.attainment__threshold-label {
+  color: var(--ink-secondary);
+}
+
+/* ---- 8 · mono stops carrying sentences ------------------------------------
+   The system's own rule is that monospace never touches words, and Phase 9
+   verified it clean. It had drifted back on three elements, all of them the
+   same kind of thing — a whole sentence about a deadline set in Plex because
+   it contains a number:
+
+     "goes to Daniel in 7 days unless you resolve it"
+     "Silence since 14 Feb — no reply in eleven days."
+     "goes to your manager in 5 days unless you decide"
+
+   They keep --time, because they are remaining time and rule 2 is not in
+   question. They lose the typeface, and keep tabular figures so the numerals
+   still line up between rows.
+   ------------------------------------------------------------------------ */
+
+.pipeline__window,
+.held__detected,
+.signal-card__window {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--text-caption--letter-spacing);
+}
+
+/* ---- 9 · panels stop being half empty -------------------------------------
+   Three panels capped their prose at the reading measure inside a full-width
+   white field, which left 40% of the panel empty and is the "narrow column on
+   a wide canvas" the constraints ban by name. The fix is not to widen the
+   prose — 74ch is correct — it is to give the space a second column.
+   ------------------------------------------------------------------------ */
+
+/* The at-risk panel: the figure, the bar and its basis on the left; the two
+   sentences that turn a statistic into an agenda on the right. */
+.atrisk {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  column-gap: var(--space-10);
+  row-gap: var(--space-3);
+  align-items: start;
+}
+
+.atrisk > .t-section,
+.atrisk__figure,
+.atrisk__bar,
+.atrisk__basis {
+  grid-column: 1;
+}
+
+.atrisk__line,
+.atrisk__whole {
+  grid-column: 2;
+  max-width: var(--measure-prose);
+}
+
+.atrisk__line {
+  grid-row: 2 / span 2;
+  align-self: end;
+  margin: 0;
+}
+
+.atrisk__whole {
+  grid-row: 4;
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule-hair);
+}
+
+.atrisk__basis {
+  margin-bottom: 0;
+  max-width: var(--measure-prose);
+}
+
+/* The team's scope note sat directly on the ground as unpanelled prose, which
+   made the one paragraph explaining who this screen is for the only content on
+   any screen not sitting on a panel. */
+.team__context {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-6);
+  /* Stretch, not start: two panels of visibly different height sitting on one
+     line read as one panel and one offcut. */
+  align-items: stretch;
+  margin-bottom: var(--space-6);
+}
+
+.team__context > .fields {
+  margin-bottom: 0;
+}
+
+.team__scope {
+  max-width: none;
+  margin-bottom: 0;
+  padding: var(--panel-pad-lg);
+  background: var(--paper);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  color: var(--ink-secondary);
+}
+
+.team__scope > * {
+  max-width: var(--measure-prose);
+}
+
+/* The completeness table capped at 520px inside a 1150px panel. Its rows are
+   label / figure / baseline, which is a three-column grid that should use the
+   panel it was given. */
+.fields__row {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: var(--space-8);
+}
+
+.fields__note {
+  max-width: var(--measure-prose);
+}
+
+/* ---- 10 · the team screen's accent budget ---------------------------------
+   Sixteen accent instances on one screen, one per flagged deal, which the
+   project's own phase log has flagged twice without fixing. Every one of them
+   IS a link, so rule 1 is not being broken in letter — but a screen where the
+   accent appears sixteen times has stopped marking anything, and "colour marks
+   where you can act" only means something where acting is the exception.
+
+   The links keep their affordance and lose the fill: ink with a hairline
+   underline, going accent on hover and focus, which is where the mark belongs
+   — on the one you are actually reaching for.
+   ------------------------------------------------------------------------ */
+
+.team__item-deal {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-column);
+  text-underline-offset: 3px;
+}
+
+.team__item:hover .team__item-deal,
+.team__item:focus-visible .team__item-deal {
+  color: var(--accent);
+  text-decoration-color: var(--accent-rule);
+}
+
+/* ---- 11 · panel headers stop wrapping -------------------------------------
+   "As it stands in the CRM right now." wrapped to two right-aligned lines
+   against a section title, which put a ragged two-line block in the corner of
+   the deal view. A panel header's meta is a caption, and a caption that wraps
+   is a caption that is too long for where it was put.
+   ------------------------------------------------------------------------ */
+
+.payback__section-note,
+.crm__stamp {
+  max-width: 30ch;
+  text-align: right;
+  text-wrap: balance;
+}
+
+/* ---- 12 · narrow viewports ------------------------------------------------ */
+
+@media (max-width: 1100px) {
+  .atrisk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .atrisk__line,
+  .atrisk__whole {
+    grid-column: 1;
+  }
+
+  .atrisk__line,
+  .atrisk__whole {
+    grid-row: auto;
+  }
+
+  .topbar__search {
+    width: 200px;
+  }
+
+  .topbar__profile-name {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .topbar__crumbs {
+    display: none;
+  }
+}
+
+/* ---- 13 · residual type drift ---------------------------------------------
+   Section 2's list was generated by parsing the stylesheets for rules that set
+   a size token and no leading, and it caught 172 selectors. These are what it
+   could not catch, re-measured off the live DOM afterwards:
+
+     · `.tour-entry` was swallowed by the generator's own exclusion pattern.
+       The pattern excludes controls, `.tour` was in it for the guided-tour
+       bar's step counter, and it matched `.tour-entry` too. The sidebar link
+       is not a control in that sense and wants the caption leading.
+     · four elements set a caption size and an explicit `letter-spacing:
+       normal` or a stray leading, so the generator saw a complete rule and
+       left them alone.
+     · `.team__name` took the title SIZE and the default tracking, which put a
+       15px 600 at three different letter-spacings across the system.
+     · `.rail__figure` — the comparison's two verdict figures — rendered the
+       display face at weight 400 while every other use of --text-hero is 600.
+       Those two numbers are the argument of that screen and they were the
+       lightest display text in the product.
+   ------------------------------------------------------------------------ */
+
+.tour-entry,
+.capture__crm-note,
+.pipeline__group-note,
+.capture__surface,
+.crm__owner {
+  line-height: var(--text-caption--line-height);
+  letter-spacing: var(--text-caption--letter-spacing);
+}
+
+.team__name,
+.team__name--button {
+  letter-spacing: var(--text-title--letter-spacing);
+}
+
+.rule__scope {
+  letter-spacing: var(--text-secondary--letter-spacing);
+}
+
+.rail__figure {
+  font-weight: var(--text-hero--font-weight);
+}
+
+.queue__amount {
+  line-height: var(--text-stat--line-height);
+  letter-spacing: var(--text-stat--letter-spacing);
+}
+
+/* ---- 14 · the comparison's trailing rule ----------------------------------
+   `.rail:last-of-type` drew a --rule-strong under the second rail, which under
+   Ledger separated it from the closing note that sat directly beneath it on
+   the same sheet. Under Cockpit that note is outside the panel, so the rule
+   became the last thing in the panel with nothing under it — a heavy line
+   ending in whitespace, which reads as a rendering fault rather than a
+   division. The rail above it still divides the two; the last one closes on
+   the panel edge.
+   ------------------------------------------------------------------------ */
+
+.compare__panel .rail:last-of-type {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+/* ============================================================================
+   PHASE 35 · THE EDGES
+
+   Review found text sitting on panel borders, panels butted together with no
+   ground between them, and content clipped by the tour bar. Every one of them
+   traces to the same root cause, and it is worth naming because it will keep
+   producing bugs until someone goes looking for the rest:
+
+     LEDGER RULES THAT SURVIVED THE COCKPIT SWAP.
+
+   Under Ledger there were no panels. `.queue__row`, `.option` and
+   `.payback__section` were rows on one continuous sheet, separated from each
+   other by a top border — so the FIRST of each dropped both its top border and
+   its top padding, because the sheet's own padding already supplied the space.
+   That was correct. Phase 30 turned those same elements into panels and left
+   the rules alone, so every one of them now opens with its first line flush
+   against its own top edge. Four instances, all found by geometry:
+
+     .queue__row:first-of-type            padding-top: 0  → title on the border
+     .option:first-child                  padding-top: 0  → title on the border
+     .payback__section:first-child        padding-top: 0  → label on the border
+     .correction__section:first-of-type   padding-top: 0  → label on the border
+
+   The pattern to check when anything else moves onto a panel: a
+   `:first-child` that zeroes padding is only correct while its parent is
+   supplying that padding itself.
+   ========================================================================== */
+
+/* ---- 1 · panels open away from their own edge ----------------------------- */
+
+.queue__row:first-of-type,
+.option:first-child,
+.payback__section:first-child,
+.correction__section:first-of-type,
+.correction__left > .correction__section:first-child,
+.correction__right > .correction__section:first-child {
+  padding-top: var(--panel-pad);
+}
+
+.payback__section:first-child {
+  padding-top: var(--panel-pad-lg);
+}
+
+/* ---- 2 · panels sit apart on the ground -----------------------------------
+   `.atrisk` ended with no bottom margin and `.queue__row` begins with no top
+   margin, so the at-risk panel and the first queue row rendered EXACTLY flush
+   — two shadowed white panels sharing an edge, which reads as one panel with a
+   line through it. The ground between panels is the whole containment model.
+   ------------------------------------------------------------------------ */
+
+.atrisk {
+  /* Symmetric. It was 24px top and 28px bottom, which is not a decision. */
+  padding: var(--panel-pad-lg);
+  margin-bottom: var(--space-6);
+}
+
+/* ---- 3 · a class name doing two jobs --------------------------------------
+   `.queue__body` is BOTH the queue screen's content container (declared with
+   `.team__body, .correction__body, .compare__body`, carrying
+   `padding: --space-8 --gutter --space-16`) and the right-hand column INSIDE a
+   queue row. The screen container rule is dead — the queue's root carries its
+   own padding — but it still matched the row's column, giving every queue row
+   32px of top padding and 64px of dead space at its foot. That is the empty
+   band under the Narmada evidence.
+   ------------------------------------------------------------------------ */
+
+.queue__row .queue__body {
+  padding: 0 0 0 var(--space-5);
+}
+
+.queue__row {
+  padding: var(--panel-pad-lg);
+}
+
+.queue__row .queue__rail {
+  padding-right: var(--space-4);
+}
+
+/* ---- 4 · the escalation clock's caption row -------------------------------
+   Phase 34 set `.clock { padding: var(--panel-pad-lg) }` as a shorthand, and
+   the shorthand overwrote a deliberate `padding-bottom` that was reserving the
+   row for the caption. The caption is absolutely positioned at `bottom: 0` so
+   it can sit under its own mark, which means the panel has to hold the space
+   for it — it cannot push the panel open itself. It landed 2px off the border.
+
+   A REMINDER: a padding shorthand silently discards every longhand set before
+   it. That is what made this a regression rather than an oversight.
+   ------------------------------------------------------------------------ */
+
+.clock {
+  padding: var(--panel-pad-lg) var(--panel-pad-lg)
+    calc(var(--panel-pad-lg) + var(--space-6));
+}
+
+.clock__labels {
+  margin-top: var(--space-2);
+}
+
+/* ---- 5 · the filter row was floating on the ground ------------------------
+   The chips sat directly on --canvas with no panel under them, which breaks
+   the one rule the whole surface model rests on: the ground is never content.
+   It also left three stacked strips of three different backgrounds between the
+   page title and the first row of data.
+
+   It becomes a toolbar: a panel like everything else, with the group labels
+   and the filter control on one baseline inside it.
+   ------------------------------------------------------------------------ */
+
+.sift {
+  align-items: center;
+  gap: var(--space-4);
+  /* NOWRAP on the toolbar, WRAP inside the chips. The other way round pushed
+     the filter control onto a second line of its own and left the panel with
+     an empty band under the chips — a toolbar twice the height it needs. */
+  flex-wrap: nowrap;
+  margin-bottom: var(--space-6);
+  padding: var(--space-3) var(--panel-pad);
+  background: var(--paper);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+}
+
+.sift__chips {
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-3);
+  row-gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.sift__group-label {
+  color: var(--ink-muted);
+}
+
+.sift__open {
+  flex: none;
+  color: var(--ink-secondary);
+}
+
+.sift__open:hover {
+  color: var(--ink);
+}
+
+/* ---- 6 · the tab strip closes the header block ---------------------------- */
+
+.reptabs {
+  padding: 0 var(--gutter);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule-hair);
+}
+
+/* ---- 7 · the stat tiles ---------------------------------------------------
+   Three tiles of three different widths, each sized by its own content, read
+   as a ragged edge against a page title. They are a set and they measure the
+   same book, so they share a width.
+   ------------------------------------------------------------------------ */
+
+.band__stat {
+  min-width: 132px;
+  display: grid;
+  align-content: center;
+  gap: var(--space-1);
+}
+
+/* ---- 8 · the pipeline's two destinations ----------------------------------
+   Decide is now its own control on its own line rather than a phrase tacked
+   onto the end of a wrapped sentence, where it collided with the clamp and
+   gave no indication that it went somewhere different from the row.
+   ------------------------------------------------------------------------ */
+
+.pipeline__row {
+  cursor: pointer;
+}
+
+.pipeline__company {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.pipeline__row:hover .pipeline__company {
+  text-decoration: underline;
+  text-decoration-color: var(--rule-column);
+  text-underline-offset: 3px;
+}
+
+.pipeline__signal {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+}
+
+.pipeline__decide {
+  justify-self: start;
+  order: 3;
+  margin-top: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--accent-rule);
+  border-radius: var(--radius-xs);
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background var(--dur-hover) var(--ease-standard),
+    border-color var(--dur-hover) var(--ease-standard);
+}
+
+.pipeline__decide::after {
+  content: " →";
+}
+
+.pipeline__decide:hover {
+  background: var(--accent-wash);
+  border-color: var(--accent);
+}
+
+/* The countdown and the "+N more" line read after the control, not before it —
+   the control belongs to the sentence above it. */
+.pipeline__window {
+  order: 4;
+}
+
+.pipeline__also {
+  order: 5;
+}
+
+/* The last row of a table needs the panel's padding under it like everything
+   else; it was ending on the border. */
+.pipeline__group .pipeline__row:last-child {
+  padding-bottom: var(--space-5);
+}
+
+/* ---- 9 · the guided tour stops covering the product -----------------------
+   The bar is `position: fixed; bottom: 0`, so it sat ON TOP of whatever was
+   underneath — the phone frame on the capture step, and the persona switch at
+   the foot of the sidebar, on every step. A presentation layer that hides the
+   thing it is presenting is worse than no presentation layer.
+
+   `:has()` rather than a class from React, so the reservation cannot fall out
+   of sync with whether the bar is actually rendered.
+   ------------------------------------------------------------------------ */
+
+.shell:has(> .tour) .shell__screen {
+  padding-bottom: var(--space-16);
+}
+
+.shell:has(> .tour) .sidebar {
+  height: calc(100vh - var(--space-16));
+}
+
+/* The device is a fixed 390 × 844 frame with its own internal scroll, so it
+   can give height back to a short viewport without losing anything — which is
+   what it has to do once the top bar and the tour bar have taken theirs. */
+.device {
+  height: min(844px, calc(100vh - 180px));
+}
+
+.shell__centered {
+  padding: var(--space-8) var(--space-12);
+}
+
+/* ---- 10 · two things padding could never have fixed -----------------------
+
+   THE CLOCK CAPTION. It is `position: absolute; bottom: 0` inside `.clock`,
+   and an absolutely positioned box resolves its offsets against the containing
+   block's PADDING BOX — so `bottom: 0` pins it to the inner edge of the border
+   no matter how much padding the panel carries. Every previous attempt to give
+   it room by growing the panel made the panel taller and left the caption
+   exactly where it was. The offset is the only thing that moves it.
+
+   THE DEVICE SCROLL. Its last line sat 4px off the frame's bottom edge, which
+   is a scroll container ending flush rather than a padding value being wrong —
+   the pinned action below it hides the difference until you scroll to the end.
+   ------------------------------------------------------------------------ */
+
+.clock__caption {
+  bottom: var(--space-4);
+}
+
+.device__scroll {
+  padding-bottom: var(--space-8);
+}
+
+/* ============================================================================
+   PHASE 36 · CONTROLS, TILES, AND DOUBLED RULES
+   ========================================================================== */
+
+/* ---- 1 · a disabled button stops looking pressable ------------------------
+   `.btn:disabled` changed the text colour and the cursor and nothing else, so
+   a disabled primary kept the accent fill AND kept its hover and press states:
+   it darkened on hover and scaled on click while refusing to do anything. The
+   accent means "you can act here", so a disabled control must not carry it.
+
+   The hover and press rules are now guarded rather than overridden, because an
+   override that has to win a specificity race is a bug waiting for the next
+   rule to be added.
+   ------------------------------------------------------------------------ */
+
+.btn:disabled,
+.btn--primary:disabled {
+  background: var(--canvas);
+  border-color: var(--rule-hair);
+  color: var(--ink-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn:disabled:hover,
+.btn:disabled:active {
+  background: var(--canvas);
+  border-color: var(--rule-hair);
+  transform: none;
+}
+
+/* The tour bar's buttons sit on --chrome, where --canvas is invisible. */
+.tour .btn:disabled,
+.tour .btn:disabled:hover {
+  background: var(--chrome-raised);
+  border-color: var(--chrome-rule);
+  color: var(--chrome-muted);
+}
+
+/* ---- 2 · the stat tiles ---------------------------------------------------
+   Label and figure were both right-aligned, which left a ragged left edge
+   inside every tile and stranded the single-digit counts against the far side
+   of a 132px box. A stat reads label-then-figure down a shared left edge.
+   ------------------------------------------------------------------------ */
+
+.band__stats {
+  gap: var(--space-3);
+}
+
+.band__stat {
+  min-width: 124px;
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  box-shadow: var(--shadow-l1);
+}
+
+.band__stat dt {
+  color: var(--ink-muted);
+}
+
+.band__stat dd {
+  margin-top: var(--space-1);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* ---- 3 · a divider and a row border are two rules for one boundary --------
+   `.crm__divide` draws the strong rule that separates the fields a person
+   wrote from the ones Signal wrote, and the row immediately under it then drew
+   its own hairline 8px lower — a line, a gap, another line. Anything that
+   supplies its own separator takes the following row's border with it.
+   ------------------------------------------------------------------------ */
+
+.crm__divide + .crm__row,
+.crm__rows > .crm__row:first-child {
+  border-top: 0;
+}
+
+/* ---- 4 · the completeness table fills the panel it was given --------------
+   `.fields__list` capped at 520px, which was right when the block sat beside
+   a scope note in a two-column row. That note is gone (Phase 37 removed it as
+   product-explains-itself copy), so the cap now leaves half a panel empty.
+   ------------------------------------------------------------------------ */
+
+.fields__list {
+  max-width: none;
+}
+
+.team .fields__row {
+  column-gap: var(--space-8);
+}
+
+/* ============================================================================
+   PHASE 38 · THE GUIDED TOUR
+
+   The seven steps existed and nobody met them in order, because the only way in
+   was an underlined text link in the sidebar foot labelled "Walk through the
+   story". A reviewer landed on Priya's phone at 4:47 on a Friday with no
+   counter, no narration and no account of why that screen was first.
+
+   Two changes, and the second is the one that matters:
+
+   1 · AN OPENING CARD, once, on arrival. It offers the tour and it offers the
+       pipeline, and it does not appear when the URL carries a deep link.
+   2 · THE BAR NARRATES. It used to carry a step counter, five words and three
+       buttons — WHERE you were, never WHAT you were looking at. It now carries
+       the step's own sentence and a track of all seven, each one clickable.
+
+   COLOUR: the bar spends none. Progress is a diagnosis and rule 1 reserves the
+   accent for where you can act, so on --chrome the track and the primary
+   control take light fills instead. The accent appears once in this whole
+   feature — Start the guided tour, on the card, which is genuinely an action.
+   ========================================================================== */
+
+/* ---- 1 · the opening card -------------------------------------------------
+   A dialog, so it takes a scrim and the middle of the screen. The panel is a
+   panel: white, hairline, --radius-sm, the overlay shadow that the tour bar and
+   the device frame already use for the things that genuinely float.
+   ------------------------------------------------------------------------ */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8);
+  background: var(--scrim);
+  animation: intro-scrim var(--dur-enter) var(--ease-out) both;
+}
+
+.intro__panel {
+  width: min(640px, 100%);
+  max-height: calc(100vh - var(--space-16));
+  overflow-y: auto;
+  padding: var(--space-10);
+  background: var(--paper);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-overlay);
+  animation: intro-panel var(--dur-resolve) var(--ease-out) both;
+}
+
+.intro__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.intro__eyebrow {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: var(--text-section);
+  line-height: var(--text-section--line-height);
+  letter-spacing: var(--text-section--letter-spacing);
+  font-weight: var(--text-section--font-weight);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.intro__title {
+  margin: var(--space-3) 0 0;
+  max-width: 30ch;
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  letter-spacing: var(--text-display--letter-spacing);
+  font-weight: var(--text-display--font-weight);
+  color: var(--ink);
+}
+
+.intro__lede {
+  margin: var(--space-4) 0 0;
+  max-width: var(--measure-prose);
+  font-size: var(--text-lede);
+  line-height: var(--text-lede--line-height);
+  letter-spacing: var(--text-lede--letter-spacing);
+  color: var(--ink-secondary);
+}
+
+.intro__body {
+  margin: var(--space-3) 0 0;
+  max-width: var(--measure-prose);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  letter-spacing: var(--text-body--letter-spacing);
+  color: var(--ink-muted);
+}
+
+/* The seven labels rather than the number seven. "Seven steps" is a length; the
+   labels are a shape, and a reviewer deciding whether to spend three minutes is
+   deciding about the shape. Two columns so the list does not become the panel. */
+.intro__steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-8);
+  margin: var(--space-6) 0 0;
+  padding: var(--space-4) 0 0;
+  border-top: 1px solid var(--rule-hair);
+  list-style: none;
+}
+
+.intro__step {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.intro__step-index {
+  flex: none;
+  width: 1.4em;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: var(--text-mono--line-height);
+  letter-spacing: var(--text-mono--letter-spacing);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.intro__step-label {
+  min-width: 0;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  letter-spacing: var(--text-secondary--letter-spacing);
+  color: var(--ink-secondary);
+}
+
+.intro__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+
+/* Declining is a real answer and gets a real control, not a dismissal X in a
+   corner. It is quieter than Start because one of the two is a recommendation,
+   and it is not quieter than the panel's own body text. */
+.intro__skip {
+  padding: 0;
+  white-space: nowrap;
+  border: 0;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  font-weight: 500;
+  color: var(--ink-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule-strong);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease-out);
+}
+
+.intro__skip:hover {
+  color: var(--ink);
+}
+
+.intro__meta {
+  flex: none;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: var(--text-mono--line-height);
+  letter-spacing: var(--text-mono--letter-spacing);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+@keyframes intro-scrim {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes intro-panel {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- 2 · the tour card ---------------------------------------------------
+   IT WAS A FULL-WIDTH DARK BAR AND THAT WAS THE MISTAKE. 122px running edge to
+   edge is not a presentation layer over the product, it is a wall in front of
+   it: it cut every screen off at the bottom, spent 1440px carrying two lines of
+   text, and put its own seven-step navigation at the very bottom edge of the
+   viewport in 11px muted grey — the least legible position in a browser window.
+
+   A corner card fixes both halves of that. It takes about a quarter of the
+   width, so the product sits BESIDE it rather than under it, and because it is
+   small everything in it can be full strength.
+
+   IT STAYS DARK. --chrome is the one thing separating the tour from the product
+   it narrates, and a white panel floating over white panels would read as a
+   screen the product owns. This and the device staging area are the last two
+   dark surfaces in the system.
+   ------------------------------------------------------------------------ */
+
+.tour {
+  position: fixed;
+  left: auto;
+  right: var(--gutter);
+  bottom: var(--gutter);
+  z-index: 50;
+  display: block;
+  width: min(440px, calc(100vw - 2 * var(--gutter)));
+  padding: var(--panel-pad);
+  gap: 0;
+  background: var(--chrome);
+  /* The hairline is for ONE screen. On white the overlay shadow separates the
+     card perfectly well; on the capture step it floats over the device staging
+     area, which is the same --chrome, and a dark card on a dark ground with only
+     a shadow between them reads as a hole rather than an object. */
+  border: 1px solid var(--chrome-rule);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-overlay);
+  animation: tour-in var(--dur-enter) var(--ease-out) both;
+}
+
+@keyframes tour-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+.tour__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.tour__step {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: var(--text-mono--line-height);
+  letter-spacing: var(--text-mono--letter-spacing);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--chrome-muted);
+}
+
+.tour__label {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+  letter-spacing: var(--text-title--letter-spacing);
+  font-weight: var(--text-title--font-weight);
+  color: var(--chrome-text);
+}
+
+/* The honest answer to "it blocks the interface" is not only a smaller card but
+   a way to put it away WITHOUT losing your place. Nothing about the tour ends;
+   the narration stops taking up room. */
+.tour__collapse {
+  flex: none;
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: -2px -4px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--text-secondary);
+  line-height: 1;
+  color: var(--chrome-muted);
+  cursor: pointer;
+  transition:
+    background var(--dur-hover) var(--ease-out),
+    color var(--dur-hover) var(--ease-out);
+}
+
+.tour__collapse:hover {
+  background: var(--chrome-raised);
+  color: var(--chrome-text);
+}
+
+/* The sentence is the point of the whole revision, and it is RESERVED AT THREE
+   LINES whether it needs them or not.
+
+   The card is fixed to the corner and the screen reserves its height, so a card
+   that changes height between steps either covers content on the tall steps or
+   leaves a band of ground on the short ones. Phase 34 settled the same question
+   about the masthead, which measured seven heights across twelve routes. Every
+   note in `tour.ts` is written to fit three lines at this width, and the last
+   step's is written to TWO because its handoff takes the third. IF A NOTE IS
+   EDITED PAST ITS LINE COUNT, THIS RESERVATION IS WRONG. */
+.tour__note {
+  margin: var(--space-2) 0 0;
+  min-height: calc(3 * var(--text-secondary--line-height) * var(--text-secondary));
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  letter-spacing: var(--text-secondary--letter-spacing);
+  color: var(--chrome-muted);
+}
+
+/* The handoff on the last step, appended rather than replacing the step's own
+   sentence — otherwise the one screen showing the product being wrong is the
+   one screen the tour never narrates. It takes the third reserved line. */
+.tour__handoff {
+  display: block;
+  color: var(--chrome-text);
+}
+
+/* Seven numbered steps. Numbers rather than titles because seven titles do not
+   fit 440px — and the previous attempt to fit them, at 11px across the full
+   width of the viewport, is what "the navigation almost looks invisible" was
+   describing. The words survive in the title and the accessible name. */
+.tour__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tour__seg {
+  min-width: 0;
+}
+
+.tour__seg-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--chrome-rule);
+  border-radius: var(--radius-xs);
+  background: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--text-mono--letter-spacing);
+  font-variant-numeric: tabular-nums;
+  color: var(--chrome-muted);
+  cursor: pointer;
+  transition:
+    color var(--dur-hover) var(--ease-out),
+    border-color var(--dur-hover) var(--ease-out),
+    background var(--dur-hover) var(--ease-out);
+}
+
+.tour__seg-btn:hover {
+  border-color: var(--chrome-text);
+  color: var(--chrome-text);
+}
+
+/* Visited steps fill; the current one inverts. PROGRESS IS NOT ACCENT — it is a
+   diagnosis, and rule 1 reserves the accent for where you can act. On a dark
+   surface the light fill says "here" perfectly well, and the whole card spends
+   nothing, which is the same reasoning that keeps the manager queue at zero. */
+.tour__seg-btn--done {
+  border-color: var(--chrome-raised);
+  background: var(--chrome-raised);
+  color: var(--chrome-text);
+}
+
+.tour__seg-btn[aria-current="step"] {
+  border-color: var(--chrome-text);
+  background: var(--chrome-text);
+  color: var(--chrome);
+  font-weight: 600;
+}
+
+.tour__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+/* Advancing is the action on this card, so it gets the fill — a light one. The
+   accent at 5.4:1 on white measures far worse on --chrome, and spending a
+   rationed colour on persistent chrome is the mistake Phase 8 and Phase 34 both
+   recorded. Light-on-dark says primary without saying accent. */
+.tour__next {
+  height: 30px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--chrome-text);
+  border-radius: var(--radius-md);
+  background: var(--chrome-text);
+  font-family: var(--font-ui);
+  font-size: var(--text-secondary);
+  font-weight: 600;
+  color: var(--chrome);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--dur-hover) var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+}
+
+.tour__next:hover {
+  background: var(--paper);
+}
+
+.tour__next:active {
+  transform: scale(0.98);
+}
+
+/* Exit goes FIRST and quietest, and the auto margin is what pushes Back and
+   Next to the far edge. It used to sit last, beside the primary, which put the
+   two most consequential controls on the card 8px apart. */
+.tour__exit {
+  margin-right: auto;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  font-family: var(--font-ui);
+  font-size: var(--text-secondary);
+  color: var(--chrome-muted);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease-out);
+}
+
+.tour__exit:hover {
+  color: var(--chrome-text);
+}
+
+/* ---- 2b · the collapsed pill ---------------------------------------------- */
+
+.tour--peek {
+  width: auto;
+  padding: 0;
+}
+
+.tour__peek {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.tour__peek:hover .tour__peek-label,
+.tour__peek:hover .tour__step {
+  color: var(--paper);
+}
+
+.tour__peek-label {
+  font-family: var(--font-ui);
+  font-size: var(--text-secondary);
+  font-weight: 600;
+  color: var(--chrome-text);
+}
+
+/* ---- 2c · what the card reserves ------------------------------------------
+   The card floats in the corner, so the only thing it can cover is the last row
+   of a screen scrolled to its end. `:has()` rather than a class from React, so
+   the reservation cannot fall out of sync with whether the card is rendered.
+
+   THE DEVICE GETS ITS HEIGHT BACK. Under the full-width bar the phone frame had
+   to give up 180px of viewport on the capture step, because the bar ran under
+   it. A card in the right-hand corner does not touch a centred 390px frame.
+   ------------------------------------------------------------------------ */
+
+.shell:has(> .tour) .shell__screen {
+  padding-bottom: 200px;
+}
+
+/* THE CAPTURE STEP RESERVES NOTHING, and it is the ground that decides it.
+   `.shell__centered` paints the dark staging area, and the reservation sits
+   OUTSIDE it — so 200px of padding on the screen put a band of --canvas under a
+   dark region that is supposed to run to the bottom of the window. Nothing there
+   needs the reservation anyway: the frame is height-capped and centred in the
+   space left of the card, so it cannot be covered. */
+.shell:has(> .tour) .shell__screen:has(.shell__centered) {
+  padding-bottom: 0;
+}
+
+.shell:has(> .tour--peek) .shell__screen {
+  padding-bottom: var(--space-16);
+}
+
+.shell:has(> .tour) .sidebar {
+  height: 100vh;
+}
+
+.shell:has(> .tour) .device {
+  height: min(844px, calc(100vh - 120px));
+}
+
+/* THE ONE SCREEN THE CARD CAN GENUINELY COVER. Everywhere else the content is
+   full-width and scrolls, so the card sits over ground the viewer can move; the
+   capture step is a fixed 390px frame centred in the region, and a centred
+   object cannot be scrolled out from under anything. Reserving the card's width
+   on that region shifts the phone left by half of it and clears the overlap —
+   which is also the right composition while something is narrating beside it. */
+.shell:has(> .tour) .shell__centered {
+  padding-right: calc(440px + 2 * var(--gutter));
+}
+
+/* ---- 3 · the way back in --------------------------------------------------
+   The sidebar entry was an underlined text link, which is the reason the tour
+   went unfound for as long as it did. It reads as a control now.
+   ------------------------------------------------------------------------ */
+
+.tour-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  font-family: var(--font-ui);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  font-weight: 500;
+  color: var(--ink-secondary);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color var(--dur-hover) var(--ease-out),
+    border-color var(--dur-hover) var(--ease-out),
+    background var(--dur-hover) var(--ease-out);
+}
+
+.tour-entry:hover {
+  background: var(--row-hover);
+  border-color: var(--rule-strong);
+  color: var(--ink);
+}
+
+.tour-entry__count {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  letter-spacing: var(--text-mono--letter-spacing);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+/* ---- 4 · reduced motion ---------------------------------------------------
+   The system returns 0 running animations under `prefers-reduced-motion` and
+   this feature does not get to be the exception.
+   ------------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .intro,
+  .intro__panel,
+  .tour {
+    animation: none;
+  }
+
+  .tour__next:active {
+    transform: none;
+  }
+}

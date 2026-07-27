@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Everstage Signal — primitives</title>
+    <link rel="stylesheet" href="./src/styles/tokens.css" />
+    <link rel="stylesheet" href="./src/styles/components.css" />
+    <style>
+      /* Page chrome only. Every primitive below is styled entirely by
+         components.css — the same file the React components use — so what this
+         page shows is what the app shows. Only the markup is written twice.
+
+         Mirrors src/routes/Gallery.tsx. Copy in here is lifted verbatim from
+         src/data; if a primitive can only be made to look right with invented
+         strings, it is the wrong primitive. */
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--surface-canvas);
+        color: var(--ink-body);
+        font-family: var(--font-sans);
+        font-size: var(--text-body);
+        line-height: var(--text-body--line-height);
+        letter-spacing: var(--text-body--letter-spacing);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .sheet-wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: var(--space-16) var(--space-8);
+      }
+
+      h1 {
+        margin: 0;
+        color: var(--ink-display);
+        font-size: var(--text-display);
+        line-height: var(--text-display--line-height);
+        letter-spacing: var(--text-display--letter-spacing);
+        font-weight: var(--text-display--font-weight);
+      }
+
+      .lede {
+        margin: var(--space-2) 0 0;
+        max-width: 62ch;
+        color: var(--ink-secondary);
+        font-size: var(--text-secondary);
+        line-height: var(--text-secondary--line-height);
+      }
+
+      section {
+        margin-top: var(--space-16);
+        border-top: 1px solid var(--hairline);
+        padding-top: var(--space-12);
+      }
+
+      h2 {
+        margin: 0 0 var(--space-1);
+        color: var(--ink-display);
+        font-size: var(--text-heading);
+        line-height: var(--text-heading--line-height);
+        letter-spacing: var(--text-heading--letter-spacing);
+        font-weight: var(--text-heading--font-weight);
+      }
+
+      .note {
+        margin: 0 0 var(--space-6);
+        max-width: 62ch;
+        color: var(--ink-secondary);
+        font-size: var(--text-secondary);
+        line-height: var(--text-secondary--line-height);
+      }
+
+      .measure {
+        max-width: 62ch;
+      }
+
+      .stack {
+        display: grid;
+        gap: var(--space-4);
+        max-width: 62ch;
+      }
+
+      .stack--wide {
+        gap: var(--space-8);
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-3);
+      }
+
+      .fields {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--space-6);
+        max-width: 62ch;
+      }
+
+      .device {
+        position: relative;
+        height: 280px;
+        overflow: hidden;
+        border: 1px solid var(--hairline);
+        border-radius: var(--radius-card);
+        background: var(--surface-sunken);
+      }
+
+      .caption {
+        font-family: var(--font-mono);
+        font-size: var(--text-mono);
+        color: var(--ink-secondary);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="sheet-wrap">
+      <h1>Everstage Signal — primitives</h1>
+      <p class="lede">
+        Static mirror of the component gallery on <span class="caption">/tokens</span>.
+        Styled by <span class="caption">src/styles/components.css</span>, the same
+        file the React components use. Copy is lifted from
+        <span class="caption">src/data</span>.
+      </p>
+
+      <!-- ============================ RECEIPT ============================ -->
+      <section>
+        <h2>Receipt — call</h2>
+        <p class="note">
+          The signature component. A 1px rule in a mid grey, not a 4px coloured
+          border: that single decision is the difference between evidence and a
+          generic callout.
+        </p>
+
+        <div class="receipt measure">
+          <div class="receipt__source">00:31:47 · Meridian call, 20 Feb</div>
+          <div class="receipt__body">
+            Oh — one thing. Sandra asked me to look at one other option, just for
+            due diligence. Clarion, I think? Someone in her network uses them.
+            I'm sure it's fine, I just have to be able to say we compared.
+          </div>
+          <div class="receipt__attribution">— Ravi Menon</div>
+          <button class="receipt__expand" type="button">
+            Show what was said around this
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Receipt — call, expanded</h2>
+        <p class="note">
+          Three segments either side, inline, never a modal. The cited line keeps
+          the rule and the body colour; everything around it drops to secondary
+          and loses the rule. The difference is weight and position, never
+          colour-coding — and the sheer mundanity of the audit-log question on
+          both sides is the honest answer to how it was missed.
+        </p>
+
+        <div class="receipt measure">
+          <div class="receipt__source">00:31:47 · Meridian call, 20 Feb</div>
+          <div class="receipt__context">
+            <div class="receipt__segment" data-cited="false">
+              <span class="receipt__segment-time">00:24:15</span>
+              <span>
+                <span class="receipt__segment-speaker">Karthik Iyer</span>
+                And what actually leaves our network? Are you pulling rows, or
+                just the metrics about the rows?
+              </span>
+            </div>
+            <div class="receipt__segment" data-cited="false">
+              <span class="receipt__segment-time">00:27:40</span>
+              <span>
+                <span class="receipt__segment-speaker">Priya Raghavan</span>
+                Metrics and schema only — row counts, null rates, freshness,
+                distribution shape. No cell values ever leave. Retention on the
+                metrics is thirteen months by default and configurable down.
+              </span>
+            </div>
+            <div class="receipt__segment" data-cited="false">
+              <span class="receipt__segment-time">00:30:20</span>
+              <span>
+                <span class="receipt__segment-speaker">Karthik Iyer</span>
+                Last one from me — the audit log. Can we export it, and in what
+                format? Our compliance team will want it in their SIEM.
+              </span>
+            </div>
+            <div class="receipt__segment" data-cited="true">
+              <span class="receipt__segment-time">00:31:47</span>
+              <span>
+                <span class="receipt__segment-speaker">Ravi Menon</span>
+                Oh — one thing. Sandra asked me to look at one other option, just
+                for due diligence. Clarion, I think? Someone in her network uses
+                them. I'm sure it's fine, I just have to be able to say we
+                compared.
+              </span>
+            </div>
+            <div class="receipt__segment" data-cited="false">
+              <span class="receipt__segment-time">00:32:05</span>
+              <span>
+                <span class="receipt__segment-speaker">Priya Raghavan</span>
+                Of course, totally normal. Right — Karthik, the audit log. Yes,
+                exportable.
+              </span>
+            </div>
+            <div class="receipt__segment" data-cited="false">
+              <span class="receipt__segment-time">00:33:30</span>
+              <span>
+                <span class="receipt__segment-speaker">Karthik Iyer</span>
+                JSON or CSV? And is it a pull, or can you push it to us?
+              </span>
+            </div>
+            <div class="receipt__segment" data-cited="false">
+              <span class="receipt__segment-time">00:36:50</span>
+              <span>
+                <span class="receipt__segment-speaker">Priya Raghavan</span>
+                Both formats, and there's a webhook if you'd rather we push.
+              </span>
+            </div>
+          </div>
+          <button class="receipt__expand" type="button">
+            Hide the rest of the call
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Receipt — the other three variants</h2>
+        <p class="note">
+          Email carries a verbatim and a span. Calendar and CRM have no sentence
+          to quote, so they render a stated fact in the same slot against the
+          same rule. The receipt reads identically whatever it is made of.
+        </p>
+
+        <div class="stack stack--wide">
+          <div class="receipt">
+            <div class="receipt__source">21 Feb – 17 Mar · Meridian email thread</div>
+            <div class="receipt__body">
+              Sorry, slammed. Still working through it internally. Will circle
+              back.
+            </div>
+            <div class="receipt__attribution">— Ravi Menon</div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="receipt">
+            <div class="receipt__source">20 Feb · Meridian calendar</div>
+            <div class="receipt__body">
+              <span class="receipt__fact">
+                No meeting booked after the 20 Feb call. Every previous call
+                ended with the next one in the diary.
+              </span>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="receipt">
+            <div class="receipt__source">8 Jan – 20 Feb · Meridian contact roles</div>
+            <div class="receipt__body">
+              <span class="receipt__fact">
+                Invited to three calls since 8 January. Attended none.
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================== SIGNAL CARD ========================== -->
+      <section>
+        <h2>Signal card</h2>
+        <p class="note">
+          Headline is the plain sentence, medium weight, no badge and no colour.
+          Then the receipt, then the suggested action, then the actions behind a
+          hairline. No score, no status chip, no accent bar, and no card inside
+          the card.
+        </p>
+
+        <div class="stack">
+          <article class="signal-card">
+            <h3 class="signal-card__headline">
+              The competitor came from Sandra, who signs — and in nine weeks she
+              has never been on a call with you.
+            </h3>
+            <div class="signal-card__receipt">
+              <div class="receipt">
+                <div class="receipt__source">00:31:47 · Meridian call, 20 Feb</div>
+                <div class="receipt__body">
+                  Oh — one thing. Sandra asked me to look at one other option,
+                  just for due diligence. Clarion, I think? Someone in her
+                  network uses them. I'm sure it's fine, I just have to be able
+                  to say we compared.
+                </div>
+                <div class="receipt__attribution">— Ravi Menon</div>
+                <button class="receipt__expand" type="button">
+                  Show what was said around this
+                </button>
+              </div>
+            </div>
+            <p class="signal-card__action">
+              Get twenty minutes with Sandra before the security review. Ravi can
+              make the introduction.
+            </p>
+            <div class="signal-card__actions">
+              <button class="btn btn--primary" type="button">
+                Decide what happens next
+              </button>
+              <button class="btn btn--ghost" type="button">Not a risk</button>
+            </div>
+          </article>
+
+          <button class="signal-card signal-card--collapsed" type="button">
+            <span class="signal-card__headline">
+              Nothing is booked after this call. That has not happened since
+                  January.
+            </span>
+            <span class="signal-card__summary">20 Feb · Meridian calendar</span>
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Signal card — medium confidence</h2>
+        <p class="note">
+          The marginal Halberd signal renders in the same component at the same
+          weight. The product does not know it is wrong, and styling a
+          medium-confidence signal differently would be the product pretending it
+          does.
+        </p>
+
+        <div class="measure">
+          <article class="signal-card">
+            <h3 class="signal-card__headline">
+              A competitor was named on the Halberd call, by a platform engineer
+              rather than by anyone who decides.
+            </h3>
+            <div class="signal-card__receipt">
+              <div class="receipt">
+                <div class="receipt__source">00:26:12 · Halberd call, 18 Feb</div>
+                <div class="receipt__body">
+                  A mate of mine at Corva runs Datafold for this — I've never
+                  used it myself.
+                </div>
+                <div class="receipt__attribution">— Ben Ortiz</div>
+                <button class="receipt__expand" type="button">
+                  Show what was said around this
+                </button>
+              </div>
+            </div>
+            <p class="signal-card__action">
+              Worth one question to Marguerite on the 26th. Not worth a pricing
+              response.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============================ BUTTON ============================= -->
+      <section>
+        <h2>Button</h2>
+        <p class="note">
+          One size plus compact, three weights. The accent fill appears once per
+          screen; if a layout seems to need two, one of them is a secondary.
+        </p>
+        <div class="row">
+          <button class="btn btn--primary" type="button">
+            Decide what happens next
+          </button>
+          <button class="btn btn--secondary" type="button">
+            Book time with Priya
+          </button>
+          <button class="btn btn--ghost" type="button">Not now</button>
+          <button class="btn btn--secondary btn--compact" type="button">Edit</button>
+          <button class="btn btn--ghost btn--compact" type="button">Regenerate</button>
+          <button class="btn btn--secondary" type="button" disabled>Sent</button>
+        </div>
+      </section>
+
+      <!-- ============================= FIELD ============================= -->
+      <section>
+        <h2>Field</h2>
+        <p class="note">
+          Monospace on numbers, dates, and durations only. The before → after
+          form strikes the old value through in secondary grey. An empty field is
+          designed rather than blank — Meridian's Competitor field has been empty
+          for nine weeks and that emptiness is the point.
+        </p>
+
+        <div class="fields">
+          <div class="field">
+            <span class="field__label">Amount</span>
+            <span class="field__value field__value--mono"><span>$72,000</span></span>
+          </div>
+          <div class="field">
+            <span class="field__label">Close date</span>
+            <span class="field__value field__value--mono"><span>20 Mar</span></span>
+          </div>
+          <div class="field">
+            <span class="field__label">Forecast</span>
+            <span class="field__value"><span>Commit</span></span>
+          </div>
+          <div class="field">
+            <span class="field__label">Competitor</span>
+            <span class="field__value"
+              ><span class="field__value--empty">Empty</span></span
+            >
+          </div>
+        </div>
+
+        <div class="stack" style="margin-top: var(--space-6)">
+          <div class="field">
+            <span class="field__label">Competitor</span>
+            <span class="field__value">
+              <span class="field__previous">Empty</span>
+              <span class="field__arrow">→</span>
+              <span>Clarion</span>
+            </span>
+          </div>
+          <div class="field">
+            <span class="field__label">Next step</span>
+            <span class="field__value">
+              <span class="field__previous">Follow up with Ravi</span>
+              <span class="field__arrow">→</span>
+              <span>Get Sandra on a call before the security review</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================== TIMELINE ============================ -->
+      <section>
+        <h2>Timeline</h2>
+        <p class="note">
+          A hairline circle for an event, a hairline diamond for a signal — never
+          a coloured dot, never a glow. The silence renders as a break in the
+          rail carrying one label, because on this deal the gap is the finding.
+        </p>
+
+        <div class="timeline measure">
+          <div class="timeline__entry">
+            <div class="timeline__date">12 Jan</div>
+            <div class="timeline__rail"><div class="timeline__marker"></div></div>
+            <div class="timeline__body">
+              Discovery<span class="timeline__meta">32 min</span>
+            </div>
+          </div>
+          <div class="timeline__entry">
+            <div class="timeline__date">19 Jan</div>
+            <div class="timeline__rail"><div class="timeline__marker"></div></div>
+            <div class="timeline__body">
+              Technical demo<span class="timeline__meta">55 min</span>
+            </div>
+          </div>
+          <div class="timeline__entry">
+            <div class="timeline__date">11 Feb</div>
+            <div class="timeline__rail"><div class="timeline__marker"></div></div>
+            <div class="timeline__body">
+              Pilot review<span class="timeline__meta">38 min</span>
+            </div>
+          </div>
+          <div class="timeline__entry">
+            <div class="timeline__date">20 Feb</div>
+            <div class="timeline__rail">
+              <div class="timeline__marker timeline__marker--signal"></div>
+            </div>
+            <div class="timeline__body">
+              The competitor came from Sandra, who signs — and in nine weeks she
+              has never been on a call with you.
+            </div>
+          </div>
+          <div class="timeline__entry">
+            <div class="timeline__date">24 Feb</div>
+            <div class="timeline__rail"><div class="timeline__marker"></div></div>
+            <div class="timeline__body">
+              Commercial review<span class="timeline__meta">18 min</span>
+            </div>
+          </div>
+          <div class="timeline__entry timeline__entry--gap">
+            <div class="timeline__date"></div>
+            <div class="timeline__rail"><div class="timeline__marker"></div></div>
+            <div class="timeline__body">24 days, no contact</div>
+          </div>
+          <div class="timeline__entry">
+            <div class="timeline__date">17 Mar</div>
+            <div class="timeline__rail">
+              <div class="timeline__marker timeline__marker--signal"></div>
+            </div>
+            <div class="timeline__body">
+              In 24 days the only thing anyone at Meridian has sent you is one
+              line saying they're busy.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================= AVATAR STACK ========================== -->
+      <section>
+        <h2>Avatar stack</h2>
+        <p class="note">
+          Initials only. Someone invited who did not come renders as a dashed,
+          unfilled circle — the whole single-threaded problem visible in a 24px
+          row.
+        </p>
+        <div class="stack">
+          <div class="avatar-stack">
+            <span class="avatar">RM</span>
+            <span class="avatar">KI</span>
+            <span class="avatar">PR</span>
+            <span class="avatar-stack__label">On the 20 Feb call</span>
+          </div>
+          <div class="avatar-stack">
+            <span class="avatar avatar--absent">SW</span>
+            <span class="avatar-stack__label">
+              Sandra Whitfield — invited to 3, attended none by 20 Feb
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================= SHEET ============================= -->
+      <section>
+        <h2>Sheet</h2>
+        <p class="note">
+          Bottom sheet for the mobile screen. Drag handle, plain scrim, no
+          backdrop blur. One of only two things in the system that carries a
+          shadow, because it genuinely floats.
+        </p>
+        <div class="device">
+          <div class="sheet__scrim"></div>
+          <div class="sheet">
+            <div class="sheet__handle"></div>
+            <h2 class="sheet__title">CRM updated · 3 fields</h2>
+            <div class="stack">
+              <div class="field">
+                <span class="field__label">Competitor</span>
+                <span class="field__value">
+                  <span class="field__previous">Empty</span>
+                  <span class="field__arrow">→</span>
+                  <span>Clarion</span>
+                </span>
+              </div>
+              <div class="field">
+                <span class="field__label">Stage</span>
+                <span class="field__value"><span>Negotiation</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================== EMPTY STATE ========================== -->
+      <section>
+        <h2>Empty state</h2>
+        <p class="note">
+          Text only. Most empty states here are good news, and the copy says so
+          rather than treating an empty list as something the rep failed to fill
+          in.
+        </p>
+        <div class="empty-state">
+          <p class="empty-state__title">Nothing needs you this week.</p>
+          <p>
+            Four deals were checked this morning. None of them have moved in a
+            way worth your time.
+          </p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Everstage Signal — tokens</title>
+    <link rel="stylesheet" href="./src/styles/tokens.css" />
+    <style>
+      /* Specimen sheet chrome. This is a dev tool, not a screen in the
+         prototype — it mirrors src/routes/Tokens.tsx so the token layer can be
+         inspected without a build step. Every value below comes from
+         tokens.css; there are no literals here. */
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--surface-canvas);
+        color: var(--ink-body);
+        font-family: var(--font-sans);
+        font-size: var(--text-body);
+        line-height: var(--text-body--line-height);
+        letter-spacing: var(--text-body--letter-spacing);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .sheet {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: var(--space-16) var(--space-8) var(--space-16);
+      }
+
+      h1 {
+        margin: 0;
+        color: var(--ink-display);
+        font-size: var(--text-display);
+        line-height: var(--text-display--line-height);
+        letter-spacing: var(--text-display--letter-spacing);
+        font-weight: var(--text-display--font-weight);
+      }
+
+      .lede {
+        margin: var(--space-2) 0 0;
+        max-width: 60ch;
+        color: var(--ink-secondary);
+        font-size: var(--text-secondary);
+        line-height: var(--text-secondary--line-height);
+      }
+
+      section {
+        margin-top: var(--space-16);
+      }
+
+      h2 {
+        margin: 0 0 var(--space-1);
+        color: var(--ink-display);
+        font-size: var(--text-heading);
+        line-height: var(--text-heading--line-height);
+        letter-spacing: var(--text-heading--letter-spacing);
+        font-weight: var(--text-heading--font-weight);
+      }
+
+      .note {
+        margin: 0 0 var(--space-6);
+        max-width: 62ch;
+        color: var(--ink-secondary);
+        font-size: var(--text-secondary);
+        line-height: var(--text-secondary--line-height);
+      }
+
+      .rule {
+        height: 1px;
+        background: var(--hairline);
+        border: 0;
+        margin: var(--space-6) 0;
+      }
+
+      /* --- ramp --------------------------------------------------------- */
+
+      .ramp {
+        display: grid;
+        grid-template-columns: repeat(11, 1fr);
+        gap: var(--space-2);
+      }
+
+      .chip {
+        display: block;
+      }
+
+      .chip .well {
+        height: 64px;
+        border-radius: var(--radius-card);
+        border: 1px solid var(--hairline);
+      }
+
+      .chip dl {
+        margin: var(--space-2) 0 0;
+      }
+
+      .chip dt,
+      .chip dd {
+        margin: 0;
+      }
+
+      .chip dt {
+        font-size: var(--text-caption);
+        line-height: var(--text-caption--line-height);
+        color: var(--ink-body);
+      }
+
+      .chip dd {
+        font-family: var(--font-mono);
+        font-size: var(--text-mono);
+        line-height: var(--text-mono--line-height);
+        color: var(--ink-secondary);
+        text-transform: uppercase;
+      }
+
+      .chip .ratio {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: var(--text-mono);
+        color: var(--ink-secondary);
+      }
+
+      .chip .ratio[data-text-safe="false"] {
+        color: var(--ink-disabled);
+      }
+
+      /* --- type --------------------------------------------------------- */
+
+      .type-row {
+        display: grid;
+        grid-template-columns: 190px 1fr;
+        gap: var(--space-6);
+        align-items: baseline;
+        padding: var(--space-5) 0;
+        border-top: 1px solid var(--hairline);
+      }
+
+      .type-row:first-of-type {
+        border-top: 0;
+      }
+
+      .type-meta {
+        font-family: var(--font-mono);
+        font-size: var(--text-mono);
+        line-height: var(--text-mono--line-height);
+        color: var(--ink-secondary);
+      }
+
+      .type-meta strong {
+        display: block;
+        font-family: var(--font-sans);
+        font-size: var(--text-caption);
+        font-weight: 500;
+        color: var(--ink-body);
+      }
+
+      /* --- space -------------------------------------------------------- */
+
+      .space-row {
+        display: grid;
+        grid-template-columns: 190px 1fr;
+        gap: var(--space-6);
+        align-items: center;
+        padding: var(--space-2) 0;
+      }
+
+      .space-bar {
+        height: 12px;
+        background: var(--grey-300);
+        border-radius: var(--radius-input);
+      }
+
+      /* --- surfaces & radius -------------------------------------------- */
+
+      .swatch-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--space-4);
+      }
+
+      .surface-card {
+        border: 1px solid var(--hairline);
+        border-radius: var(--radius-card);
+        padding: var(--space-4);
+        min-height: 96px;
+      }
+
+      .surface-card p {
+        margin: 0;
+        font-size: var(--text-caption);
+        color: var(--ink-secondary);
+      }
+
+      .surface-card strong {
+        display: block;
+        font-size: var(--text-secondary);
+        font-weight: 500;
+        color: var(--ink-body);
+        margin-bottom: var(--space-1);
+      }
+
+      /* --- the one accent ----------------------------------------------- */
+
+      .btn {
+        appearance: none;
+        border: 1px solid transparent;
+        border-radius: var(--radius-input);
+        background: var(--brand-accent);
+        color: var(--ink-inverse);
+        font-family: var(--font-sans);
+        font-size: var(--text-secondary);
+        font-weight: 500;
+        line-height: 1.2;
+        padding: var(--space-2) var(--space-4);
+        cursor: pointer;
+      }
+
+      .btn:hover {
+        background: var(--brand-accent-hover);
+      }
+
+      .btn:active {
+        background: var(--brand-accent-press);
+      }
+
+      .btn:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="sheet">
+      <h1>Everstage Signal — token specimen</h1>
+      <p class="lede">
+        Every value in the prototype resolves from
+        <span style="font-family: var(--font-mono)">src/styles/tokens.css</span
+        >. This sheet is a development tool and is not a screen in the
+        prototype. Contrast ratios are measured against the page canvas at
+        render time, not asserted.
+      </p>
+
+      <section>
+        <h2>Neutral ramp</h2>
+        <p class="note">
+          Cool-neutral, eleven steps. Not mixed toward the brand hue. The
+          measured ratio under each swatch is that grey used as text on the
+          canvas; greys that fall below 4.5:1 are surfaces, borders, and rules
+          only, and are shown dimmed.
+        </p>
+        <div class="ramp" id="ramp"></div>
+      </section>
+
+      <hr class="rule" />
+
+      <section>
+        <h2>Surfaces and hairlines</h2>
+        <p class="note">
+          Hierarchy is carried by the surface ladder and a single hairline
+          weight. No shadow appears on any of these — the one shadow in the
+          system is reserved for genuinely floating elements.
+        </p>
+        <div class="swatch-grid">
+          <div class="surface-card" style="background: var(--surface-canvas)">
+            <strong>canvas</strong>
+            <p>Page background. The brand paper value.</p>
+          </div>
+          <div class="surface-card" style="background: var(--surface-raised)">
+            <strong>raised</strong>
+            <p>Cards and panels sitting on the canvas.</p>
+          </div>
+          <div class="surface-card" style="background: var(--surface-sunken)">
+            <strong>sunken</strong>
+            <p>Quiet regions inside a panel.</p>
+          </div>
+          <div class="surface-card" style="background: var(--surface-inset)">
+            <strong>inset</strong>
+            <p>Struck-through prior values, inert fields.</p>
+          </div>
+        </div>
+      </section>
+
+      <hr class="rule" />
+
+      <section>
+        <h2>Type scale</h2>
+        <p class="note">
+          Six sizes. Hierarchy comes from size, weight, and space — never from
+          colouring a word. Mono is reserved for timestamps, durations, and
+          dollar figures.
+        </p>
+
+        <div class="type-row">
+          <div class="type-meta">
+            <strong>--text-display</strong>
+            28px · 600 · -0.5px
+          </div>
+          <div
+            style="
+              font-size: var(--text-display);
+              line-height: var(--text-display--line-height);
+              letter-spacing: var(--text-display--letter-spacing);
+              font-weight: var(--text-display--font-weight);
+              color: var(--ink-display);
+            "
+          >
+            Meridian Logistics
+          </div>
+        </div>
+
+        <div class="type-row">
+          <div class="type-meta">
+            <strong>--text-heading</strong>
+            20px · 600 · -0.3px
+          </div>
+          <div
+            style="
+              font-size: var(--text-heading);
+              line-height: var(--text-heading--line-height);
+              letter-spacing: var(--text-heading--letter-spacing);
+              font-weight: var(--text-heading--font-weight);
+              color: var(--ink-display);
+            "
+          >
+            What happens with this
+          </div>
+        </div>
+
+        <div class="type-row">
+          <div class="type-meta">
+            <strong>--text-body</strong>
+            15px · 400
+          </div>
+          <div style="max-width: 62ch">
+            The competitor came from Sandra Whitfield, who signs, not from Ravi.
+            Northwind has never had a real conversation with her.
+          </div>
+        </div>
+
+        <div class="type-row">
+          <div class="type-meta">
+            <strong>--text-secondary</strong>
+            13px · 400
+          </div>
+          <div
+            style="
+              font-size: var(--text-secondary);
+              line-height: var(--text-secondary--line-height);
+              color: var(--ink-secondary);
+              max-width: 62ch;
+            "
+          >
+            You choose how this travels. It travels either way.
+          </div>
+        </div>
+
+        <div class="type-row">
+          <div class="type-meta">
+            <strong>--text-caption</strong>
+            12px · 400
+          </div>
+          <div
+            style="
+              font-size: var(--text-caption);
+              line-height: var(--text-caption--line-height);
+              color: var(--ink-secondary);
+            "
+          >
+            Close Date unchanged since 14 Feb
+          </div>
+        </div>
+
+        <div class="type-row">
+          <div class="type-meta">
+            <strong>--text-mono</strong>
+            13px · 400
+          </div>
+          <div
+            style="
+              font-family: var(--font-mono);
+              font-size: var(--text-mono);
+              line-height: var(--text-mono--line-height);
+              color: var(--ink-secondary);
+            "
+          >
+            00:31:47 · Meridian call, 20 Feb · 41 min · $72,000
+          </div>
+        </div>
+      </section>
+
+      <hr class="rule" />
+
+      <section>
+        <h2>Space</h2>
+        <p class="note">Four-pixel base.</p>
+        <div id="space"></div>
+      </section>
+
+      <hr class="rule" />
+
+      <section>
+        <h2>Radius</h2>
+        <p class="note">
+          Six pixels on cards, four on inputs. Nothing is pill-shaped except
+          avatars.
+        </p>
+        <div class="swatch-grid" style="grid-template-columns: repeat(3, 1fr)">
+          <div
+            class="surface-card"
+            style="background: var(--surface-raised); border-radius: var(--radius-card)"
+          >
+            <strong>--radius-card</strong>
+            <p>6px. The ceiling.</p>
+          </div>
+          <div
+            class="surface-card"
+            style="background: var(--surface-raised); border-radius: var(--radius-input)"
+          >
+            <strong>--radius-input</strong>
+            <p>4px. Inputs and buttons.</p>
+          </div>
+          <div class="surface-card" style="background: var(--surface-raised)">
+            <strong>--radius-avatar</strong>
+            <p>Full round. Avatars only.</p>
+            <div
+              style="
+                margin-top: var(--space-3);
+                width: 28px;
+                height: 28px;
+                border-radius: var(--radius-avatar);
+                background: var(--grey-200);
+                border: 1px solid var(--hairline);
+                display: grid;
+                place-items: center;
+                font-size: var(--text-caption);
+                color: var(--ink-secondary);
+              "
+            >
+              RM
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="rule" />
+
+      <section>
+        <h2>Accent</h2>
+        <p class="note">
+          Everstage royal blue, <span style="font-family: var(--font-mono)">#1e55f9</span>,
+          appears at most twice on any screen: the primary action and the active
+          navigation state. It is never a surface, never a card border, and
+          never a fill behind body text. On this sheet it appears exactly once,
+          below. The focus ring is its third permitted use and does not count
+          against the budget — tab to the button to see it.
+        </p>
+        <button class="btn" type="button">Decide what happens next</button>
+      </section>
+    </main>
+
+    <script>
+      // Contrast is measured from the computed values rather than hardcoded, so
+      // the sheet stays honest if a ramp step is ever retuned.
+      const channel = (c) =>
+        c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+
+      const luminance = (hex) => {
+        const n = parseInt(hex.slice(1), 16);
+        const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(
+          (v) => channel(v / 255)
+        );
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+
+      const contrast = (a, b) => {
+        const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+        return (x + 0.05) / (y + 0.05);
+      };
+
+      const root = getComputedStyle(document.documentElement);
+      const read = (name) => root.getPropertyValue(name).trim();
+
+      const canvas = read("--brand-paper");
+
+      const steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+      document.getElementById("ramp").innerHTML = steps
+        .map((step) => {
+          const value = read(`--grey-${step}`);
+          const ratio = contrast(value, canvas);
+          return `
+            <div class="chip">
+              <div class="well" style="background: var(--grey-${step})"></div>
+              <dl>
+                <dt>${step}</dt>
+                <dd>${value}</dd>
+              </dl>
+              <span class="ratio" data-text-safe="${ratio >= 4.5}">${ratio.toFixed(1)}:1</span>
+            </div>`;
+        })
+        .join("");
+
+      const scale = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16];
+      document.getElementById("space").innerHTML = scale
+        .map(
+          (n) => `
+            <div class="space-row">
+              <div class="type-meta">--space-${n} · ${read(`--space-${n}`)}</div>
+              <div class="space-bar" style="width: var(--space-${n})"></div>
+            </div>`
+        )
+        .join("");
+    </script>
+  </body>
+</html>

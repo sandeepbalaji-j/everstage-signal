@@ -1,0 +1,2158 @@
+/* ============================================================================
+   Screen layout.
+   ----------------------------------------------------------------------------
+   Same arrangement as components.css: semantic classes built from tokens, so
+   the React screens and the no-build mirrors in screens.html share their
+   visual truth. Only markup is written twice.
+   ========================================================================== */
+
+/* ----------------------------------------------------------------------------
+   DEVICE FRAME
+
+   A plain rounded rectangle with a hairline border. No photorealistic phone
+   chrome, no notch illustration, no gradient bezel — the frame's only job is to
+   say "this is 390 wide" in a deck.
+   -------------------------------------------------------------------------- */
+
+.device {
+  position: relative;
+  width: 390px;
+  height: 844px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-canvas);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-card);
+}
+
+.device__scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+}
+
+/* ----------------------------------------------------------------------------
+   REP CAPTURE — mobile, 4:47pm, walking to the car
+   -------------------------------------------------------------------------- */
+
+.capture__header {
+  padding-bottom: var(--space-4);
+}
+
+.capture__account {
+  margin: 0;
+  font-size: var(--text-section);
+  line-height: var(--text-section--line-height);
+  letter-spacing: var(--text-section--letter-spacing);
+  font-weight: var(--text-section--font-weight);
+  color: var(--ink-display);
+}
+
+.capture__meta {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: var(--text-mono--line-height);
+  color: var(--ink-secondary);
+}
+
+/* One line of orientation. Not a count badge, not "AI detected 3 risks". */
+.capture__orientation {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+.capture__signals {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Height animation only, 150ms, standard easing. Grid rows rather than a
+   measured pixel height: it animates cleanly without JavaScript and collapses
+   to nothing when prefers-reduced-motion zeroes the duration. */
+.capture__reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-fast) var(--ease-standard);
+}
+
+.capture__reveal[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.capture__reveal > * {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* The automatic CRM write. Deliberately quiet and below the fold — it is table
+   stakes, not the pitch, and leading with it would sell the wrong product. */
+.capture__crm {
+  margin-top: var(--space-8);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--hairline);
+}
+
+.capture__crm-toggle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+  cursor: pointer;
+  text-align: left;
+}
+
+.capture__crm-toggle:hover {
+  color: var(--ink-body);
+}
+
+@media (pointer: coarse) {
+  .capture__crm-toggle {
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
+.capture__crm-hint {
+  font-size: var(--text-caption);
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.capture__crm-writes {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+}
+
+.capture__crm-note {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--ink-secondary);
+}
+
+/* One primary action, pinned. Nothing competes with it. */
+.capture__footer {
+  padding: var(--space-3) var(--space-4)
+    calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--hairline);
+  background: var(--surface-raised);
+}
+
+.capture__footer .btn {
+  width: 100%;
+}
+
+/* ----------------------------------------------------------------------------
+   REP PAYBACK — desktop, the next morning
+
+   Two columns, 62/38, one hairline between them. No cards in the left column:
+   sections are separated by rules, which keeps a long page of dense content
+   from turning into a wall of boxes.
+   -------------------------------------------------------------------------- */
+
+.payback {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-8) var(--space-12);
+}
+
+.payback__header {
+  padding-bottom: var(--space-8);
+}
+
+.payback__title {
+  margin: 0;
+  font-size: var(--text-page);
+  line-height: var(--text-page--line-height);
+  letter-spacing: var(--text-page--letter-spacing);
+  font-weight: var(--text-page--font-weight);
+  color: var(--ink-display);
+}
+
+.payback__subtitle {
+  margin: var(--space-2) 0 0;
+  max-width: 62ch;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+.payback__columns {
+  display: grid;
+  grid-template-columns: 62fr 38fr;
+  gap: var(--space-12);
+  /* Stretch, not start: the hairline between the columns is the divider, and
+     a divider that stops two thirds down the page reads as a rendering bug. */
+  align-items: stretch;
+}
+
+.payback__right {
+  padding-left: var(--space-12);
+  border-left: 1px solid var(--hairline);
+}
+
+.payback__section {
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.payback__section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.payback__section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.payback__section-title {
+  margin: 0;
+  font-size: var(--text-section);
+  line-height: var(--text-section--line-height);
+  letter-spacing: var(--text-section--letter-spacing);
+  font-weight: var(--text-section--font-weight);
+  color: var(--ink-display);
+}
+
+.payback__section-note {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--ink-secondary);
+  text-align: right;
+}
+
+/* The draft, shown in full. Never truncated behind a "view" link — a rep will
+   not trust a draft she cannot read.
+
+   Flat: no border, no fill, no radius. The left column has no cards in it. The
+   To/Subject block and the action row carry their own hairlines, which is all
+   the containment a piece of prose needs. */
+.draft {
+  display: block;
+}
+
+.draft__meta {
+  display: grid;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.draft__line {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: var(--space-3);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+}
+
+.draft__key {
+  color: var(--ink-secondary);
+}
+
+.draft__value {
+  color: var(--ink-body);
+}
+
+.draft__body p {
+  margin: 0 0 var(--space-3);
+  max-width: 74ch;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-primary);
+}
+
+.draft__body p:last-child {
+  margin-bottom: 0;
+}
+
+.draft__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--hairline);
+}
+
+/* CRM writes. A hairline-separated list, never a card each — that would be a
+   card inside a card. */
+.writes {
+  display: grid;
+}
+
+.writes__row {
+  display: grid;
+  grid-template-columns: 140px 1fr auto;
+  gap: var(--space-4);
+  align-items: baseline;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.writes__row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.writes__field {
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+}
+
+.writes__change {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-body);
+}
+
+/* Retrieved facts. Each is a sentence plus its receipt, on a rule. */
+.facts {
+  display: grid;
+}
+
+.facts__item {
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.facts__item:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.facts__summary {
+  margin: 0 0 var(--space-4);
+  max-width: 68ch;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 500;
+  color: var(--ink-body);
+}
+
+/* ----------------------------------------------------------------------------
+   DISCLOSURE CONTROL — desktop, the screen the product exists for
+
+   Today, "flag a risk" and "lower my forecast" are the same action. That is why
+   reps stay quiet: telling the truth costs a Commit, triggers an inspection
+   ritual, and — because Crystal already shows a live pipeline-based payout —
+   visibly moves the rep's own commission number down.
+
+   This screen separates the two. Priya controls the form and the timing of
+   escalation. She does not control whether the signal exists, and there is
+   deliberately no option here that would let her.
+   -------------------------------------------------------------------------- */
+
+.disclose {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-8) var(--space-12);
+}
+
+.disclose__header {
+  padding-bottom: var(--space-8);
+}
+
+.disclose__title {
+  margin: 0;
+  font-size: var(--text-page);
+  line-height: var(--text-page--line-height);
+  letter-spacing: var(--text-page--letter-spacing);
+  font-weight: var(--text-page--font-weight);
+  color: var(--ink-display);
+}
+
+/* Load-bearing. This sentence is the honest half of the promise and it is on
+   the screen at full size — never a tooltip, never small print. */
+.disclose__subtitle {
+  margin: var(--space-3) 0 0;
+  max-width: 52ch;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-body);
+}
+
+.disclose__columns {
+  display: grid;
+  grid-template-columns: 62fr 38fr;
+  gap: var(--space-12);
+  align-items: stretch;
+}
+
+.disclose__right {
+  padding-left: var(--space-12);
+  border-left: 1px solid var(--hairline);
+}
+
+/* ---- the three options ---------------------------------------------------
+   Full-width selectable rows, not cards and not a radio list. The native radio
+   is present but visually hidden, so arrow-key navigation and screen-reader
+   semantics come free rather than being reimplemented badly.
+   ------------------------------------------------------------------------- */
+
+.options {
+  display: grid;
+}
+
+.option {
+  display: block;
+  padding: var(--space-4) var(--space-4);
+  border-top: 1px solid var(--border-hairline);
+  border-left: 2px solid transparent;
+  transition:
+    background-color var(--dur-press) var(--ease-standard),
+    border-left-color var(--dur-press) var(--ease-standard);
+}
+
+/* Selection is an action, so it takes the accent — Rule 1. The old build made
+   this ink-only to protect a two-per-screen budget that no longer exists. */
+.option:has(.option__input:checked) {
+  background: var(--accent-subtle);
+  border-left-color: var(--accent);
+}
+
+/* The label wraps only the head — <label> takes phrasing content, so the
+   consequence panel has to live outside it. :has() on the wrapper still drives
+   the open state, and the native radio still gives arrow-key navigation. */
+.option__head {
+  display: block;
+  cursor: pointer;
+}
+
+.option:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.option__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.option__title {
+  display: block;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.option__sub {
+  display: block;
+  margin-top: var(--space-1);
+  max-width: 58ch;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+/* Selection is carried by ink, not by an accent — the accent budget on this
+   screen is spent on the attainment bar and the one primary action. A selected
+   row goes to full-strength text and opens its consequences, which is a far
+   louder signal than a coloured border would be. */
+.option:has(.option__input:checked) .option__title {
+  color: var(--ink-primary);
+}
+
+.option:has(.option__input:focus-visible) {
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-input);
+}
+
+.option__reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-fast) var(--ease-standard);
+}
+
+.option:has(.option__input:checked) .option__reveal {
+  grid-template-rows: 1fr;
+}
+
+.option__reveal > * {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.option__consequences {
+  padding-top: var(--space-5);
+  display: grid;
+  gap: var(--space-3);
+  max-width: 62ch;
+}
+
+.consequence {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 12px 1fr;
+  gap: var(--space-3);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-body);
+}
+
+.consequence__mark {
+  color: var(--ink-disabled);
+}
+
+.consequence__meta {
+  display: block;
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--time);
+}
+
+/* The thesis, in one sentence. It gets weight from space and size — never from
+   colour, a badge, or a border. */
+.consequence--load-bearing {
+  margin: var(--space-4) 0 0;
+  max-width: 62ch;
+  padding: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-body);
+}
+
+/* ---- what the manager sees -----------------------------------------------
+   A recess, not a card: sunken surface, no border, no elevation. It reads as a
+   window onto someone else's screen rather than another panel on this one.
+   Showing Priya exactly what Daniel gets is the trust mechanism — the promise
+   is checkable rather than merely stated.
+   ------------------------------------------------------------------------- */
+
+.preview {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-input);
+  max-width: 64ch;
+}
+
+.preview__label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-caption);
+  font-weight: var(--text-caption--font-weight);
+  letter-spacing: var(--text-caption--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-tertiary);
+}
+
+.preview__row {
+  margin: 0;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-body);
+}
+
+.preview__deal {
+  font-weight: 500;
+}
+
+.preview__meta {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+}
+
+.preview__countdown {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--time);
+}
+
+.preview__figure {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+}
+
+.preview__receipt {
+  margin-top: var(--space-4);
+}
+
+/* ---- dismissal reasons ---------------------------------------------------- */
+
+.reasons {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  max-width: 62ch;
+}
+
+.reason {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-size: var(--text-secondary);
+  color: var(--ink-body);
+  cursor: pointer;
+}
+
+.reason input {
+  /* Ink, not accent. The screen's two permitted accent appearances are the
+     attainment bar and the Confirm button; a checked radio would be a third.
+     Selection is carried by ink everywhere on this screen, which is also why
+     the option rows darken rather than colour when chosen. */
+  accent-color: var(--ink-body);
+}
+
+.reason-note {
+  width: 100%;
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-input);
+  background: var(--surface-raised);
+  font-family: var(--font-sans);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-body);
+  resize: vertical;
+  min-height: 76px;
+}
+
+.reason-note::placeholder {
+  color: var(--ink-secondary);
+}
+
+/* ---- the confirm row ------------------------------------------------------ */
+
+.disclose__confirm {
+  margin-top: var(--space-8);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.disclose__confirm-note {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--ink-secondary);
+}
+
+/* ---- the commission panel -------------------------------------------------
+   Everstage's Crystal numbers. The point of this panel is that nothing in it
+   moves as the options above are selected.
+   ------------------------------------------------------------------------- */
+
+.crystal__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-section);
+  line-height: var(--text-section--line-height);
+  letter-spacing: var(--text-section--letter-spacing);
+  font-weight: var(--text-section--font-weight);
+  color: var(--ink-display);
+}
+
+.crystal__lede {
+  margin: 0 0 var(--space-8);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+.crystal__figure {
+  font-family: var(--font-mono);
+  font-size: var(--text-page);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--ink-primary);
+}
+
+.crystal__caption {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+}
+
+/* One bar, one fill, one threshold tick. No gauge, no dial, no gradient, no
+   animated counter — the number is not a celebration. */
+.attainment {
+  position: relative;
+  height: 8px;
+  margin: var(--space-4) 0 var(--space-3);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-input);
+}
+
+/*
+ * THE IMPULSE.
+ *
+ * When Priya picks an option, the bar receives a 2px scale-y pulse and then
+ * holds. The fill does not move. The value does not change. Animating a
+ * quantity that visibly declines to change is the product thesis expressed as
+ * motion — the system considered moving her number and refused.
+ *
+ * It has to read as a decision, not a loading state, which is why it is a
+ * single 140ms impulse with no repeat and no easing back through a bounce.
+ */
+.attainment__fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: var(--radius-input);
+  transform-origin: center;
+}
+
+.attainment[data-impulse="true"] .attainment__fill {
+  animation: attainment-hold 140ms var(--ease-standard);
+}
+
+@keyframes attainment-hold {
+  50% {
+    transform: scaleY(1.5);
+  }
+}
+
+/* The threshold acknowledges the same moment and settles. */
+.attainment[data-impulse="true"] .attainment__threshold::after {
+  animation: threshold-ring 400ms var(--ease-out);
+}
+
+.attainment__threshold::after {
+  content: "";
+  position: absolute;
+  inset: -4px -3px;
+  border-radius: var(--radius-input);
+  opacity: 0;
+}
+
+@keyframes threshold-ring {
+  0% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 var(--accent-ring);
+  }
+  100% {
+    opacity: 0;
+    /* Transparent, but it has to be the SAME hue as the 0% keyframe or the
+       ring cross-fades through a colour on its way out. Phase 30: this was
+       still the pre-Ledger indigo hardcoded, the last raw value in the CSS. */
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+/* And then the sentence resolves in, after the bar has finished not moving. */
+.crystal__note--resolve {
+  animation: resolve-in var(--dur-resolve) var(--ease-out) 200ms backwards;
+}
+
+@keyframes resolve-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attainment[data-impulse="true"] .attainment__fill,
+  .attainment[data-impulse="true"] .attainment__threshold::after,
+  .crystal__note--resolve {
+    animation: none;
+  }
+}
+
+.attainment__threshold {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 1px;
+  background: var(--ink-primary);
+}
+
+/* Anchored under its own tick. A threshold label sitting in the middle of the
+   scale row reads as a legend for the whole bar rather than a mark on it. */
+.attainment__threshold-label {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  /* Ends at the tick and reads leftward, so it cannot collide with the
+     right-hand end of the scale. Centring it would. */
+  transform: translateX(-100%);
+  padding-right: var(--space-2);
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--ink-secondary);
+}
+
+.attainment__scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--ink-secondary);
+}
+
+.crystal__block {
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.crystal__note {
+  margin: var(--space-3) 0 0;
+  max-width: 46ch;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-body);
+}
+
+.crystal__note--quiet {
+  color: var(--ink-secondary);
+}
+
+/* ----------------------------------------------------------------------------
+   MANAGER QUEUE — 8:50am Monday, ten minutes before the pipeline review
+
+   This is not a dashboard. It is a queue of four decisions. Daniel has eight
+   reps and around 150 deals, which is thirty seconds each, and last quarter
+   Sundaram got eleven of them.
+
+   If this screen ever grows a KPI tile row, a funnel chart, or a sortable deal
+   table, it has failed — those are all ways of showing him more, and more is
+   exactly what he already has too much of. Four is the design.
+   -------------------------------------------------------------------------- */
+
+.queue {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-8) var(--space-12);
+}
+
+.queue__header {
+  padding-bottom: var(--space-6);
+}
+
+.queue__title {
+  margin: 0;
+  font-size: var(--text-page);
+  line-height: var(--text-page--line-height);
+  letter-spacing: var(--text-page--letter-spacing);
+  font-weight: var(--text-page--font-weight);
+  color: var(--ink-display);
+}
+
+.queue__meta {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--ink-secondary);
+}
+
+/* Hairline-separated rows. Not cards — a stack of tiles is a dashboard, and
+   the whole point is that these are four things to decide, not four things to
+   look at. */
+.queue__row {
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.queue__row:first-of-type {
+  border-top: 0;
+  padding-top: var(--space-2);
+}
+
+.queue__row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+
+.queue__deal {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 500;
+  color: var(--ink-display);
+}
+
+.queue__owner {
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+/* Only the figure is mono. The rep's name is a name. */
+.queue__amount {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+}
+
+/* The disclosure state, on the row, always. Not behind a click, not in a
+   tooltip. What the rep chose is part of what the manager is reading. */
+.queue__disclosure {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+.queue__happened {
+  margin: var(--space-3) 0 0;
+  max-width: 74ch;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-body);
+}
+
+.queue__receipt {
+  margin-top: var(--space-3);
+  max-width: 74ch;
+}
+
+/* Why the transcript is missing, said once, in the rep's favour. Without this
+   line the lock reads as the product being coy; with it, the line between the
+   finding and the recording is explicit. */
+.queue__withheld-note {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-4);
+  max-width: 66ch;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--ink-secondary);
+}
+
+/* The rep's own words, when she dismissed something. Quoted, not paraphrased —
+   a manager reading a summary of a reason is reading the product's opinion. */
+.queue__reason {
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--hairline-strong);
+  max-width: 70ch;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-body);
+}
+
+.queue__reason-attribution {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: var(--text-caption);
+  color: var(--ink-secondary);
+}
+
+.queue__intervention {
+  margin: var(--space-4) 0 0;
+  max-width: 74ch;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-body);
+}
+
+.queue__intervention-label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--text-caption);
+  font-weight: var(--text-caption--font-weight);
+  letter-spacing: var(--text-caption--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-tertiary);
+}
+
+.queue__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+/* The forecast line. One sentence of text. No chart, no sparkline, no tile —
+   Daniel does not need to be shown his own number, he needs to know which way
+   it moves and because of what. */
+.queue__forecast {
+  margin-top: var(--space-12);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--hairline);
+  max-width: 74ch;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+.queue__forecast strong {
+  font-weight: 400;
+  color: var(--ink-body);
+}
+
+/* ----------------------------------------------------------------------------
+   SIGNAL CORRECTION — when the product is wrong
+
+   A false positive is the failure mode that actually kills products in this
+   category. Three wrong flags and the rep stops reading, and once she stops
+   reading, the one that mattered goes past her too.
+
+   The screen is a sequence, so it reads as one: the signal, the correction,
+   and then — the part that makes it worth building — exactly where the
+   correction goes.
+   -------------------------------------------------------------------------- */
+
+.correction {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-12) var(--space-16);
+}
+
+.correction__header {
+  padding-bottom: var(--space-8);
+}
+
+.correction__title {
+  margin: 0;
+  font-size: var(--text-page);
+  line-height: var(--text-page--line-height);
+  letter-spacing: var(--text-page--letter-spacing);
+  font-weight: var(--text-page--font-weight);
+  color: var(--ink-display);
+}
+
+.correction__subtitle {
+  margin: var(--space-2) 0 0;
+  max-width: 68ch;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+.correction__section {
+  padding: var(--space-8) 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.correction__section:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.correction__section-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-section);
+  line-height: var(--text-section--line-height);
+  letter-spacing: var(--text-section--letter-spacing);
+  font-weight: var(--text-section--font-weight);
+  color: var(--ink-display);
+}
+
+.correction__note {
+  margin: 0 0 var(--space-6);
+  max-width: 74ch;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+.correction__signal {
+  max-width: 74ch;
+}
+
+/* ---- what actually changes ------------------------------------------------
+   Stated as rules, with their scope on the face of them. A correction that
+   silently widened past the account it came from would be worse than no
+   correction at all.
+   ------------------------------------------------------------------------- */
+
+.rule {
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--hairline);
+  max-width: 74ch;
+}
+
+.rule:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.rule__label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-caption);
+  color: var(--ink-secondary);
+}
+
+.rule__body {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-body);
+}
+
+.rule__scope {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+.rule__field {
+  margin-top: var(--space-4);
+}
+
+/* The silence rule. The product's position on its own uncertainty, said out
+   loud rather than implied by an absence. */
+.silence-rule {
+  margin: var(--space-2) 0 0;
+  max-width: 62ch;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-body);
+}
+
+/* ---- the trust ledger -----------------------------------------------------
+   Plain counts in a column, because this is a number the rep should be able to
+   check rather than a score the product awards itself. No ring, no percentage
+   badge, no chart. It is a ledger and it looks like one.
+
+   Phase 8 lifts this into the app shell, where it belongs — a precision figure
+   that only appears on the screen about being wrong is a precision figure
+   nobody sees.
+   ------------------------------------------------------------------------- */
+
+.ledger {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 42ch;
+}
+
+.ledger__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-4);
+  align-items: baseline;
+  font-size: var(--text-secondary);
+  color: var(--ink-body);
+}
+
+.ledger__row--total {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--hairline);
+  color: var(--ink-secondary);
+}
+
+.ledger__count {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--ink-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger__row--total .ledger__count {
+  color: var(--ink-secondary);
+}
+
+/* ----------------------------------------------------------------------------
+   APP SHELL
+
+   Everstage-family framing, so this reads as a fourth product beside
+   Incentives, CPQ, and Planning rather than a standalone tool.
+
+   THE ACTIVE NAV STATE IS NOT ACCENT, and that is a deliberate departure from
+   the build plan. The shell wraps every screen, so an accent here would spend
+   one of the two permitted appearances on every screen in the prototype,
+   permanently — which would force the disclosure screen to choose between its
+   attainment bar and its Confirm button, and the comparison screen to mark only
+   one of its two spans. Persistent chrome is the most expensive possible place
+   to spend a rationed colour. A surface lift plus full-strength ink reads as
+   active perfectly well, and it is what Linear's own product navigation does.
+   -------------------------------------------------------------------------- */
+
+.shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: 100vh;
+}
+
+.shell--presenting {
+  grid-template-columns: 1fr;
+}
+
+.shell__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-6) var(--space-4);
+  border-right: 1px solid var(--hairline);
+  background: var(--surface-sunken);
+}
+
+/* Simple type. No logo lockup, no gradient mark. */
+.shell__wordmark {
+  margin: 0 var(--space-3);
+  font-size: var(--text-body);
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--ink-display);
+}
+
+.shell__products {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.shell__product {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  /* Transparent border rather than none, so the active state can take a
+     hairline without shifting the row. */
+  border: 1px solid transparent;
+  border-radius: var(--radius-input);
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-secondary);
+  text-align: left;
+  color: var(--ink-secondary);
+  cursor: default;
+}
+
+.shell__product[aria-current="page"] {
+  background: var(--surface-raised);
+  color: var(--ink-display);
+  font-weight: 500;
+  border-color: var(--hairline);
+}
+
+/* The trust ledger, lifted out of the correction screen. A precision figure
+   that only appears on the screen about being wrong is a precision figure
+   nobody sees. */
+.shell__ledger {
+  margin-top: auto;
+  padding: var(--space-4) var(--space-3) 0;
+  border-top: 1px solid var(--hairline);
+  display: grid;
+  gap: var(--space-1);
+}
+
+.shell__ledger-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-caption);
+  color: var(--ink-secondary);
+}
+
+.shell__ledger-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-body);
+}
+
+.shell__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.shell__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-6);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.shell__step {
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+}
+
+/* Persona switch. Two hairline-bordered halves, not a pill. Instant. */
+.persona {
+  display: inline-flex;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-input);
+  overflow: hidden;
+}
+
+.persona__option {
+  padding: var(--space-1) var(--space-3);
+  min-height: 28px;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.persona__option + .persona__option {
+  border-left: 1px solid var(--hairline-strong);
+}
+
+.persona__option[aria-pressed="true"] {
+  background: var(--surface-raised);
+  color: var(--ink-display);
+  font-weight: 500;
+}
+
+.shell__screen {
+  flex: 1;
+  min-width: 0;
+}
+
+.shell__centered {
+  display: grid;
+  place-items: center;
+  padding: var(--space-8);
+}
+
+/* ----------------------------------------------------------------------------
+   COMPARISON — the before and after
+
+   Two rails, same scale, stacked. The argument is the distance between the
+   moment a signal existed and the moment anyone acted on it: twenty-six days
+   against seven.
+
+   The only accent on this screen is the two span markers, which is the whole
+   point of rationing it everywhere else.
+   -------------------------------------------------------------------------- */
+
+.compare {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-12) var(--space-16);
+}
+
+.compare__header {
+  padding-bottom: var(--space-10);
+}
+
+.compare__title {
+  margin: 0;
+  font-size: var(--text-page);
+  line-height: var(--text-page--line-height);
+  letter-spacing: var(--text-page--letter-spacing);
+  font-weight: var(--text-page--font-weight);
+  color: var(--ink-display);
+}
+
+.compare__subtitle {
+  margin: var(--space-2) 0 0;
+  max-width: 68ch;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+.compare__scale {
+  position: relative;
+  height: 20px;
+  margin-left: calc(160px + var(--space-6));
+  border-bottom: 1px solid var(--hairline);
+}
+
+.compare__month {
+  position: absolute;
+  top: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--ink-secondary);
+}
+
+.rail {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: var(--space-6);
+  padding: var(--space-10) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.rail__heading {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--ink-display);
+}
+
+.rail__caption {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--ink-secondary);
+}
+
+.rail__plot {
+  position: relative;
+  min-width: 0;
+}
+
+.rail__track {
+  position: relative;
+  height: 9px;
+}
+
+.rail__line {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--hairline-strong);
+}
+
+/* An ordinary event. A tick, not a dot with a glow. */
+.rail__tick {
+  position: absolute;
+  top: 1px;
+  width: 1px;
+  height: 8px;
+  background: var(--hairline-strong);
+}
+
+/* A moment that matters: the hairline diamond, same as the vertical timeline. */
+.rail__moment {
+  position: absolute;
+  top: 1px;
+  width: 8px;
+  height: 8px;
+  margin-left: -3px;
+  border: 1px solid var(--time);
+  background: var(--time-subtle);
+  transform: rotate(45deg);
+}
+
+/* The span. This is the argument, and the only accent on the screen. */
+.rail__span {
+  position: absolute;
+  top: 20px;
+  height: 1px;
+  background: var(--time);
+}
+
+.rail__span::before,
+.rail__span::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  width: 1px;
+  height: 8px;
+  background: var(--time);
+}
+
+.rail__span::before {
+  left: 0;
+}
+
+.rail__span::after {
+  right: 0;
+}
+
+.rail__span-label {
+  position: absolute;
+  top: var(--space-2);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--time);
+}
+
+/* Labels sit in two staggered rows so that events days apart do not collide. */
+.rail__labels {
+  position: relative;
+  height: 116px;
+  margin-top: var(--space-8);
+}
+
+.rail__label {
+  position: absolute;
+  /* Narrow enough that the closest pair on either rail — 20 Feb and 3 Mar,
+     thirteen percent of the scale apart — cannot touch. */
+  max-width: 104px;
+  font-size: var(--text-caption);
+  line-height: 1.35;
+  color: var(--ink-body);
+}
+
+/* Two rows, far enough apart that a label wrapping to two lines cannot land on
+   the row beneath it. */
+.rail__label[data-row="1"] {
+  top: 56px;
+}
+
+.rail__label-date {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--ink-secondary);
+}
+
+.rail__outcome {
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 500;
+  color: var(--ink-display);
+}
+
+/* Honesty is worth more than a fake win. */
+.rail__disclaimer {
+  margin: var(--space-2) 0 0;
+  max-width: 62ch;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+/* Shown when the clock, not the rep, produced the escalation. The product is
+   not scolding her — she agreed to this when she took the signal on, and
+   saying so plainly is what keeps the mechanism from feeling punitive. */
+.queue__escalated-note {
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--hairline-strong);
+  max-width: 70ch;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-body);
+}
+
+.draft__sent {
+  margin: 0;
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+}
+
+.writes__input {
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-input);
+  background: var(--surface-raised);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  color: var(--ink-body);
+}
+
+.writes__actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.writes__accepted {
+  font-size: var(--text-caption);
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.payback__next {
+  margin-top: var(--space-12);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--hairline);
+}
+
+/* ----------------------------------------------------------------------------
+   REP PIPELINE — Priya's book of business
+
+   Nineteen deals. Two groups, and the proportion between them is the argument:
+   three need her, sixteen do not. A product that says most of your book is fine
+   earns the right to be believed when it says one deal isn't.
+
+   Deliberately absent, and they must stay absent: KPI tiles, funnel charts,
+   stage-distribution bars, a health or risk score, probability rendered as
+   colour, coloured rows, coloured stage labels, filters, sort dropdowns, and a
+   search box. Nineteen rows needs none of it, and adding it is exactly how this
+   becomes a generic CRM table.
+   -------------------------------------------------------------------------- */
+
+.pipeline {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-8) var(--space-12);
+}
+
+.pipeline__header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+
+.pipeline__total {
+  margin: 0;
+  font-size: var(--text-page);
+  line-height: var(--text-page--line-height);
+  letter-spacing: var(--text-page--letter-spacing);
+  font-weight: var(--text-page--font-weight);
+  color: var(--ink-display);
+}
+
+.pipeline__meta {
+  font-size: var(--text-secondary);
+  color: var(--ink-tertiary);
+}
+
+.pipeline__group {
+  margin-top: var(--space-5);
+}
+
+.pipeline__group:not(:first-of-type) .pipeline__row:first-of-type {
+  border-top: 1px solid var(--border-strong);
+}
+
+.pipeline__group-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.pipeline__group-label {
+  margin: 0;
+  font-size: var(--text-section);
+  font-weight: var(--text-section--font-weight);
+  letter-spacing: var(--text-section--letter-spacing);
+  color: var(--ink-primary);
+}
+
+.pipeline__group-note {
+  margin: 0;
+  font-size: var(--text-secondary);
+  color: var(--ink-tertiary);
+}
+
+.pipeline__head,
+.pipeline__row {
+  display: grid;
+  grid-template-columns: 1fr 104px 104px 84px 116px;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.pipeline__head {
+  padding: 0 var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--border-strong);
+  font-size: var(--text-caption);
+  font-weight: var(--text-caption--font-weight);
+  letter-spacing: var(--text-caption--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-tertiary);
+}
+
+.pipeline__row {
+  width: 100%;
+  min-height: var(--row-height);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-hairline);
+  border-left: 2px solid transparent;
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-hover) var(--ease-standard),
+    border-left-color var(--dur-hover) var(--ease-standard);
+}
+
+.pipeline__row:hover {
+  background: var(--accent-subtle);
+}
+
+.pipeline__row:focus-visible {
+  outline: none;
+  box-shadow: none;
+  background: var(--accent-subtle);
+  border-left-color: var(--accent);
+}
+
+.pipeline__company {
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.pipeline__amount,
+.pipeline__close,
+.pipeline__meeting {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pipeline__amount {
+  color: var(--ink-primary);
+}
+
+.pipeline__close,
+.pipeline__meeting {
+  color: var(--ink-secondary);
+}
+
+.pipeline__amount {
+  text-align: right;
+}
+
+/* Stage is a word, not a badge. */
+.pipeline__stage {
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-tertiary);
+}
+
+/* "none booked" is a plain fact in secondary grey. No icon, no colour, no
+   warning styling — the absence of a next meeting is the strongest deal-risk
+   predictor in B2B sales and it earns its weight by sitting in the table
+   looking like everything else. */
+/* The one place a plain fact carries colour. Absence of a next meeting is the
+   strongest risk predictor in B2B sales, and --time is exactly the right hue
+   because that is what it is: elapsed time with nothing in it. Still not red,
+   still not a badge. */
+.pipeline__meeting--none {
+  font-family: var(--font-sans);
+  font-size: var(--text-secondary);
+  color: var(--time);
+}
+
+/* The signal, under the company name. No badge, no count, no dot. */
+/* The payload. Full text, full ink, no ellipsis — this sentence is the reason
+   the product exists and it used to be styled as a subtitle. */
+.pipeline__signal {
+  display: block;
+  margin-top: var(--space-1);
+  max-width: 74ch;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-primary);
+}
+
+/* The decision is what carries the accent — Rule 1, literally. */
+.pipeline__decide {
+  margin-left: var(--space-2);
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.pipeline__signal:hover .pipeline__decide {
+  color: var(--accent-hover);
+}
+
+/* ----------------------------------------------------------------------------
+   MANAGER TEAM — Daniel's eight
+
+   NOT a leaderboard. Everstage already sells the leaderboard and it lives in
+   Incentives. This screen answers one question: which of my people have
+   something I should get into this week.
+
+   So reps are ordered by whether they need him, never by attainment.
+   Attainment is present because it is context, and it is visually subordinate
+   because it is not the point. It is not ranked, not coloured, and there is no
+   trophy anywhere near it.
+   -------------------------------------------------------------------------- */
+
+.team {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-8) var(--space-12);
+}
+
+.team__row {
+  display: grid;
+  grid-template-columns: 1fr 90px 90px;
+  gap: var(--space-6);
+  align-items: baseline;
+  padding: var(--space-3) var(--space-3);
+  border-bottom: 1px solid var(--border-hairline);
+  border-left: 2px solid transparent;
+  transition:
+    background-color var(--dur-hover) var(--ease-standard),
+    border-left-color var(--dur-hover) var(--ease-standard);
+}
+
+.team__row:hover {
+  background: var(--accent-subtle);
+  border-left-color: var(--accent);
+}
+
+.team__head {
+  display: grid;
+  grid-template-columns: 1fr 90px 90px;
+  gap: var(--space-6);
+  padding: 0 var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--border-strong);
+  font-size: var(--text-caption);
+  font-weight: var(--text-caption--font-weight);
+  letter-spacing: var(--text-caption--letter-spacing);
+  text-transform: uppercase;
+  color: var(--ink-tertiary);
+}
+
+.team__name {
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.team__figure {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+  text-align: right;
+}
+
+.team__items {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.team__item {
+  display: block;
+  max-width: 78ch;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-body);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.team__item:hover .team__item-deal {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.team__item-deal {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.team__item:hover .team__item-deal {
+  color: var(--accent-hover);
+}
+
+.team__item-reason {
+  color: var(--ink-secondary);
+}
+
+.team__nothing {
+  grid-column: 1 / -1;
+  margin-top: var(--space-1);
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+}
+
+.team__name--button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.team__name--button {
+  color: var(--accent);
+}
+
+.team__name--button:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Products that exist to establish the positioning and nothing else. Visibly
+   inert rather than fake: a nav item that looks live and goes nowhere is worse
+   than one that admits the prototype stops here. */
+.shell__product--inert {
+  color: var(--ink-disabled);
+  cursor: default;
+}
+
+.shell__subnav {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0 var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--hairline);
+}
+
+.shell__subnav-item {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-input);
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+  text-decoration: none;
+}
+
+.shell__subnav-item:hover {
+  color: var(--ink-body);
+}
+
+.shell__subnav-item[aria-current="page"] {
+  color: var(--ink-display);
+  font-weight: 500;
+}
+
+/* ---- the guided tour, as an overlay ---------------------------------------
+   The six-step sequence is genuinely useful for presenting. It just cannot BE
+   the app: when it is off there is no step counter anywhere and the arrow keys
+   do nothing.
+   ------------------------------------------------------------------------- */
+
+.tour-entry {
+  margin-top: var(--space-4);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  color: var(--ink-secondary);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--hairline-strong);
+  cursor: pointer;
+}
+
+.tour-entry:hover {
+  color: var(--ink-body);
+}
+
+.tour {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-3) var(--space-6);
+  background: var(--surface-raised);
+  border-top: 1px solid var(--hairline);
+  box-shadow: var(--shadow-floating);
+}
+
+.tour__label {
+  font-size: var(--text-secondary);
+  color: var(--ink-body);
+}
+
+/* Mono for a functional reason rather than a decorative one: tabular figures
+   keep "4 / 6" the same width as "1 / 6", so the label beside it does not
+   shift as you step through. */
+.tour__step {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--ink-secondary);
+  margin-right: var(--space-3);
+}
+
+.tour__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tour__exit {
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.tour__exit:hover {
+  color: var(--ink-body);
+}
+
+/* A composed message, on the manager's queue. Recess, not a card. */
+.compose {
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-input);
+  max-width: 74ch;
+}
+
+.compose__label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-caption);
+  color: var(--ink-secondary);
+}
+
+.compose__body {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-body);
+}
+
+.compose__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.compose__note {
+  font-size: var(--text-caption);
+  color: var(--ink-secondary);
+}
+
+/* ----------------------------------------------------------------------------
+   HELD BACK — the confidence floor, as an artifact
+
+   Any silence detector can fire on "no reply for nine days". The interesting
+   question is whether it knows when nine days means nothing, and the only way a
+   rep can audit that judgement is to see what was withheld and why.
+
+   Given real space on purpose. Tucked into a collapsed accordion it would read
+   as a disclaimer; at full width under her own pipeline it reads as the product
+   showing its work.
+   -------------------------------------------------------------------------- */
+
+.held {
+  margin-top: var(--space-16);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--hairline);
+}
+
+.held__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--ink-display);
+}
+
+.held__note {
+  margin: 0 0 var(--space-5);
+  max-width: 74ch;
+  font-size: var(--text-secondary);
+  color: var(--ink-secondary);
+}
+
+.held__item {
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--hairline);
+  max-width: 82ch;
+}
+
+.held__item:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.held__deal {
+  font-size: var(--text-body);
+  color: var(--ink-body);
+}
+
+.held__detected {
+  color: var(--ink-secondary);
+}
+
+/* The reason it was withheld, against the receipt's own rule — because that is
+   what it is: evidence for a decision, just a decision to stay quiet. */
+.held__reason {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--receipt-rule);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-body);
+}
+
+.held__rule {
+  margin: var(--space-6) 0 0;
+  max-width: 62ch;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-body);
+}
+
+/* Elapsed and remaining time, in the time hue. Rule 2, and the only reason
+   this figure is coloured at all — a countdown is not a severity. */
+.queue__countdown {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--time);
+  animation: countdown-in var(--dur-resolve) var(--ease-out) backwards;
+}
+
+@keyframes countdown-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .queue__countdown {
+    animation: none;
+  }
+}
+
+/* Rows and controls respond. Ninety milliseconds, everywhere, mandatory. */
+.team__row,
+.held__item {
+  transition: background-color var(--dur-hover) var(--ease-standard);
+}
+
+.team__item,
+.team__name--button,
+.tour-entry,
+.shell__subnav-item,
+.capture__crm-toggle {
+  transition: color var(--dur-hover) var(--ease-standard);
+}
+
+/* The persona switch cross-fades the content region rather than cutting. */
+.shell__screen {
+  animation: screen-in var(--dur-resolve) var(--ease-out);
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell__screen {
+    animation: none;
+  }
+}

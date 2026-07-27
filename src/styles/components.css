@@ -1,0 +1,596 @@
+/* ============================================================================
+   Primitives.
+   ----------------------------------------------------------------------------
+   Plain CSS built entirely from tokens.css, for the same reason tokens.css is
+   plain CSS: the React components and the no-build gallery.html both use this
+   file, so the two can never drift visually. Only markup is written twice.
+
+   No hex values. No colour outside the neutral ramp except --brand-accent on
+   the primary button.
+   ========================================================================== */
+
+/* ----------------------------------------------------------------------------
+   THE RECEIPT
+
+   The signature component. Every claim the product makes carries one.
+
+   The single most important decision in the whole system is on .receipt__body:
+   a 1px rule in a mid grey, not a 4px coloured border. A coloured left border
+   would turn this into a generic callout — the thing every dashboard has — and
+   the receipt would stop reading as evidence and start reading as decoration.
+   -------------------------------------------------------------------------- */
+
+.receipt {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-receipt);
+  border-left: 2px solid var(--border-strong);
+}
+
+/* The provenance line, in the time hue. It is a timestamp and a source, which
+   is exactly what --time is for. */
+.receipt__source {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: var(--text-mono--line-height);
+  font-variant-numeric: tabular-nums;
+  color: var(--time);
+}
+
+/* Full-contrast ink. This is the most trustworthy content in the product and
+   it used to render in grey, which was the single worst decision in the old
+   build. */
+.receipt__body {
+  margin-top: var(--space-2);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-primary);
+}
+
+.receipt__fact {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-primary);
+}
+
+.receipt__attribution {
+  margin-top: var(--space-2);
+  text-align: right;
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-tertiary);
+}
+
+/* Opening the record is an action, so it carries the accent. */
+.receipt__expand {
+  margin-top: var(--space-3);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-weight: var(--text-caption--font-weight);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--accent);
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease-standard);
+}
+
+.receipt__expand:hover {
+  color: var(--accent-hover);
+}
+
+/* Withheld: same material, dashed rule, no source line. The lock is legible
+   without being clicked and without being a warning. */
+.receipt--withheld {
+  border-left-style: dashed;
+}
+
+.receipt--withheld .receipt__body {
+  color: var(--ink-tertiary);
+}
+
+/* ---- expansion -----------------------------------------------------------
+   The cited line is anchored: it does not move, does not reflow, does not
+   change contrast. The surrounding conversation grows AROUND it, fading in
+   staggered. Context arrives; the quote stays put. That asymmetry is the
+   whole point — the evidence is fixed and the context is what you are being
+   offered.
+   ------------------------------------------------------------------------ */
+
+.receipt__context {
+  margin-top: var(--space-3);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.receipt__segment {
+  display: grid;
+  grid-template-columns: 68px 1fr;
+  gap: var(--space-3);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-tertiary);
+  opacity: 0;
+  animation: receipt-context var(--dur-reveal) var(--ease-out) forwards;
+  animation-delay: calc(var(--stagger, 0) * 30ms);
+}
+
+@keyframes receipt-context {
+  to {
+    opacity: 1;
+  }
+}
+
+/* The anchored line. Full ink, no fade, no delay. */
+.receipt__segment[data-cited="true"] {
+  color: var(--ink-primary);
+  opacity: 1;
+  animation: none;
+}
+
+.receipt__segment-time {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-tertiary);
+}
+
+.receipt__segment[data-cited="true"] .receipt__segment-time {
+  color: var(--time);
+}
+
+.receipt__segment-speaker {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--text-caption);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-tertiary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .receipt__segment {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   SIGNAL CARD
+
+   Composes the receipt. Flat, one hairline border, no nested card, no accent
+   bar, no score, no coloured status. What makes a signal feel urgent is that
+   the sentence at the top is true and the receipt underneath proves it.
+   -------------------------------------------------------------------------- */
+
+.signal-card {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  transition: border-color var(--dur-hover) var(--ease-standard);
+}
+
+.signal-card__headline {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.signal-card__receipt {
+  margin-top: var(--space-4);
+}
+
+.signal-card__action {
+  margin-top: var(--space-4);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+/* A hairline divider, never a second card, separates the actions. */
+.signal-card__actions {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Collapsed: headline plus a one-line source summary. Tappable in full. */
+.signal-card--collapsed {
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-sans);
+}
+
+.signal-card--collapsed .signal-card__headline {
+  display: block;
+}
+
+.signal-card__summary {
+  display: block;
+  margin-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: var(--text-mono--line-height);
+  color: var(--ink-secondary);
+}
+
+/* ----------------------------------------------------------------------------
+   BUTTON — one size, plus compact. Three weights.
+   -------------------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-input);
+  font-family: var(--font-sans);
+  font-size: var(--text-secondary);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-hover) var(--ease-standard),
+    border-color var(--dur-hover) var(--ease-standard),
+    transform var(--dur-press) var(--ease-standard);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+/* The accent's one permitted fill. */
+.btn--primary {
+  background: var(--brand-accent);
+  color: var(--ink-inverse);
+}
+
+.btn--primary:hover {
+  background: var(--brand-accent-hover);
+}
+
+.btn--primary:active {
+  background: var(--brand-accent-press);
+}
+
+.btn--secondary {
+  background: var(--surface-raised);
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.btn--secondary:hover {
+  background: var(--surface-sunken);
+}
+
+.btn--ghost {
+  background: none;
+  color: var(--ink-secondary);
+}
+
+/* An action the product is recommending. Accent text, no fill — it sits below
+   a primary in weight but above a secondary in intent. */
+.btn--recommend {
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+
+.btn--recommend:hover {
+  background: var(--accent-subtle);
+  color: var(--accent-hover);
+}
+
+.btn--ghost:hover {
+  background: var(--surface-sunken);
+  color: var(--ink-body);
+}
+
+.btn--compact {
+  min-height: 28px;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-caption);
+}
+
+/* Touch viewports need the full target regardless of the compact variant. */
+@media (pointer: coarse) {
+  .btn,
+  .btn--compact,
+  .receipt__expand {
+    min-height: 44px;
+  }
+
+  /* Inline text controls need the target without gaining a box. */
+  .receipt__expand {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+.btn:disabled {
+  color: var(--ink-disabled);
+  cursor: not-allowed;
+}
+
+/* ----------------------------------------------------------------------------
+   FIELD — label and value, for dense record display.
+
+   Mono on the value only when it is a number, a date, or a duration. The
+   before → after form carries the old value struck through in secondary grey,
+   which is how a CRM write shows its work.
+   -------------------------------------------------------------------------- */
+
+.field {
+  display: block;
+}
+
+.field__label {
+  display: block;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  letter-spacing: var(--text-caption--letter-spacing);
+  font-weight: var(--text-caption--font-weight);
+  text-transform: uppercase;
+  color: var(--ink-tertiary);
+}
+
+.field__value {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--ink-primary);
+}
+
+.field__value--mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--text-body--line-height);
+}
+
+.field__value--empty {
+  /* An empty field is a finding, not an absence of one. Sundaram's Competitor
+     field being blank for nine weeks is the story. */
+  color: var(--ink-secondary);
+}
+
+.field__previous {
+  color: var(--ink-secondary);
+  text-decoration: line-through;
+  text-decoration-color: var(--ink-disabled);
+}
+
+.field__arrow {
+  color: var(--ink-secondary);
+  padding: 0 var(--space-2);
+}
+
+/* ----------------------------------------------------------------------------
+   DIVIDER
+   -------------------------------------------------------------------------- */
+
+.divider {
+  height: 1px;
+  border: 0;
+  margin: 0;
+  background: var(--hairline);
+}
+
+/* ----------------------------------------------------------------------------
+   TIMELINE — a vertical rail with dated entries.
+
+   Signals sit inline on the rail at their detection point, marked with a small
+   hairline diamond. Not a coloured dot. Not a glow. A gap in contact renders
+   as a visible break in the rail with one label, because the gap is the
+   finding — it should be legible before anyone reads a word.
+   -------------------------------------------------------------------------- */
+
+.timeline {
+  display: grid;
+  gap: 0;
+}
+
+.timeline__entry {
+  display: grid;
+  grid-template-columns: 56px 20px 1fr;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  position: relative;
+}
+
+.timeline__date {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  color: var(--ink-tertiary);
+  text-align: right;
+}
+
+.timeline__rail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+/* The rail itself, drawn behind the marker. */
+.timeline__rail::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: calc(var(--space-4) * -1);
+  width: 1px;
+  background: var(--hairline);
+}
+
+.timeline__entry:last-child .timeline__rail::before {
+  display: none;
+}
+
+.timeline__marker {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  margin-top: 8px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-avatar);
+  background: var(--surface-canvas);
+}
+
+.timeline__marker--signal {
+  border-radius: 0;
+  border-color: var(--time);
+  background: var(--time-subtle);
+  transform: rotate(45deg);
+}
+
+.timeline__body {
+  font-size: var(--text-secondary);
+  line-height: 20px;
+  color: var(--ink-primary);
+}
+
+.timeline__meta {
+  display: block;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--ink-secondary);
+}
+
+/* A gap that closes the rail still needs its dashes — the whole point is the
+   hole, and last-child would otherwise erase it. */
+.timeline__entry--gap:last-child .timeline__rail::before {
+  display: block;
+  bottom: 0;
+}
+
+/* The silence. A dashed rail and a single label. */
+.timeline__entry--gap .timeline__rail::before {
+  background: none;
+  border-left: 1px dashed var(--time);
+  width: 0;
+}
+
+.timeline__entry--gap .timeline__marker {
+  display: none;
+}
+
+.timeline__entry--gap .timeline__body {
+  color: var(--time);
+  padding: var(--space-4) 0;
+}
+
+/* ----------------------------------------------------------------------------
+   AVATAR STACK — who was on the call. Initials only, never photographs.
+   -------------------------------------------------------------------------- */
+
+.avatar-stack {
+  display: flex;
+  align-items: center;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-avatar);
+  border: 1px solid var(--hairline);
+  background: var(--surface-inset);
+  font-size: var(--text-caption);
+  line-height: 1;
+  color: var(--ink-secondary);
+  box-sizing: border-box;
+}
+
+/* Deliberately not overlapped. Two-letter initials clip under a stack offset,
+   and the whole reason for using initials rather than photographs is that you
+   can read who was in the room. */
+.avatar-stack .avatar + .avatar {
+  margin-left: var(--space-1);
+}
+
+/* An attendee who was invited and did not come. Rendered as an absence: a
+   dashed outline and no fill, which is the whole Sandra Whitfield problem in
+   one 24px circle. */
+.avatar--absent {
+  border-style: dashed;
+  border-color: var(--hairline-strong);
+  background: none;
+  color: var(--ink-secondary);
+}
+
+.avatar-stack__label {
+  margin-left: var(--space-3);
+  font-size: var(--text-caption);
+  color: var(--ink-secondary);
+}
+
+/* ----------------------------------------------------------------------------
+   SHEET — bottom sheet for mobile. Drag handle, plain scrim, no blur.
+   -------------------------------------------------------------------------- */
+
+.sheet__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--surface-raised);
+  border-top: 1px solid var(--hairline);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  box-shadow: var(--shadow-floating);
+  padding: var(--space-3) var(--space-5) var(--space-6);
+}
+
+.sheet__handle {
+  width: 32px;
+  height: 3px;
+  margin: 0 auto var(--space-4);
+  border-radius: var(--radius-avatar);
+  background: var(--hairline-strong);
+}
+
+.sheet__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--ink-body);
+}
+
+/* ----------------------------------------------------------------------------
+   EMPTY STATE — text only. No illustration, no icon, no call to action unless
+   there is genuinely something to do.
+   -------------------------------------------------------------------------- */
+
+.empty-state {
+  padding: var(--space-8) 0;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+  max-width: 52ch;
+}
+
+.empty-state__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--ink-body);
+}

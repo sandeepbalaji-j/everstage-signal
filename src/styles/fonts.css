@@ -1,0 +1,40 @@
+/* Self-hosted so the standalone HTML works from file:// with no network.
+   Latin subsets only; the build inlines these as data URIs.
+
+   Phase 30 adopts the cockpit's three voices — Schibsted Grotesk for display,
+   Inter for the interface, IBM Plex Mono for figures. The cockpit links these
+   from Google Fonts; this build cannot, because everstage-signal.html has to
+   open from a USB stick with no network. Instrument Serif and JetBrains Mono
+   are retained as files but are no longer referenced by the token layer. */
+
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/schibstedgrotesk.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/inter.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/ibmplexmono-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/ibmplexmono-500.woff2') format('woff2');
+}
