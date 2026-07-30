@@ -82,9 +82,10 @@ export default function SignalCorrection({
       {/* ------------------------------------------------- the signal itself */}
       <section className="correction__section">
         <h2 className="correction__section-title">What we surfaced</h2>
-        <p className="correction__note">
-          
-        </p>
+        {/* The note that used to sit here went with Phase 37's sweep of
+            sentences the product was writing about itself. The <p> stayed,
+            empty, and kept its 24px bottom margin and its place in the
+            accessibility tree. */}
         <div className="correction__signal">
           <SignalCard signal={signal} />
         </div>
@@ -162,9 +163,8 @@ export default function SignalCorrection({
             <p className="silence-rule">
               Below this confidence, we say nothing rather than guess.
             </p>
-            <span className="rule__scope">
-              
-            </span>
+            {/* Same as the note above: emptied by Phase 37, left rendering an
+                8px margin under a sentence that reads as finished without it. */}
           </div>
 
           {/*

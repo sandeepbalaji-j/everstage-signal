@@ -501,9 +501,15 @@ export default function TopBar({
 
               <div className="menu__rule" role="none" />
 
-              <a className="menu__item" href="#/tokens" role="menuitem" onClick={close}>
-                Design tokens
-              </a>
+              {/* "Design tokens" used to sit here, and it is the same mistake
+                  Phase 37 swept out of the screens: the product explaining its
+                  own construction inside its own chrome. `/tokens` says so on
+                  its own masthead — DEVELOPMENT TOOL · NOT A SCREEN IN THE
+                  PROTOTYPE — so a settings menu that offers it to Priya is
+                  offering her a page that opens by telling her she is not its
+                  reader. The route still resolves at `#/tokens` for anyone
+                  working on the system; it just stops being advertised to the
+                  person using the product. */}
               <button
                 type="button"
                 className="menu__item"

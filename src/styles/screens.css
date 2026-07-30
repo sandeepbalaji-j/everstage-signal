@@ -1439,18 +1439,33 @@
   color: var(--time);
 }
 
-/* Labels sit in two staggered rows so that events days apart do not collide. */
+/* Labels sit in two staggered rows so that events days apart do not collide.
+
+   THE ROW ALSO HAS TO CLEAR THE SPAN LABEL ABOVE IT. The span sits 20px under
+   the axis and hangs its own figure 8px below that, so at 32px the first date
+   in the top row started 5px inside the bottom of "5d" — visible on the second
+   rail, where the span is short enough that its label lands directly over
+   "14 Feb". A wide span like "26d" hid the same collision by being centred
+   somewhere else. */
 .rail__labels {
   position: relative;
   height: 116px;
-  margin-top: var(--space-8);
+  margin-top: var(--space-10);
 }
 
 .rail__label {
   position: absolute;
   /* Narrow enough that the closest pair on either rail — 20 Feb and 3 Mar,
-     thirteen percent of the scale apart — cannot touch. */
-  max-width: 104px;
+     thirteen percent of the scale apart — cannot touch.
+
+     THE CONSTRAINT IS A PERCENTAGE OF THE SCALE AND IT WAS WRITTEN AS PIXELS.
+     104px is under thirteen percent only while the rail is at least 800px
+     wide; at a 1100px window the rail is about 620 and the same cap is
+     seventeen percent, so "14 Feb" ran 32px into "25 Feb" and "20 Feb" into
+     "3 Mar" — the exact pair this comment names. Expressed against the
+     containing block it holds at every width, and it still resolves to the
+     measured 104 on a wide one. */
+  max-width: min(104px, 11.5%);
   font-size: var(--text-caption);
   line-height: 1.35;
   color: var(--ink-body);

@@ -169,9 +169,26 @@ const METRICS = [
   { token: "--measure-prose", note: "Reading measure inside the sheet." },
 ] as const;
 
-/** Relative luminance per WCAG 2.1, so ratios are measured rather than claimed. */
+/**
+ * Relative luminance per WCAG 2.1, so ratios are measured rather than claimed.
+ *
+ * THE SHORTHAND WAS THE BUG, AND IT MADE EVERY RATIO ON THIS SHEET WRONG.
+ * `--paper` is authored `#FFF`, and parsing that as a 24-bit integer gives
+ * 4095 — rgb(0, 15, 255), a saturated blue — so ink against paper measured
+ * 2.1:1 on a page whose entire claim is that it measures rather than asserts.
+ * Expanding the shorthand first is the whole fix; ink reads 17.4:1 after it.
+ */
 function luminance(hex: string): number {
-  const n = Number.parseInt(hex.replace("#", ""), 16);
+  const raw = hex.replace("#", "").trim();
+  const full =
+    raw.length === 3 || raw.length === 4
+      ? raw
+          .slice(0, 3)
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : raw.slice(0, 6);
+  const n = Number.parseInt(full, 16);
   const channels = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
     const c = v / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;

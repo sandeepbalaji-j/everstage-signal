@@ -467,6 +467,354 @@ fixtures was checked arithmetically, not eyeballed.
 
 ## Phase log
 
+- **Phase 41 · THE THINGS A SCREENSHOT SHOWS AND A CHECKLIST DOES NOT.** A
+  render-and-look pass over all fourteen routes. No new screens, no new
+  argument, no data changes. Twelve defects, and they fall into four groups.
+
+  **1 · THE PHONE DID NOT FIT ITS OWN FRAME, and it never had.** The capture
+  screen carried 844px of content plus a 63px pinned action inside an 844px
+  device, so the fold always landed somewhere and wherever it landed it landed
+  mid-sentence: at 1440 × 900 it cut "Nothing is booked after this call"
+  through its second line; a viewport taller it sliced "Follow-up drafted · 4
+  paragraphs" through the middle of the glyphs, with the footer hairline drawn
+  across the letterforms. Two causes, both fixed.
+
+  The height cap reserved **180px for 119px of chrome** — a 55px top bar and
+  two 32px staging paddings — and the 61px difference came off the frame at
+  every viewport. It is `calc(100vh - 124px)` now. And the content was 64px
+  over: an **empty `<p class="capture__surface">`** left behind by Phase 37 was
+  still rendering its 12px margin, and the rest came out of whitespace (three
+  signal cards at 12px rather than 16, one 32px gap to 20, the scroll's own
+  bottom padding). Measured after, at the full frame: **content 776 into 781
+  available — the whole screen renders with no scrollbar at all**, and below
+  844 the fold falls in the gaps between blocks rather than through them.
+
+  **2 · THREE EMPTY ELEMENTS FROM PHASE 37, all still occupying space.** The
+  one above, plus `.correction__note` and `.rule__scope` on the correction
+  screen. Each was a real box with a real margin and a place in the
+  accessibility tree, holding a single space. **When copy is removed, remove
+  the element** — a swept sentence leaves a hole that only a geometry check or
+  a screenshot finds. A fourth, on the comparison, was removed with the fix
+  below. The sweep is clean now: every remaining empty node in the build is a
+  CSS-drawn mark (the topbar divider, the clock's edge ticks, Phase 40's
+  consequence bullets).
+
+  **3 · FOUR THINGS THAT WERE TRUE OF SUNDARAM AND PRINTED ON EVERY DEAL.**
+  The deal view is parameterised and its prose was not, so `#/rep/deal/deal-arka`
+  read **"Three things done while you were on other calls"** above one panel
+  saying there is no draft and another saying nothing has been retrieved;
+  **"Not sent"** as the status of a draft that does not exist; and **"Said on
+  12 January. Never made it into the record."** directly above "Nothing
+  retrieved yet." The count is now the panels that have something in them, the
+  status renders only with a draft, and the date is read off the call the first
+  retrieved fact cites. Also `/rep/followup`: **"while Priya was still in the
+  car park"** — the screen narrating the user to herself, the case-study voice
+  Phase 37 took out of every other screen and missed here.
+
+  **4 · SEVEN VISUAL DEFECTS.**
+  - **The commission curve had a line through its own figure.** "104% ·
+    ₹19,08,000" is ~112 user units wide, right-anchored on the plot edge, so
+    its left end reached back past the threshold at x=316 — the threshold rule
+    and both strokes crossed the digits. On the one screen whose argument is
+    that this number does not move, it read as struck out. Two lines now: the
+    name stays right of the threshold, the figure drops below the base stroke
+    and takes a knockout in the panel's own paper.
+  - **`.crm__boundary` capped its own border.** `max-width: --measure-prose` on
+    the element capped the `border-top` with it, so the rule closing the record
+    ran 606px across a 690px panel. The panel is already narrower than the
+    prose measure; the cap was doing nothing for the text.
+  - **The cold start's third panel spanned the grid and then refused the
+    width**, landing its right edge at 980 — aligned with neither the column
+    above it nor the grid. One column now, two edges shared.
+  - **Two links four pixels apart, styled differently** on `/rep/week`: the
+    review toggle accent at weight 500 with no underline, the cold-start link
+    accent at weight 400 with a permanent one. Nothing distinguishes them in
+    kind.
+  - **The follow-up's pager was two captions.** The only two ways off that
+    screen rendered as muted grey text with no underline, on the ground under
+    the panel. They take Phase 34's link treatment.
+  - **The comparison's precision line sat on `--canvas`**, which the surface
+    model does not allow, preceded by the fourth empty `<p>`. It is inside the
+    panel with the rails it qualifies.
+  - **The rail's span label overlapped the first date under it** by 5px, on the
+    second rail only — a wide span like "26d" is centred somewhere else and hid
+    the collision. The label row clears it by 8px now.
+
+  **5 · THE CRM RECORD ROW WAS THREE THINGS IN ONE CELL.** `written 19 Feb`,
+  `Edit` and `Keep` shared the row's right-hand cell in one nowrap flex row
+  four pixels apart, and the two actual controls were 11px of `--ink-muted`
+  with no padding, no edge and an underline only on hover — the same colour as
+  the captions around them and a shade lighter than the amber stamp beside
+  them. **The two things a reader could do to a row were the quietest marks in
+  it, and the one that only expands a footnote was the one that looked like a
+  link.** The old rule's reasoning was right and its conclusion was not: five
+  rows carrying ten FILLED controls would indeed put ten accent marks in a
+  panel about restraint, but the answer to that is an outline, not an absence.
+
+  Three moves. **The provenance goes under the value it describes** — "written
+  19 Feb" is a fact about that value, not about the row's controls — with a
+  CSS-drawn caret for the disclosure and no permanent underline. **The last
+  cell becomes controls and nothing else**, hairline outline, 6px radius, ink
+  rather than muted, and it is not rendered at all on the manager's read-only
+  view so the value takes the width back. **The column is reserved at 96px and
+  the pair is left-aligned in it**, because right-aligning a variable-length
+  group puts Edit under Keep on any row where Keep has been used or a conflict
+  is waiting: the same control in two places down one short list. Rows keyed on
+  `:has(.crm__meta)` take 16px of padding since they are two lines deep now;
+  the five refused fields above the divide are still one line and keep their
+  rhythm. The conflict pair inside the value cell went 16px → 8px, which was
+  the right gap between bare text and too much between two outlined controls.
+
+  **6 · THE GUIDED TOUR, AND PHASE 40 BROKE PHASE 38 WITHOUT TOUCHING IT.**
+  `.tour__note` reserves a fixed number of lines so the card does not resize
+  between steps, and the reservation was three. **Every note now renders two.**
+  Phase 40 rewrote all seven to take the em dashes out, every one came back a
+  line shorter, and nobody re-measured — so six of the seven steps carried a
+  22px hole between the sentence and the step track. Measured: 38px from the
+  last line of text to the track on steps one to six, against the intended 16
+  on step seven, the only note still filling three lines because its handoff
+  takes the third. The reservation is two now: 199px on steps one to six, 219
+  on the last. The maximum is unchanged, so nothing downstream of it moves.
+
+  **THE OPENING CARD'S STEP LIST HAD A RAGGED CORNER, from one label being ten
+  pixels too long.** Two columns in a 640px panel give each label 236px after
+  the index, and "Ten minutes before the pipeline review" needs about 245. It
+  wrapped, which made the third row two lines deep, which left the seventh step
+  43px below the sixth where every other row sits 23 apart, with an empty cell
+  beside it. Widening the column would leave the shape hostage to the longest
+  label anyone writes next, so it is one column: seven items in the order they
+  happen, even rhythm, no orphan.
+
+  **THE SCREEN RESERVATION WAS A ROUND NUMBER RATHER THAN A MEASUREMENT.** The
+  card is `bottom: var(--gutter)`, so at its tallest it stands 243px off the
+  bottom of the window, and `.shell:has(> .tour) .shell__screen` reserved 200.
+  **The last 43px of every screen could not be scrolled out from under the card
+  however far you scrolled** — and on the comparison that band is exactly where
+  the closing sentence and the precision line sit, so the only way to read them
+  was to collapse the card. The whole argument for a corner card is that it
+  sits over ground the viewer can move; the reservation is that footprint plus
+  8px now, and a walk of all six scrollable steps at maximum scroll returns
+  **0 elements under the card**. The 20px the note reservation gave back also
+  uncovered the second rail's "Escalates to Rohit" and "Close date" labels on
+  step four, which is the step the tour reorders to fourth because it is the
+  argument.
+
+  **7 · THE MANAGER QUEUE'S LAST ROW WAS INSET BY 56px, and the cause is a rule
+  Phase 35 already found and only half removed.** `.queue__body` is the name of
+  the right-hand column inside a queue row, and it was also sitting in the
+  screen-container selector beside `.team__body`, `.correction__body` and
+  `.compare__body`, which carries `max-width: --measure` and **`margin: 0
+  auto`**. Phase 35 diagnosed exactly this collision and neutralised the
+  padding half of it with a `.queue__row .queue__body` override; the margin
+  came along in the same declaration and stayed.
+
+  **`margin: 0 auto` does nothing to a grid item while the item fills its
+  track**, which is why it survived four review passes: four of the five rows
+  carry enough text to reach the 1006px column, so the auto margins resolve to
+  zero. The fifth is Dhruva Legal, whose finding and recommendation are each
+  one line — content max 893px, so the auto margins split the remaining 113 and
+  centred the whole body. Its rule, title, evidence, WORTH DOING label and
+  buttons all sat 56px inboard of the four rows above it. **A dead rule that
+  only misaligns the row with the least to say is the kind that survives a
+  review.** The name is out of the selector now rather than overridden again;
+  measured after, all five rows report rail `[289, 96]` and body `[385, 1006]`.
+
+  **8 · THE PIPELINE TABLE HAD STOPPED BEING A TABLE.** The "Needs you" rows
+  had drifted into cards wearing a table's chrome. The company cell stacked
+  five things — name, finding, Decide, escalation window, "+N more" — which
+  made the row **150px** tall, while the seven cells beside it were single
+  lines centred in that height. So the deal's name sat at the top of its row
+  and the deal's own amount, stage, forecast, type, close date, last touch and
+  next meeting sat fifty pixels below it, level with the middle of a sentence.
+  **Nothing in the row was on the same line as anything else in the row**, and
+  the screen's two groups were built on visibly different geometry while
+  claiming to be one table.
+
+  **THE FIX IS BASELINE ALIGNMENT, NOT A WIDER BAND — and the first attempt got
+  that wrong, which is worth recording because the wrong version was defensible
+  and still looked bad.** It moved the finding onto its own band spanning
+  `1 / -1`, which did make the row one line and did align every cell. It also
+  put a deal's prose underneath AMOUNT, STAGE and FORECAST: text running the
+  full width of a table whose every other row keeps its words in one column.
+  It reads as text that has escaped its cell, because that is what it is.
+
+  The finding stays in the company column, stacked under the name it belongs
+  to. What actually needed fixing was the row's `align-items`, and only that:
+  the seven data cells were CENTRED against a tall company cell, which is the
+  whole of why the name sat at the top of a 150px row and its own figures sat
+  fifty pixels below. **Baseline on the row puts a deal and its figures on one
+  line**, and that is the only thing that makes the block underneath read as
+  belonging to the row above rather than as a paragraph between two rows.
+
+  Three levels instead of five — the deal and its figures, what fired, when it
+  travels — with the "+N more" note joining the escalation line as a second
+  short note rather than a fifth stacked level. Header row **48 → 33**; plain
+  rows a constant **48**.
+
+  **THE STACK'S RHYTHM AND ITS LEFT EDGE, both measured.** The four things in
+  the cell sat at gaps of **13 / 6 / 2 / 10** — the largest space between a
+  deal and its own finding, and near-identical spaces everywhere else, so
+  proximity grouped nothing. They are **8 / 6 / 2 / 16**: the name, the finding
+  and its two notes close enough to read as one block, the action set apart
+  from it. And `Decide` carried `margin-left: var(--space-2)` from when it sat
+  inline after the sentence — it survived two rearrangements, so the name, the
+  finding and both notes started at 285 and the button's border started at 293.
+  Eight pixels is small enough to look like a mistake rather than an indent,
+  which is what it was.
+
+  **WHY TRIMMING THE NAME CELL DID NOTHING**, since the first attempt at the
+  8px gap changed the number not at all: the band is a grid item on the SECOND
+  row, so it starts below the tallest item on the first — and that is the data
+  cells at 12px above and below a 20px line, not the name. The padding has to
+  come off all eight, and only on rows that carry a band.
+
+  Two details followed the band back into the column: the separator drawn between
+  the two notes stranded itself at the head of the second line the moment the
+  pair wrapped, which inside a 400px column is always, so the space between
+  them is the separator now; and `-webkit-line-clamp: 2` was a uniform-row
+  rule for rows that are not uniform, cutting the finding to "…in the diary and
+  the" at 1000px. Four lines is what the longest takes in the narrowest column,
+  and at 1440 they all take two, so nothing changes there.
+
+  **THE HEADER DID NOT LINE UP WITH ITS OWN COLUMNS, in four of eight.** LAST
+  TOUCH and NEXT MEETING wrapped to two lines in columns 10px and 4px too
+  narrow for their labels — and a wrapped label in a right-aligned column
+  left-aligns its own lines inside a right-aligned box, so those two headers
+  disagreed with their figures by **27px and 28px**. Amount and Close were 4px
+  out for a different reason: `.th` is a flex row with a 4px gap and the sort
+  caret span was rendered always, empty, **so it cost its gap whether it had a
+  glyph in it or not** and pushed every numeric label off the digits it labels.
+  The caret renders only where it sorts now, the two columns are wide enough,
+  and nothing in the header may wrap. Measured after: header and cell edges
+  identical in all eight columns, and the same eight in the second group.
+
+  **ONE TRAP WORTH THE NOTE.** The company cell carried `justify-content:
+  center` to centre its five-item stack, and turning the cell back into a row
+  turned that same declaration into horizontal centring — every company name
+  floated in the middle of a 400px column. **The axis a flex declaration acts
+  on changes with `flex-direction`**, so that is the pair to re-read whenever
+  one of them moves. Also: appending the band made `:last-child` stop being the
+  eighth cell, which silently dropped the panel padding from the last column on
+  signal rows only; that selector is `:nth-child(8)` now.
+
+  **AND ONE REGRESSION, SHIPPED AND CAUGHT, WHICH IS THE REAL LESSON.** The
+  widened columns went in as a fresh `.pipeline__head, .pipeline__row` block at
+  the END of this stylesheet — where it outranked the same selector inside
+  `@media (max-width: 1360px)` and `@media (max-width: 1100px)`. **The table
+  stopped collapsing on a narrow or zoomed viewport**, the fixed widths overran
+  the panel, and everything after STAGE was clipped. A responsive rule can only
+  be overridden by a later one at the same specificity, so **a base value
+  belongs in the base rule, never in a section appended at the end.** This file
+  is organised as append-only override layers and that is exactly the shape
+  that makes this mistake easy.
+
+  Fixing it forced the narrow widths to be measured properly, and two more
+  things were wrong down there. **The premise of the breakpoints was
+  backwards**: the note read "a date and a stage compress better than a company
+  name", and a date in tabular mono and a stage in a fixed-padding pill are the
+  two things on that table that cannot compress at all — squeezed, `20 Mar`
+  broke across two lines and the Negotiation pill overran its cell by 13px and
+  drew a trailing ellipsis beside itself. A company name is the one column that
+  degrades gracefully, on an ellipsis with a `title`. The name gives up the
+  width now. Below 1100 **TYPE is dropped** — by losing its track width, not
+  its place in the grid, per the note already in that block — which buys back
+  the 80px the date and the pill need. Measured after: every column one line
+  with zero overflow at 1000, 1200, 1340 and 1440.
+
+  **AND THE COMPANY COLUMN HAD NO FLOOR, which is the one a width sweep cannot
+  catch.** It is `minmax(0, 1fr)`, so every pixel the other seven columns keep
+  comes out of the name until there is nothing left of it — and a `1fr` track
+  shrinks to zero without ever reporting overflow, which is exactly what the
+  sweep was looking for. The sidebar is a fixed 240px at every width, so an
+  860px window leaves the table 578px, seven fixed columns took 570 of them,
+  and the account name rendered in **36px**: "K." with an ellipsis, and the
+  COMPANY and AMOUNT headings touching each other.
+
+  Columns now go in order of what they are worth at a glance, on a three-rung
+  ladder: TYPE and LAST TOUCH below 1100 (a day count the finding underneath
+  already states in words), and STAGE below 920, keeping FORECAST because that
+  is the one the product argues about. **Five columns and a readable company
+  name beats eight columns and "K."** Measured, company column at each width:
+  1440 · 398 · 1200 · 222 · 1100 · 332 · 1000 · 232 · 900 · 246 · 860 · 206 ·
+  820 · 166 — every one holding a full account name or truncating on a word
+  rather than on a letter, with zero overflow from 820 to 1680.
+
+  **The comparison rail had the same class of bug in one value.**
+  `.rail__label` capped labels at `104px` with a comment saying that is narrow
+  enough that the closest pair, 20 Feb and 3 Mar, "cannot touch" — but the
+  constraint is thirteen percent of the SCALE, and 104px is under that only
+  while the rail is at least 800px wide. At 1100 the rail is about 620 and the
+  same cap is seventeen percent: `14 Feb` ran 32px into `25 Feb`, and `20 Feb`
+  into `3 Mar` — the exact pair the comment names. It is `min(104px, 11.5%)`
+  now, which still resolves to the measured value on a wide window. **A limit
+  that is really a proportion has to be written as one, or it is only correct
+  at the width somebody happened to measure it at.**
+
+  **9 · "DESIGN TOKENS" IS OUT OF THE SETTINGS MENU.** It was the last of the
+  Phase 37 class still standing — the product explaining its own construction
+  inside its own chrome — and it was the clearest instance of it, because
+  `/tokens` opens by announcing **DEVELOPMENT TOOL · NOT A SCREEN IN THE
+  PROTOTYPE**. A settings menu that offers Priya a page whose first line tells
+  her she is not its reader is a menu item that cannot be right. The route
+  still resolves at `#/tokens` for anyone working on the system; it has simply
+  stopped being advertised to the person using the product.
+
+  **10 · COMMIT AT RISK: SIX FIGURES INSIDE THREE PARAGRAPHS.** The panel
+  carried the Commit total, the deal count, three test counts and three book
+  figures, every one of them set mid-sentence — so reading any single number
+  meant reading a sentence to the end, on the panel a manager is going to quote
+  from in a meeting ten minutes later. And the two columns were siblings
+  assigned explicit `grid-row`s with the right-hand paragraph pinned
+  `align-self: end` against the figure, so it began at a height nothing else on
+  the panel shared and its rule landed 20px off the bar opposite.
+
+  **The title heads the panel now rather than the left half**, and each side is
+  one stack, so both start level under it and neither can drift. Prose survives
+  where prose is the argument — the nine o'clock line, and the sentence about
+  finding out in the last fortnight — and everything that is a figure became
+  the label/figure row this system already uses in the record panel and the
+  team's completeness block: name left, mono right, hairline between. No tiles.
+
+  It also settles a line that read as an arithmetic error: "2 of them meet at
+  least one test: 2 with a signal nobody has decided about, 2 with nothing in
+  the diary" is correct — a deal can meet both — but nobody reads it that way.
+  Two rows under one stated total say the same thing and cannot be misread.
+
+  **AND THE NARROW BREAKPOINT HAD TO BE TOLD.** `@media (max-width: 1100px)`
+  collapses this panel to one column, and the two new stacks still carried
+  `grid-column` 1 and 2 from the base rule — **`grid-column: 2` against a
+  one-track template does not fold, it creates an implicit second track.** The
+  template resolved to `0px 630px`: the left stack got ZERO width, its heading
+  and basis line set one word per line, and the hero figure, which cannot
+  shrink, overflowed its own track and printed straight through the paragraph
+  beside it. Any rule that places a child by column has to be undone in the
+  breakpoint that removes the column.
+
+  **THE SPECIMEN SHEET WAS MEASURING NOTHING, and this is the one to remember.**
+  `/tokens` computes contrast at render time specifically so the ratios are not
+  asserted — and `luminance()` parsed `#FFF` as a 24-bit integer, giving
+  rgb(0, 15, 255). **Every ratio on the page was wrong**, with `--ink` reading
+  **2.1:1**. Phase 30 introduced it by authoring `--paper` as a shorthand.
+  Expanding it first is the whole fix, and the page now reads **17.5 · 7.6 ·
+  5.4** — the figures this file has been quoting since Phase 30, which is how
+  we know they were right when they were measured and the meter broke after.
+  **A number a page computes is not a verified number.**
+
+  **One change tried and reverted, stated because the reasoning is the useful
+  part.** `Filter rows` on the pipeline toolbar is the only control on a bar of
+  eleven chips with no border, in the same muted grey as the group labels that
+  are not controls. Giving it the chips' shape adds 26px, which wraps the TYPE
+  group onto a second line and doubles the toolbar's height — the exact
+  regression Phase 35 fixed with `nowrap`. It takes ink instead, which
+  separates it from the labels and costs no width.
+
+  Verified: typecheck clean; a geometry sweep over all thirteen product routes
+  returns **0 overlaps, 0 horizontal overflow, 0 empty text nodes** that are not
+  CSS-drawn marks; the capture screen measured at 800 / 900 / 1000 / 1200; the
+  guided tour driven from the opening card to step 1 with the card still on
+  `--chrome` and the phone clear of it; standalone rebuilt at 674 kB and
+  `docs/index.html` with it.
+
 - **Phase 40 · NO EM DASHES IN THE COPY.** The em dash used as a dramatic pause
   is the most recognisable tell that a sentence was machine-written, and this
   prototype was full of them. Every one has been removed from what a reader

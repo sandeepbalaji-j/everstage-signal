@@ -305,22 +305,56 @@ function CommissionCurve({
         </>
       ) : null}
 
+      {/*
+        THE "YOU NOW" LABEL, AND WHY IT SITS WHERE IT DOES.
+
+        It used to be one line at `nowY + 22`, right-anchored on the plot edge.
+        The figure is about 112 user units wide, so its left end reached back
+        past the threshold at x=316 and into the base stroke — the vertical
+        threshold rule ran straight through "104%" and the base and fall
+        strokes crossed the digits. A number with a line through it reads as a
+        number that has been struck out, on the one screen whose whole argument
+        is that this figure does not move.
+
+        So it is two lines now, and each is placed against what is actually
+        drawn there rather than against the dot. The name is short enough to
+        stay entirely right of the threshold. The figure is not, so it drops
+        below the base stroke and takes a knockout in the panel's own paper —
+        the standard way a chart label survives a gridline, and the reason the
+        width can be computed rather than measured is that this face is mono
+        with tabular numerals, so every glyph is the same 0.6em advance.
+      */}
       <text
-        className="curve__figure"
+        className="curve__name"
         x={C.w - C.right}
         y={nowY + 22}
         textAnchor="end"
       >
-        {pct(nowAttainment)} · {money(nowPayout)}
-      </text>
-      <text
-        className="curve__name"
-        x={C.w - C.right}
-        y={nowY + 36}
-        textAnchor="end"
-      >
         You now
       </text>
+      {(() => {
+        const label = `${pct(nowAttainment)} · ${money(nowPayout)}`;
+        const width = label.length * 6.6;
+        return (
+          <>
+            <rect
+              className="curve__knockout"
+              x={C.w - C.right - width - 3}
+              y={nowY + 38 - 11}
+              width={width + 6}
+              height={15}
+            />
+            <text
+              className="curve__figure"
+              x={C.w - C.right}
+              y={nowY + 38}
+              textAnchor="end"
+            >
+              {label}
+            </text>
+          </>
+        );
+      })()}
 
       <text
         className="curve__tick"

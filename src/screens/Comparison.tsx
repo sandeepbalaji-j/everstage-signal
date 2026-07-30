@@ -197,25 +197,21 @@ export default function Comparison() {
         disclaimer="This doesn't guarantee the deal. It guarantees the conversation happens while it can still change the outcome."
       />
 
-      </div>
-
       {/*
-        WHAT THIS SCREEN IS.
+        THE PRECISION LINE, INSIDE THE PANEL.
 
-        It is the only thing in the build that is not a product surface, and
-        without saying so it gets read as a feature — a before-and-after view
-        someone would go and open. Nobody would. It is an argument, drawn on
-        the same scale from the same dates, and it belongs in a walkthrough
-        rather than in a nav item.
+        Two things were wrong with it where it was. It sat directly on
+        --canvas, and the ground is never content in this system — every other
+        sentence in the build is on paper. And it was preceded by an empty
+        <p class="rail__disclaimer"> left behind when Phase 37 removed the
+        sentence explaining that this screen is not a product surface: no text,
+        a real margin, and a stray box in the accessibility tree.
       */}
-      <p className="rail__disclaimer" style={{ marginTop: "var(--space-6)" }}>
-        
-      </p>
-
-      <p className="rail__disclaimer">
+      <p className="compare__ledger">
         Across Priya's book so far: {SIGNAL_LEDGER.shown} signals shown,{" "}
         {SIGNAL_LEDGER.confirmedUseful} she confirmed were worth reading.
       </p>
+      </div>
     </main>
   );
 }

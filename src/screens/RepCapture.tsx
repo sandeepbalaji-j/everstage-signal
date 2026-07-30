@@ -105,13 +105,11 @@ export default function RepCapture({
               {formatTime(call.startedAt)} today
             </p>
           ) : null}
-
-          {/* WHY THIS IS THE ONLY PHONE SCREEN. Stated on the surface itself,
-              because a prototype with one mobile screen and six desktop ones
-              looks unfinished unless it says the choice was deliberate. */}
-          <p className="capture__surface">
-            
-          </p>
+          {/* Phase 37 removed the sentence that used to sit here — it was the
+              product explaining its own design. The empty <p> it left behind
+              was still rendering its 12px margin, which is 12px the frame does
+              not have: the follow-up row underneath it was landing half a line
+              past the fold and being sliced by the pinned action. */}
         </header>
 
         {signals.length === 0 ? (

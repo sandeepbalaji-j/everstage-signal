@@ -449,10 +449,25 @@
   padding: 0;
 }
 
+/* `.queue__body` IS NOT IN THIS LIST, and it used to be. It is the only name
+   here that does not label a screen's content container: there is exactly one
+   `.queue__body` in the markup and it is the right-hand COLUMN inside a queue
+   row. Phase 35 diagnosed the collision and neutralised the padding half of it
+   with `.queue__row .queue__body`, which left `max-width` and `margin: 0 auto`
+   still applying to every row's column.
+
+   `margin: 0 auto` on a grid item does nothing while the item fills its track,
+   which is why this survived: four of the five rows carry enough text to reach
+   the 1006px column and the auto margins resolve to zero. The fifth is Dhruva
+   Legal, whose finding and recommendation are both one line — its content max
+   is 893px, so the auto margins split the remaining 113 and centred the whole
+   body 56px to the right. Its rule, its title, its evidence and its buttons
+   all sat inboard of the four rows above it. A dead rule that only misaligns
+   the row with the least to say is the kind that survives four review passes.
+   ------------------------------------------------------------------------ */
 .pipeline__body,
 .payback__columns,
 .disclose__columns,
-.queue__body,
 .team__body,
 .correction__body,
 .compare__body {
@@ -560,11 +575,15 @@
    which was invisible only because CLOSE happens to start with whitespace.
    Amount and next meeting each gave up a few pixels to make room for LAST
    TOUCH; a three-character mono figure is the cheapest column on the table. */
+/* LAST TOUCH takes 116 and NEXT MEETING 132, up from 100 and 116, because that
+   is what those two labels measure at 11px with the caption's tracking plus the
+   panel's padding. Both are re-declared narrower at 1360px and again at 1100px,
+   where they wrap and right-align instead — see `.th--numeric`. */
 .pipeline__head,
 .pipeline__row {
   display: grid;
   grid-template-columns:
-    minmax(0, 1fr) 108px 124px 96px 96px 80px 100px 116px;
+    minmax(0, 1fr) 108px 124px 96px 96px 80px 116px 132px;
   gap: 0;
   align-items: stretch;
   padding: 0;
@@ -2050,17 +2069,28 @@
 /* ============================================================================
    NARROW VIEWPORTS
 
-   The two narrowest table columns give up width first, because a date and a
-   stage compress better than a company name. Below 1100 the rail is the first
-   thing to go: it is the best column on the screen and it is still the one
-   that costs the most for what it carries.
+   THE RULE HERE USED TO BE THE WRONG WAY ROUND. It read "the two narrowest
+   table columns give up width first, because a date and a stage compress
+   better than a company name", and measurement says the opposite: a date set
+   in tabular mono and a stage set in a fixed-padding pill are the two things
+   on this table that cannot compress at all. Squeezed, `20 Mar` broke across
+   two lines and the Negotiation pill overran its cell by 13px and drew a
+   trailing ellipsis beside itself. Neither can reflow, so neither degrades —
+   they just break.
+
+   A company name is the one column that degrades gracefully: it truncates on
+   an ellipsis and keeps a `title` with the whole of it. So the name gives up
+   the width now, and the columns whose contents have a fixed size keep it.
+
+   Below 1100 the rail is the first thing to go: it is the best column on the
+   screen and it is still the one that costs the most for what it carries.
    ========================================================================== */
 
 @media (max-width: 1360px) {
   .pipeline__head,
   .pipeline__row {
     grid-template-columns:
-      minmax(0, 1fr) 100px 116px 88px 88px 74px 92px 108px;
+      minmax(0, 1fr) 104px 120px 92px 88px 84px 92px 108px;
   }
 }
 
@@ -2076,12 +2106,38 @@
     --gutter: 20px;
   }
 
+  /* COLUMNS GO IN ORDER OF WHAT THEY ARE WORTH AT A GLANCE, and they go by
+     losing their width rather than their place in the grid — `display: none`
+     on a grid child auto-places every cell after it one column to the left,
+     which is the bug the note above records.
+
+     THE COMPANY COLUMN IS `1fr` WITH NO FLOOR, so every pixel the other seven
+     keep comes out of the name until there is nothing left of it. The sidebar
+     is a fixed 240 at every width, so at an 860px window the table has 578px
+     to work with, seven fixed columns took 570 of them, and the name rendered
+     in **36px**: "K." with an ellipsis, and the COMPANY and AMOUNT headings
+     touching each other. A `1fr` track shrinks to zero long before anything
+     looks like it is overflowing, which is why this survived a width sweep
+     that only checked for overflow.
+
+     TYPE goes first — new / expansion / renewal, the least of the eight, and
+     Phase 27 dropped LAST EVENT on the same reasoning. LAST TOUCH goes with
+     it: it is a derived day count and the finding underneath the row says the
+     same thing in words on every row that matters. That is 164px back. */
   .pipeline__head,
   .pipeline__row {
-    /* 108 on stage, because "negotiation" set in caps needs 103 and an
-       ellipsised stage name is worse than a narrower company column. */
     grid-template-columns:
-      minmax(0, 1fr) 92px 108px 80px 80px 68px 84px 98px;
+      minmax(0, 1fr) 100px 114px 92px 0 80px 0 100px;
+  }
+
+  .pipeline__head > *:nth-child(7),
+  .pipeline__row > *:nth-child(7),
+  .pipeline__head > *:nth-child(5),
+  .pipeline__row > *:nth-child(5) {
+    padding-left: 0;
+    padding-right: 0;
+    overflow: hidden;
+    visibility: hidden;
   }
 
   .pipeline__head > *,
@@ -2139,6 +2195,33 @@
 
   .options {
     padding-right: 0;
+  }
+}
+
+/* THE LAST RUNG. Below this the six remaining columns still leave the name
+   under 140px on an 860px window, so STAGE goes too — it is the third-least
+   of the eight at a glance, and the row keeps FORECAST, which is the one the
+   product actually argues about. Five columns and a readable company name
+   beats eight columns and "K.".
+
+   Measured across the ladder — company column width at each width, which is
+   the value that was collapsing:
+     1440 · 398   1200 · 222   1100 · 332   1000 · 262   900 · 246   860 · 206
+   Every one of them holds a full account name or truncates on a word rather
+   than on a letter. */
+@media (max-width: 920px) {
+  .pipeline__head,
+  .pipeline__row {
+    grid-template-columns:
+      minmax(0, 1fr) 100px 0 92px 0 80px 0 100px;
+  }
+
+  .pipeline__head > *:nth-child(3),
+  .pipeline__row > *:nth-child(3) {
+    padding-left: 0;
+    padding-right: 0;
+    overflow: hidden;
+    visibility: hidden;
   }
 }
 
@@ -2260,6 +2343,14 @@
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   fill: var(--ink);
+}
+
+/* The paper behind the "you now" figure, so the gridline and the base stroke
+   stop running through the digits. It is the panel's own surface, not a tint:
+   a label sitting in a hole the same colour as the panel is invisible as an
+   object and legible as a number. */
+.curve__knockout {
+  fill: var(--paper);
 }
 
 .curve__name {
@@ -2679,11 +2770,17 @@
   color: var(--ink-muted);
 }
 
+/* A MAX-WIDTH ON THE ELEMENT CAPPED ITS BORDER TOO. The boundary line closing
+   the record carried `max-width: --measure-prose`, and since the rule is that
+   element's own `border-top`, the rule stopped at the measure — a divider that
+   ran 606px across a 690px panel and left an 84px gap at the right, which
+   reads as a rendering fault rather than a reading measure. The panel is
+   already narrower than the prose measure, so the cap was doing nothing for
+   the text and everything to the rule. */
 .crm__boundary {
   margin: var(--space-4) 0 0;
   padding-top: var(--space-3);
   border-top: 1px solid var(--rule-strong);
-  max-width: var(--measure-prose);
   font-size: var(--text-secondary);
   color: var(--ink);
 }
@@ -3177,9 +3274,16 @@
    The clamp is on the SENTENCE only — the escalation window and the "+N more"
    line sit outside it, because a clamp that eats a deadline is worse than a
    ragged row. */
+/* TWO LINES WAS A UNIFORM-ROW-HEIGHT RULE and the rows are not uniform any
+   more. Back inside the company column the same sentence needs four lines at
+   1000px, so a two-line clamp cut "Closing in eleven days with nothing in the
+   diary and the…" — the finding is the reason the row is in this group, and it
+   is the one thing on the row that must not be truncated. Four is what the
+   longest of them takes in the narrowest column; at 1440 they all take two and
+   this changes nothing. */
 .pipeline__why {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -3552,6 +3656,16 @@
 
 .compare__panel {
   padding: var(--panel-pad);
+}
+
+/* The precision line, now inside the panel with the rails it qualifies rather
+   than stranded on the ground under it. */
+.compare__ledger {
+  margin: var(--space-6) 0 0;
+  max-width: var(--measure-prose);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
 }
 
 /* ---- 4b · two-column screens ----------------------------------------------
@@ -4039,6 +4153,11 @@
   font-size: var(--text-secondary);
 }
 
+/* TWO CONTROLS THAT LOOKED LIKE CAPTIONS. Both ends of this pager rendered as
+   muted grey text with no underline, sitting directly on the ground under the
+   panel — the only two ways out of this screen, and neither of them said it
+   was a way out. They take the link treatment the team screen settled on in
+   Phase 34: ink with a hairline underline, accent on hover and focus. */
 .followup__pager a,
 .followup__next {
   padding: 0;
@@ -4046,14 +4165,17 @@
   border: 0;
   font-family: var(--font-ui);
   font-size: var(--text-secondary);
-  color: var(--ink-muted);
-  text-decoration: none;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 
 .followup__pager a:hover,
 .followup__next:hover {
-  color: var(--ink);
+  color: var(--accent);
+  text-decoration-color: var(--accent-rule);
 }
 
 /* Below this the evidence column stops being readable beside the prose, so it
@@ -4319,12 +4441,14 @@
   padding: var(--space-6) var(--space-8) var(--space-7);
 }
 
-/* Spans the grid so it reads as the panel under the pair, but stops at the
-   prose measure. A full-width panel holding a 74ch paragraph strands a third
-   of itself, which is the arrangement this system bans everywhere else. */
+/* IT SPANNED THE GRID AND THEN REFUSED THE WIDTH, which is the worst of both.
+   `grid-column: 1 / -1` with a prose cap put the third panel's right edge at
+   980px — aligned with neither the left column's 827 nor the grid's 1415 — so
+   three panels sat at three widths with two ragged edges between them. It is
+   one column now: same left edge as the panel above it, same right edge, and
+   the paragraph still stops well inside the prose measure. */
 .cold__panel--wide {
-  grid-column: 1 / -1;
-  max-width: calc(var(--measure-prose) + var(--space-8) * 2);
+  grid-column: 1;
 }
 
 .cold__list {
@@ -4413,23 +4537,115 @@
   color: var(--ink-secondary);
 }
 
-/* Text buttons, not filled ones. Five rows each carrying two filled controls
-   would put ten accent marks in a panel whose subject is restraint. */
+/* AN EDGE, NOT A FILL. Five rows each carrying two FILLED controls would put
+   ten accent marks in a panel whose subject is restraint, and that reasoning
+   is right — but the conclusion drawn from it was to give them no affordance
+   at all: 11px of muted grey, four pixels apart, in the same colour as the
+   captions around them and a shade lighter than the amber stamp beside them.
+   The two things a reader could actually do to a row were the two quietest
+   marks in it, and the one that only expands a footnote was underlined.
+
+   A hairline outline costs no accent and reads as a control everywhere else in
+   this system. Ink rather than muted, because these are not captions. */
 .crm__action {
-  padding: 0;
-  background: none;
-  border: 0;
+  padding: 3px var(--space-2);
+  background: var(--paper);
+  border: 1px solid var(--rule-hair);
+  border-radius: var(--radius-md);
   font-family: var(--font-ui);
   font-size: var(--text-caption);
   letter-spacing: var(--text-caption--letter-spacing);
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
+  white-space: nowrap;
   cursor: pointer;
+  transition:
+    border-color var(--dur-hover) var(--ease-out),
+    color var(--dur-hover) var(--ease-out);
 }
 
 .crm__action:hover {
+  border-color: var(--rule-strong);
   color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: none;
+}
+
+/* The controls own the last column now, and they are the only thing in it.
+
+   THE COLUMN IS RESERVED AND THE GROUP IS LEFT-ALIGNED IN IT. Right-aligning a
+   variable-length group puts Edit under Keep on any row where Keep has already
+   been used or a conflict is waiting — the same control landing in two places
+   down one short list. Reserving the pair's width holds every Edit in one
+   column and lets the right edge go ragged instead, which is the edge nobody
+   is reading. */
+.crm__written {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  min-width: 96px;
+  white-space: nowrap;
+}
+
+/* The provenance line, under the value it describes. */
+.crm__meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-top: var(--space-1-5);
+}
+
+.crm__meta .crm__edited {
+  margin-left: 0;
+}
+
+/* A DISCLOSURE, WHICH IS NOT THE ROW'S ACTION. It keeps its amber ink because
+   it is a date, and it loses the permanent underline that made it the most
+   link-like element in the row. The caret is the affordance, and it is the one
+   thing here text cannot say more briefly than a mark can. */
+.crm__stamp {
+  max-width: none;
+  text-align: left;
+  border-bottom: 0;
+}
+
+.crm__stamp::after {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-left: 5px;
+  border-right: 1px solid currentcolor;
+  border-bottom: 1px solid currentcolor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.crm__stamp[aria-expanded="true"]::after {
+  transform: translateY(1px) rotate(-135deg);
+}
+
+.crm__stamp:hover {
+  color: var(--ink);
+}
+
+/* The written rows carry the value, a provenance line and a pair of controls,
+   so they are two lines deep where they used to be one. 12px of padding on a
+   two-line row is a list with no air in it. Keyed on the meta line rather than
+   on a modifier, because "has a provenance line" is exactly the condition —
+   the five fields above the divide are one line each and keep the tighter
+   rhythm they already had. */
+.crm__row {
+  gap: var(--space-4) var(--space-6);
+}
+
+.crm__row:has(.crm__meta) {
+  padding: var(--space-4) 0;
+}
+
+@media (pointer: coarse) {
+  .crm__action {
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+  }
 }
 
 /* Inline, in place, at the size of the value it replaces. The correction
@@ -4481,10 +4697,12 @@
   color: var(--ink-secondary);
 }
 
+/* 16px was the right gap between two bare text buttons and is too much between
+   two outlined ones. Same pair spacing as the Edit/Keep column. */
 .crm__suggestion-actions {
   display: flex;
-  gap: var(--space-4);
-  margin-top: var(--space-2);
+  gap: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 /* The cold-start link at the foot of the week panel. Same weight and the same
@@ -5572,13 +5790,25 @@
 }
 
 /* The cold start is the only way into that screen from the UI, so it has to
-   read as a link rather than as the caption it currently resembles. */
+   read as a control rather than as the caption it once resembled.
+
+   IT MATCHES THE REVIEW TOGGLE DIRECTLY ABOVE IT. The two sit four pixels
+   apart and are read as a pair, and they were rendering as two different
+   things: the toggle accent at weight 500 with no underline, this one accent
+   at weight 400 with a permanent underline. Nothing distinguishes them in
+   kind — both are "take me to the thing behind this panel" — so the
+   difference was only ever which rule was written last. */
 .week__coldstart {
   justify-self: start;
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
+  font-weight: 500;
   color: var(--accent);
+  text-decoration: none;
+}
+
+.week__coldstart:hover {
+  color: var(--accent-hover);
   text-decoration: underline;
-  text-decoration-color: var(--accent-rule);
   text-underline-offset: 3px;
 }
 
@@ -5671,45 +5901,124 @@
    prose — 74ch is correct — it is to give the space a second column.
    ------------------------------------------------------------------------ */
 
-/* The at-risk panel: the figure, the bar and its basis on the left; the two
-   sentences that turn a statistic into an agenda on the right. */
+/* The at-risk panel: the figure, the bar and what is behind it on the left;
+   what it means for the nine o'clock on the right.
+
+   PLACED BY COLUMN, NOT BY ROW NUMBER. Each side used to be a set of siblings
+   assigned to explicit `grid-row`s, with the right-hand paragraph pinned
+   `align-self: end` against the figure — so it started at a height nothing
+   else on the panel shared, and the rule under it landed 20px off the bar
+   opposite. Two column stacks under one title cannot drift, and the title
+   heads the panel rather than the left half. */
 .atrisk {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   column-gap: var(--space-10);
-  row-gap: var(--space-3);
   align-items: start;
 }
 
-.atrisk > .t-section,
-.atrisk__figure,
-.atrisk__bar,
-.atrisk__basis {
+.atrisk__title {
+  grid-column: 1 / -1;
+  margin-bottom: var(--space-5);
+}
+
+.atrisk__diagnosis {
   grid-column: 1;
 }
 
-.atrisk__line,
-.atrisk__whole {
+.atrisk__meaning {
   grid-column: 2;
   max-width: var(--measure-prose);
 }
 
 .atrisk__line {
-  grid-row: 2 / span 2;
-  align-self: end;
   margin: 0;
 }
 
 .atrisk__whole {
-  grid-row: 4;
   margin: 0;
   padding-top: var(--space-4);
   border-top: 1px solid var(--rule-hair);
 }
 
 .atrisk__basis {
-  margin-bottom: 0;
+  margin: var(--space-3) 0 0;
   max-width: var(--measure-prose);
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+/* ---- the figures, as rows -------------------------------------------------
+   Six numbers were set inside three paragraphs — the Commit total, the deal
+   count, three test counts and three book figures — so reading any one of them
+   meant reading a sentence to the end. Prose is the right shape for the two
+   lines here that are an argument; it is the wrong shape for a figure a
+   manager is going to quote in a meeting ten minutes from now.
+
+   This is the label/figure row the record panel and the team's completeness
+   block already use: name left in body ink, figure right in mono with tabular
+   numerals, a hairline between. No tiles, no pills, nothing new in the system.
+   ------------------------------------------------------------------------ */
+
+.atrisk__tests-label {
+  margin: var(--space-5) 0 var(--space-1);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  letter-spacing: var(--text-caption--letter-spacing);
+  color: var(--ink-muted);
+}
+
+.atrisk__rows {
+  margin: 0;
+}
+
+.atrisk__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: baseline;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--rule-hair);
+}
+
+.atrisk__row-label {
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+.atrisk__row-value {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: var(--text-mono--line-height);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink);
+}
+
+/* The one figure on the panel that is a consequence rather than a fact. It is
+   the answer to "what happens if this goes", so it carries the weight the
+   sentence used to carry with the words "and you land at". */
+.atrisk__row-value--strong {
+  font-weight: 500;
+}
+
+.atrisk__rows--book {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--rule-hair);
+}
+
+.atrisk__rows--book .atrisk__row:first-child {
+  border-top: 0;
+}
+
+.atrisk__meaning .atrisk__whole {
+  margin-top: var(--space-3);
+  padding-top: 0;
+  border-top: 0;
 }
 
 /* The team's scope note sat directly on the ground as unpanelled prose, which
@@ -5788,8 +6097,11 @@
    is a caption that is too long for where it was put.
    ------------------------------------------------------------------------ */
 
-.payback__section-note,
-.crm__stamp {
+/* `.crm__stamp` was in this rule because it used to sit in the row's
+   right-hand cell, where a long stamp wrapped raggedly against the actions
+   beside it. It reads left-aligned under its value now and the cap would
+   right-align a line that starts at the value's own left edge. */
+.payback__section-note {
   max-width: 30ch;
   text-align: right;
   text-wrap: balance;
@@ -5798,18 +6110,30 @@
 /* ---- 12 · narrow viewports ------------------------------------------------ */
 
 @media (max-width: 1100px) {
+  /* ONE COLUMN, AND THE STACKS HAVE TO BE TOLD. This block collapsed the panel
+     to a single track while the two column stacks still carried `grid-column`
+     1 and 2 from the base rule — and `grid-column: 2` against a one-track
+     template does not fold, it creates an implicit second track. The template
+     resolved to `0px 630px`: the left stack was given ZERO width, so the
+     heading set one word per line, "of ₹4,13,00,000 in Commit across 8 deals"
+     set one word per line under it, and the hero figure, which cannot shrink,
+     overflowed its own track and printed straight through the paragraph in the
+     column beside it. Any rule that places a child by column has to be undone
+     in the breakpoint that removes the column. */
   .atrisk {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .atrisk__line,
-  .atrisk__whole {
+  .atrisk__diagnosis,
+  .atrisk__meaning {
     grid-column: 1;
+    max-width: var(--measure-prose);
   }
 
-  .atrisk__line,
-  .atrisk__whole {
-    grid-row: auto;
+  .atrisk__meaning {
+    margin-top: var(--space-6);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--rule-hair);
   }
 
   .topbar__search {
@@ -5946,13 +6270,19 @@
 }
 
 /* ---- 3 · a class name doing two jobs --------------------------------------
-   `.queue__body` is BOTH the queue screen's content container (declared with
+   `.queue__body` was BOTH the queue screen's content container (declared with
    `.team__body, .correction__body, .compare__body`, carrying
    `padding: --space-8 --gutter --space-16`) and the right-hand column INSIDE a
    queue row. The screen container rule is dead — the queue's root carries its
    own padding — but it still matched the row's column, giving every queue row
    32px of top padding and 64px of dead space at its foot. That is the empty
    band under the Narmada evidence.
+
+   THE OVERRIDE BELOW WAS ONLY HALF THE FIX and the other half took until Phase
+   41 to show itself, because `max-width` and `margin: 0 auto` came with the
+   padding and neither does anything to a grid item that fills its track. The
+   name is out of that selector now, so this rule is holding the row column's
+   own padding rather than undoing a screen container's.
    ------------------------------------------------------------------------ */
 
 .queue__row .queue__body {
@@ -6142,9 +6472,18 @@
 
 /* The device is a fixed 390 × 844 frame with its own internal scroll, so it
    can give height back to a short viewport without losing anything — which is
-   what it has to do once the top bar and the tour bar have taken theirs. */
+   what it has to do once the top bar and the tour bar have taken theirs.
+
+   THE RESERVE HAS TO BE THE REAL CHROME, and 180px was not it. Above the frame
+   there is a 55px top bar and 32px of staging padding, and below it another 32
+   — 119px, reserved as 180. The 61px difference came off the frame at every
+   viewport, and it is exactly the band the third signal was being sliced in:
+   at 1440 × 900 the frame resolved to 720px and cut "Nothing is booked after
+   this call" through the middle of its second line. At 124 the same window
+   gives the frame 776px, which clears all three signals and lands the fold in
+   the margin above the follow-up row rather than through a word. */
 .device {
-  height: min(844px, calc(100vh - 180px));
+  height: min(844px, calc(100vh - 124px));
 }
 
 .shell__centered {
@@ -6370,10 +6709,23 @@
 /* The seven labels rather than the number seven. "Seven steps" is a length; the
    labels are a shape, and a reviewer deciding whether to spend three minutes is
    deciding about the shape. Two columns so the list does not become the panel. */
+/* ONE COLUMN, BECAUSE TWO NEVER FIT.
+
+   The panel is 640px with 40px padding, so a two-column grid with a 32px gutter
+   gives each label 236px after the index column — and "Ten minutes before the
+   pipeline review" needs about 245 at this size. It wrapped, which made the
+   third row two lines deep, which pushed the seventh step 43px below the sixth
+   where every other row sits 23px apart, with an empty cell beside it. Four
+   rows of even rhythm and one ragged pair at the end, from one label being ten
+   pixels too long.
+
+   Widening the column to fit that one string would leave the whole shape
+   hostage to the longest label anybody writes next. Seven items down one column
+   read in the order they happen, which is what the list is for. */
 .intro__steps {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-1) var(--space-8);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1-5);
   margin: var(--space-6) 0 0;
   padding: var(--space-4) 0 0;
   border-top: 1px solid var(--rule-hair);
@@ -6559,19 +6911,29 @@
   color: var(--chrome-text);
 }
 
-/* The sentence is the point of the whole revision, and it is RESERVED AT THREE
-   LINES whether it needs them or not.
+/* The sentence is the point of the whole revision, and it is RESERVED, whether
+   a given note needs the room or not: the card is fixed to the corner and the
+   screen reserves its height, so a card that changes size on every step either
+   covers content on the tall ones or leaves a band of ground on the short ones.
+   Phase 34 settled the same question about the masthead, which measured seven
+   heights across twelve routes.
 
-   The card is fixed to the corner and the screen reserves its height, so a card
-   that changes height between steps either covers content on the tall steps or
-   leaves a band of ground on the short ones. Phase 34 settled the same question
-   about the masthead, which measured seven heights across twelve routes. Every
-   note in `tour.ts` is written to fit three lines at this width, and the last
-   step's is written to TWO because its handoff takes the third. IF A NOTE IS
-   EDITED PAST ITS LINE COUNT, THIS RESERVATION IS WRONG. */
+   THE RESERVATION WAS THREE LINES AND EVERY NOTE NOW RENDERS TWO. It was true
+   when it was written; Phase 40 rewrote all seven notes to take the em dashes
+   out, every one of them came back a line shorter, and nobody re-measured. The
+   result was a 22px hole between the sentence and the step track on six of the
+   seven steps — 38px of gap where the last step, the only one still filling
+   three lines, shows the intended 16.
+
+   Two is the honest reservation now. The card is 197px on steps one to six and
+   219 on the last, where the handoff line takes a third; the maximum is
+   unchanged, so the screen's bottom reservation still clears it. A card that
+   grows by one line on the step that has one more line to say is a smaller
+   inconsistency than a permanent hole on the other six. IF A NOTE IS EDITED
+   PAST TWO LINES, RE-MEASURE THIS. */
 .tour__note {
   margin: var(--space-2) 0 0;
-  min-height: calc(3 * var(--text-secondary--line-height) * var(--text-secondary));
+  min-height: calc(2 * var(--text-secondary--line-height) * var(--text-secondary));
   font-size: var(--text-secondary);
   line-height: var(--text-secondary--line-height);
   letter-spacing: var(--text-secondary--letter-spacing);
@@ -6743,8 +7105,17 @@
    it. A card in the right-hand corner does not touch a centred 390px frame.
    ------------------------------------------------------------------------ */
 
+/* THE RESERVATION HAS TO BE THE CARD'S FOOTPRINT, and 200px was a round number
+   rather than a measurement. The card is `bottom: var(--gutter)`, so it stands
+   24 + 219 = 243px off the bottom of the window at its tallest — which means
+   the last 43px of any screen could not be scrolled out from under it however
+   far you scrolled. On the comparison that band is exactly where the closing
+   sentence and the precision line sit, and the only way to read them was to
+   collapse the card. The guarantee the corner card rests on is that content is
+   ground the viewer can move; this is the number that makes it true, with 8px
+   left over so the last line does not stop flush against the card's edge. */
 .shell:has(> .tour) .shell__screen {
-  padding-bottom: 200px;
+  padding-bottom: calc(219px + var(--gutter) + var(--space-2));
 }
 
 /* THE CAPTURE STEP RESERVES NOTHING, and it is the ground that decides it.
@@ -6766,7 +7137,7 @@
 }
 
 .shell:has(> .tour) .device {
-  height: min(844px, calc(100vh - 120px));
+  height: min(844px, calc(100vh - 124px));
 }
 
 /* THE ONE SCREEN THE CARD CAN GENUINELY COVER. Everywhere else the content is
@@ -6956,4 +7327,274 @@
   width: 10px;
   height: 1px;
   background: currentcolor;
+}
+
+/* ============================================================================
+   PHASE 41 · THE CAPTURE SCREEN FITS ITS OWN FRAME
+
+   The phone was 844px of frame holding 844px of content plus a 63px pinned
+   action, so the scroll container was always about 64px short and the fold
+   always landed somewhere. Wherever it landed it landed mid-sentence: at
+   1440 × 900 it cut "Nothing is booked after this call" through the second
+   line, and one viewport taller it sliced "Follow-up drafted · 4 paragraphs"
+   through the middle of the glyphs with the footer hairline drawn across it.
+
+   Two changes, and this is the second. Raising the height cap (see the reserve
+   note above) gave the frame back 61px it was reserving for chrome that is not
+   there; this takes 64px of pure whitespace out of the content so the two meet.
+   Nothing loses a line: the trims are three signal cards at 12px rather than
+   16, one 32px gap dropped to 20, and the scroll's own bottom padding, which
+   now only has to keep the last row off the frame rather than off a footer
+   that sits below it anyway.
+
+   Measured after, at the full 844 frame: content 776 into 781 available. The
+   whole screen — three signals, the follow-up row, the CRM row and the pinned
+   action — renders without a scrollbar, and below 844 the fold falls in the
+   gaps between blocks rather than through them.
+   ========================================================================== */
+
+.device__scroll {
+  padding-bottom: var(--space-3);
+}
+
+.capture__header {
+  padding-bottom: var(--space-3);
+}
+
+.capture__orientation {
+  margin-bottom: var(--space-3);
+}
+
+.signal-card {
+  padding: var(--space-3) 0;
+}
+
+.capture__followup {
+  margin-top: var(--space-5);
+}
+
+.capture__followup + .capture__crm {
+  margin-top: var(--space-4);
+}
+
+/* ---- the one control on the filter bar that did not read as one ------------
+   `Filter rows` opens the inline search at the head of the table, and it sat at
+   the end of a row of eleven bordered chips in the same muted grey as the
+   FORECAST and STAGE group labels beside them — a control wearing the colour
+   of the two things on that bar that are not controls.
+
+   IT DOES NOT GET THE CHIPS' BORDER, and that was tried first. The padding and
+   edge add 26px, which is enough to wrap the TYPE group onto a second line and
+   double the toolbar's height — the exact regression Phase 35 fixed by putting
+   `nowrap` on the bar. Ink is the whole change and it costs no width. It does
+   not take the accent either: on this bar the accent means a filter is on.
+   ------------------------------------------------------------------------ */
+
+.sift__open {
+  color: var(--ink-secondary);
+}
+
+.sift__open:hover {
+  color: var(--ink);
+}
+
+/* ============================================================================
+   PHASE 41 · THE PIPELINE TABLE READS AS A TABLE AGAIN
+
+   The "Needs you" rows had drifted into cards wearing a table's chrome. The
+   company cell stacked five things — name, finding, Decide, escalation window,
+   "+N more" — while the seven cells beside it were single lines centred in the
+   150px that stack produced. So the deal's name sat at the top of its row and
+   the deal's own amount, stage, forecast, type, close date, last touch and
+   next meeting sat fifty pixels below it, level with the middle of a sentence.
+   Nothing in the row was on the same line as anything else in the row, and the
+   two groups on the screen — three urgent deals and sixteen ordinary ones —
+   were built on visibly different geometry while claiming to be one table.
+
+   THE FINDING GETS ITS OWN BAND, spanning every column under the row it
+   belongs to. That is the whole fix, and everything else here follows from it:
+   the row is one line again, the cells align, the sentence stops being squeezed
+   into the name's width, and the two groups differ by having a band or not
+   rather than by being different shapes.
+
+   Three levels instead of five. The deal and its figures. What fired. When it
+   travels, with the "+N more" note joined to it rather than starting a row of
+   its own — both are notes about the same finding.
+   ========================================================================== */
+
+/* ---- 1 · one line per row -------------------------------------------------
+   The company cell was a column flexbox because it had a stack to hold. It
+   holds a name.
+   ------------------------------------------------------------------------ */
+
+/* `justify-content: center` was on this cell to centre a five-item STACK on
+   the cross axis of a column flexbox. Turning the cell back into a row turns
+   that same declaration into horizontal centring, which floated every company
+   name in the middle of a 400px column. The axis a declaration acts on changes
+   with `flex-direction`, and this is the pair to check whenever one moves. */
+.pipeline__row > *:nth-child(1) {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+}
+
+/* ---- 2 · the band ---------------------------------------------------------
+   It is a grid item spanning the full template, so it needs the first cell's
+   left padding and the last cell's right padding rather than the interior
+   padding every other cell gets — otherwise the sentence starts 16px inboard
+   of the name it sits under.
+
+   Decide spans both of the band's rows and pins to the right, which gives the
+   screen the action column it never had: the same control in the same place on
+   every row that carries one, instead of a button parked mid-sentence at
+   whatever height that row's text happened to end.
+   ------------------------------------------------------------------------ */
+
+/* THE BAND STAYS IN THE COMPANY COLUMN. It spanned `1 / -1` for one build,
+   which put the finding, the escalation line and Decide underneath AMOUNT,
+   STAGE and FORECAST — a deal's prose running along the full width of a table
+   whose other rows keep their words in one column. It reads as text that has
+   escaped its cell, because that is what it looks like.
+
+   Containing it is only half the fix, and the half that was actually broken is
+   below: the seven data cells were CENTRED against a tall company cell, which
+   is what put the name at the top of the row and its own figures fifty pixels
+   under it. Baseline alignment on the row is what makes the name and its
+   figures share a line; the detail can then stack under the name inside the
+   column it belongs to, which is where a reader expects it. */
+.pipeline__signal {
+  grid-column: 1;
+  display: grid;
+  justify-items: start;
+  align-items: start;
+  gap: var(--space-1-5);
+  max-width: none;
+  /* No top padding: the name cell above already carries its own bottom
+     padding, and the two together opened a 41px hole between a deal and its
+     own finding. */
+  padding: 0 var(--space-4) var(--space-4) var(--panel-pad);
+  cursor: pointer;
+}
+
+.pipeline__why {
+  grid-column: 1;
+  max-width: 74ch;
+  font-size: var(--text-secondary);
+  line-height: var(--text-secondary--line-height);
+  color: var(--ink-secondary);
+}
+
+/* THE SEPARATOR CAME OFF WITH THE FULL-WIDTH BAND. Two notes on one line
+   needed a mark between them, and a mark drawn on `::before` strands itself at
+   the head of the second line the moment the pair wraps — which, inside a
+   400px column, is always. Back in a column the notes are two short lines and
+   the space between them is the separator. */
+.pipeline__meta {
+  grid-column: 1;
+  display: block;
+}
+
+.pipeline__window,
+.pipeline__also {
+  display: block;
+  margin-top: 0;
+}
+
+.pipeline__meta .pipeline__also {
+  margin-top: var(--space-0-5);
+}
+
+/* Last in the stack, under the note it acts on.
+
+   `margin-left: var(--space-2)` DATES FROM WHEN IT SAT INLINE after the
+   sentence, and it survived two rearrangements: the name, the finding and both
+   notes start at 285 and the button's border started at 293. Eight pixels is
+   small enough to look like a mistake rather than an indent, which is exactly
+   what it was.
+
+   THE GAPS GROUP THE STACK, and they were 13 / 6 / 2 / 10 — the largest space
+   between the deal and its own finding, and near-identical spaces everywhere
+   else, so nothing read as belonging to anything. They are 8 / 6 / 2 / 16 now:
+   the name, the finding and its two notes close enough to be one block, and
+   the action set apart from it. */
+.pipeline__decide {
+  grid-column: 1;
+  grid-row: auto;
+  justify-self: start;
+  align-self: auto;
+  order: 3;
+  margin: var(--space-4) 0 0;
+}
+
+/* THE NAME CELL DOES NOT SET THE GAP UNDER THE NAME, which is why trimming it
+   alone changed nothing. The band is a grid item on the second row, so it
+   starts below the TALLEST item on the first — and that is the data cells at
+   12px top and bottom around a 20px line, not the name. All eight give the
+   4px back on rows that carry a band; plain rows keep their rhythm. */
+.pipeline__row:has(.pipeline__signal) > * {
+  padding-bottom: var(--space-2);
+}
+
+/* Spacing per item rather than one uniform gap, because the point is that they
+   are NOT uniform: the finding and its notes belong to the name, the action
+   does not belong to the notes. */
+.pipeline__signal {
+  gap: 0;
+}
+
+.pipeline__meta {
+  margin-top: var(--space-1-5);
+}
+
+/* ---- 2b · the row's cells sit on the company name's line -------------------
+   THIS IS THE ORIGINAL DEFECT AND IT IS THE ONE THAT MATTERS. Every cell was
+   `align-items: center` inside a row made tall by the company cell's stack, so
+   a deal's amount, stage, forecast, type, close date, last touch and next
+   meeting floated in the middle of a 150px row while the deal's own name sat
+   at the top of it. Baseline on the row puts the name and its seven figures on
+   one line, which is the only thing that makes the block underneath read as
+   belonging to the row above rather than as a paragraph between two rows.
+   ------------------------------------------------------------------------ */
+
+.pipeline__row {
+  align-items: baseline;
+}
+
+.pipeline__row > * {
+  align-items: baseline;
+}
+
+.pipeline__row > *:nth-child(1) {
+  align-items: baseline;
+}
+
+/* ---- 3 · the header lines up with its own column --------------------------
+   Two labels wrapped to two lines — LAST TOUCH and NEXT MEETING — in columns
+   10px and 4px short of what those words need at 11px with the caption's
+   tracking. The columns are wider now, and THAT CHANGE LIVES IN THE BASE RULE
+   rather than here: `.pipeline__head, .pipeline__row` is re-declared at 1360px
+   and again at 1100px, and a template restated at the end of this file wins
+   over both of them. It did, for one build: the columns stopped collapsing on
+   a narrow or zoomed viewport, the fixed widths overran the panel, and the
+   table was clipped after STAGE. A responsive rule can only be overridden by a
+   later one at the same specificity, so a base value belongs at the base.
+
+   WRAPPING IS NOT THE BUG, AND IT MUST STAY LEGAL. Below 1360 the columns are
+   deliberately narrower and those labels will wrap again. What was actually
+   wrong is that a wrapped label left-aligns its own lines inside a box that is
+   itself pushed right by `justify-content: flex-end` — so the header read left
+   while its figures read right. `text-align` fixes that at every width, which
+   `white-space: nowrap` could only ever have done at one.
+   ------------------------------------------------------------------------ */
+
+.th--numeric {
+  text-align: right;
+}
+
+/* `:last-child` stopped being the eighth cell the moment the band was appended
+   to signal rows, so the last column lost the panel padding the header still
+   had — a header and its figures 16px out of true, on the signal rows only. */
+.pipeline__row > *:nth-child(8) {
+  padding-right: var(--panel-pad);
 }

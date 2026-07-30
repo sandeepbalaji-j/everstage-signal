@@ -333,81 +333,117 @@ function AtRisk({ queued }: { queued: number }) {
     return acc;
   }, {});
 
+  /* The tests, as rows. They were a run-on sentence carrying three counts, and
+     a deal can meet more than one — so "2 of them meet at least one test: 2
+     with a signal nobody has decided about, 2 with nothing in the diary" read
+     as an arithmetic error rather than as the overlap it is. Two rows against
+     one stated total say the same thing and cannot be misread. */
+  const tests: { label: string; count: number }[] = [
+    { label: "A signal nobody has decided about", count: counts["undecided signal"] ?? 0 },
+    { label: "Nothing in the diary", count: counts["nothing booked"] ?? 0 },
+    {
+      label: `Quiet for more than ${risk.silenceThresholdDays} days`,
+      count: counts.quiet ?? 0,
+    },
+  ].filter((row) => row.count > 0);
+
+  /* The book, as rows. Three money figures were buried mid-sentence in a
+     paragraph a manager has to read twice to pull a number out of. */
+  const book: { label: string; value: string; strong?: boolean }[] = [
+    { label: "Carrying", value: formatMoney(TEAM_FORECAST.currentForecast) },
+    { label: "Against quota", value: formatMoney(TEAM_FORECAST.quota) },
+    {
+      label: "Without this Commit",
+      value: formatMoney(TEAM_FORECAST.currentForecast - risk.atRisk),
+      strong: true,
+    },
+  ];
+
   return (
     <section className="atrisk">
-      <h2 className="t-section">Commit at risk</h2>
+      {/* The title heads the PANEL rather than the left column. Both columns
+          then start level under it, which is the whole of why this block used
+          to read as two unrelated stacks: the right-hand paragraph was placed
+          on a grid row and bottom-aligned against the figure, so it began at a
+          height nothing else on the panel shared. */}
+      <h2 className="t-section atrisk__title">Commit at risk</h2>
 
-      <p className="atrisk__figure">{formatMoney(risk.atRisk)}</p>
+      <div className="atrisk__diagnosis">
+        <p className="atrisk__figure">{formatMoney(risk.atRisk)}</p>
 
-      <div className="atrisk__bar" role="presentation">
-        <div
-          className="atrisk__fill"
-          style={{ width: `${(share * 100).toFixed(1)}%` }}
-        />
+        <div className="atrisk__bar" role="presentation">
+          <div
+            className="atrisk__fill"
+            style={{ width: `${(share * 100).toFixed(1)}%` }}
+          />
+        </div>
+
+        <p className="atrisk__basis">
+          of <span className="t-mono">{formatMoney(risk.totalCommit)}</span> in
+          Commit across <span className="t-mono">{risk.commitDealCount}</span>{" "}
+          deals
+        </p>
+
+        <p className="atrisk__tests-label">
+          <span className="t-mono">{risk.deals.length}</span> of them meet at
+          least one test
+        </p>
+
+        <dl className="atrisk__rows">
+          {tests.map((row) => (
+            <div key={row.label} className="atrisk__row">
+              <dt className="atrisk__row-label">{row.label}</dt>
+              <dd className="atrisk__row-value">{row.count}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
-      <p className="atrisk__basis">
-        of <span className="t-mono">{formatMoney(risk.totalCommit)}</span> in
-        Commit across <span className="t-mono">{risk.commitDealCount}</span>{" "}
-        deals. <span className="t-mono">{risk.deals.length}</span> of them meet
-        at least one test:{" "}
-        {counts["undecided signal"] ? (
-          <>
-            <span className="t-mono">{counts["undecided signal"]}</span> with a
-            signal nobody has decided about
-            {counts["nothing booked"] || counts.quiet ? ", " : ""}
-          </>
-        ) : null}
-        {counts["nothing booked"] ? (
-          <>
-            <span className="t-mono">{counts["nothing booked"]}</span> with
-            nothing in the diary{counts.quiet ? ", " : ""}
-          </>
-        ) : null}
-        {counts.quiet ? (
-          <>
-            <span className="t-mono">{counts.quiet}</span> quiet for more than{" "}
-            <span className="t-mono">{risk.silenceThresholdDays}</span> days
-          </>
-        ) : null}
-        .
-      </p>
+      <div className="atrisk__meaning">
+        {/* The manager's voice, tying it to the meeting he is ten minutes away
+            from. Without this the panel is a statistic; with it, it is the
+            agenda. This is the one thing here that earns being prose. */}
+        <p className="atrisk__line">
+          That is the number your nine o'clock is about.{" "}
+          <span className="t-mono">{queued}</span> of these are below with a
+          decision attached. The rest are on the board and nobody has said
+          anything is wrong with them.
+        </p>
 
-      {/* The manager's voice, tying it to the meeting he is ten minutes away
-          from. Without this the panel is a statistic; with it, it is the
-          agenda. */}
-      <p className="atrisk__line">
-        That is the number your nine o'clock is about.{" "}
-        <span className="t-mono">{queued}</span> of these are below with a
-        decision attached. The rest are on the board and nobody has said
-        anything is wrong with them.
-      </p>
+        {/*
+          THE CARRYING FIGURES, moved off the footer and out of the paragraph.
 
-      {/*
-        THE CARRYING LINE, moved off the footer.
+          They used to sit at the bottom of the screen under the queue, which
+          made the forecasting half of the brief the quietest thing on the
+          manager's screen. Then they sat mid-sentence, which made a reader
+          hunt three money figures out of forty words of prose.
 
-        It used to sit at the bottom of the screen under the queue, which made
-        the forecasting half of the brief the quietest thing on the manager's
-        screen. It belongs here, under the figure it is the consequence of.
+          The subtraction is legitimate even though the two numbers come from
+          different places: `currentForecast` is an authored team figure
+          covering reps this prototype does not model deal by deal, but every
+          deal in `risk.atRisk` IS inside Rohit's book, so removing it from the
+          total is arithmetic rather than a category error.
+        */}
+        <dl className="atrisk__rows atrisk__rows--book">
+          {book.map((row) => (
+            <div key={row.label} className="atrisk__row">
+              <dt className="atrisk__row-label">{row.label}</dt>
+              <dd
+                className={`atrisk__row-value${
+                  row.strong ? " atrisk__row-value--strong" : ""
+                }`}
+              >
+                {row.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
 
-        The subtraction is legitimate even though the two numbers come from
-        different places: `currentForecast` is an authored team figure covering
-        reps this prototype does not model deal by deal, but every deal in
-        `risk.atRisk` IS inside Rohit's book, so removing it from the total is
-        arithmetic rather than a category error.
-      */}
-      <p className="atrisk__whole">
-        Across the whole book you are carrying{" "}
-        <span className="t-mono">{formatMoney(TEAM_FORECAST.currentForecast)}</span>{" "}
-        against{" "}
-        <span className="t-mono">{formatMoney(TEAM_FORECAST.quota)}</span>. Lose
-        the Commit above and you land at{" "}
-        <span className="t-mono">
-          {formatMoney(TEAM_FORECAST.currentForecast - risk.atRisk)}
-        </span>
-        , and you find that out in the last fortnight of the quarter when there
-        is nothing left to replace it with.
-      </p>
+        <p className="atrisk__whole">
+          You find that out in the last fortnight of the quarter, when there is
+          nothing left to replace it with.
+        </p>
+      </div>
     </section>
   );
 }

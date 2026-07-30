@@ -78,8 +78,12 @@ export default function FollowUp({
               {account?.name} · written from the{" "}
               <span className="t-mono">{formatDuration(call.durationMinutes)}</span>{" "}
               call on{" "}
-              <span className="t-mono">{formatDay(call.startedAt)}</span>, while
-              Priya was still in the car park.
+              {/* SECOND PERSON. This read "while Priya was still in the car
+                  park" — the screen narrating the user to herself, which is
+                  the case-study voice Phase 37 took out of every other screen
+                  and missed here. */}
+              <span className="t-mono">{formatDay(call.startedAt)}</span>,
+              before you were back at your desk.
             </p>
           </div>
           <dl className="band__stats">

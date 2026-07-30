@@ -168,6 +168,43 @@ export default function CrmRecord({
                   value
                 )}
 
+                {/*
+                  THE PROVENANCE SITS UNDER THE VALUE IT DESCRIBES.
+
+                  It used to share the right-hand cell with Edit and Keep,
+                  which put three unrelated things — a date, a disclosure and
+                  two controls — in one nowrap flex row four pixels apart, and
+                  made the stamp the most clickable-looking element in a row
+                  where it is the least consequential. "Written 19 Feb" is a
+                  fact about this value; it belongs beside the value, and the
+                  last column belongs to the controls alone.
+                */}
+                <span className="crm__meta">
+                  <button
+                    type="button"
+                    className="crm__stamp"
+                    aria-expanded={open}
+                    onClick={() => setExpanded(open ? null : f.field)}
+                  >
+                    {/* Three authors, three stamps, and the date has to follow
+                        the value rather than the row. Keeping a conflict adopts
+                        what the call said, so the stamp moves to the call's date
+                        — leaving it on the rep's date would credit her with a
+                        sentence she did not write. */}
+                    {kept
+                      ? "kept by you"
+                      : f.byRep
+                        ? "you wrote this"
+                        : "written"}{" "}
+                    {formatDay(
+                      kept && f.suggestion ? f.suggestion.heardAt : f.writtenAt
+                    )}
+                  </button>
+                  {edited ? (
+                    <span className="crm__edited">edited by you</span>
+                  ) : null}
+                </span>
+
                 {open && f.previousValue !== null ? (
                   <span className="crm__previous">
                     was <span className="crm__struck">{f.previousValue}</span>
@@ -175,9 +212,6 @@ export default function CrmRecord({
                 ) : null}
                 {open && f.previousValue === null ? (
                   <span className="crm__previous">was empty</span>
-                ) : null}
-                {edited ? (
-                  <span className="crm__edited">edited by you</span>
                 ) : null}
 
                 {/*
@@ -231,57 +265,37 @@ export default function CrmRecord({
                 ) : null}
               </span>
 
-              <span className="crm__written">
-                <button
-                  type="button"
-                  className="crm__stamp"
-                  aria-expanded={open}
-                  onClick={() => setExpanded(open ? null : f.field)}
-                >
-                  {/* Three authors, three stamps, and the date has to follow
-                      the value rather than the row. Keeping a conflict adopts
-                      what the call said, so the stamp moves to the call's date
-                      — leaving it on the rep's date would credit her with a
-                      sentence she did not write. */}
-                  {kept
-                    ? "kept by you"
-                    : f.byRep
-                      ? "you wrote this"
-                      : "written"}{" "}
-                  {formatDay(
-                    kept && f.suggestion ? f.suggestion.heardAt : f.writtenAt
-                  )}
-                </button>
-
-                {readOnly ? null : (
-                  <span className="writes__actions">
+              {/* The last cell is controls and nothing else. On the manager's
+                  read-only view it renders nothing at all, and the value takes
+                  the width back rather than leaving a column of air. */}
+              {readOnly ? null : (
+                <span className="crm__written">
+                  <button
+                    type="button"
+                    className="crm__action"
+                    onClick={() => {
+                      setDraft(value);
+                      setEditing(isEditing ? null : f.field);
+                    }}
+                  >
+                    {isEditing ? "Done" : "Edit"}
+                  </button>
+                  {/* Keep disappears once it has been used. A control that
+                      does the same thing twice teaches nothing happened the
+                      first time. */}
+                  {kept || f.suggestion ? null : (
                     <button
                       type="button"
                       className="crm__action"
-                      onClick={() => {
-                        setDraft(value);
-                        setEditing(isEditing ? null : f.field);
-                      }}
+                      onClick={() =>
+                        dispatch({ type: "acceptWrite", writeId: f.writeId })
+                      }
                     >
-                      {isEditing ? "Done" : "Edit"}
+                      Keep
                     </button>
-                    {/* Keep disappears once it has been used. A control that
-                        does the same thing twice teaches nothing happened the
-                        first time. */}
-                    {kept || f.suggestion ? null : (
-                      <button
-                        type="button"
-                        className="crm__action"
-                        onClick={() =>
-                          dispatch({ type: "acceptWrite", writeId: f.writeId })
-                        }
-                      >
-                        Keep
-                      </button>
-                    )}
-                  </span>
-                )}
-              </span>
+                  )}
+                </span>
+              )}
             </div>
           );
         })}

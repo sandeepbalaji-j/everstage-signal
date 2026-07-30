@@ -9,7 +9,9 @@ import { useApp } from "../state/AppState";
 import type { TimelineEntry } from "../components/primitives";
 import {
   getAccountForDeal,
+  getCallById,
   getCallsForDeal,
+  getCrmRecord,
   getDraftedEmail,
   getDealById,
   getEmailsForDeal,
@@ -36,6 +38,9 @@ import { formatDay, formatDuration, formatMoney } from "../lib/format";
 /** The morning after the call. */
 const NOW = "2026-02-21T09:10:00+00:00";
 
+/** Small counts are words. The same table the capture screen already uses. */
+const COUNT_WORDS = ["", "One", "Two", "Three", "Four"];
+
 export default function DealView({
   dealId,
   onNext,
@@ -49,6 +54,18 @@ export default function DealView({
   const facts = getRetrievedFacts(dealId);
   const sent = state.emailStatus === "sent";
   const deal = getDealById(dealId);
+  /* The three panels in the left column, counted by whether they have anything
+     in them. The header says how many, so it cannot say three above two empty
+     states. */
+  const done = [draft, getCrmRecord(dealId).length > 0, facts.length > 0].filter(
+    Boolean
+  ).length;
+  /* The day the earliest retrieved fact was said, read off the call it cites
+     rather than written into the heading. */
+  const factCall = facts[0]?.evidence.callId
+    ? getCallById(facts[0].evidence.callId)
+    : undefined;
+  const factDay = factCall ? formatDay(factCall.startedAt) : null;
 
   // The rail, built from the record. Calls, emails, and signals interleaved on
   // their real timestamps, then the silence.
@@ -129,9 +146,22 @@ export default function DealView({
         <div className="band__inner band__inner--split">
           <div>
             <h1 className="t-display">{account?.name}</h1>
+            {/* COUNTED, NOT ASSERTED. "Three things" was a literal, and this
+                screen is parameterised — on Arka there is no draft and nothing
+                retrieved, so the header promised three things above a panel
+                saying there is no draft and a panel saying nothing has been
+                retrieved yet. The count is the panels that actually have
+                something in them. */}
             <p className="band__sub">
-              Three things done while you were on other calls. All of them
-              editable, none of them sent.
+              {done === 0
+                ? "Nothing on this deal has needed writing up yet. The record below is as it stands."
+                : `${COUNT_WORDS[done] ?? done} ${
+                    done === 1 ? "thing" : "things"
+                  } done while you were on other calls. ${
+                    done === 1
+                      ? "Editable, and not sent."
+                      : "All of them editable, none of them sent."
+                  }`}
             </p>
           </div>
           {deal ? (
@@ -146,7 +176,16 @@ export default function DealView({
           <section className="payback__section">
             <div className="payback__section-head">
               <h2 className="payback__section-title">Follow-up, drafted</h2>
-              <p className="payback__section-note">{sent ? "Sent" : "Not sent"}</p>
+              {/* A STATUS FOR A THING THAT EXISTS. "Not sent" was printed
+                  unconditionally, so a deal with no draft got a panel headed
+                  "Follow-up, drafted / Not sent" over the words "No draft for
+                  this one." The status describes a draft; with no draft there
+                  is nothing for it to describe. */}
+              {draft ? (
+                <p className="payback__section-note">
+                  {sent ? "Sent" : "Not sent"}
+                </p>
+              ) : null}
             </div>
 
             {draft ? (
@@ -222,11 +261,18 @@ export default function DealView({
           <section className="payback__section">
             <div className="payback__section-head">
               <h2 className="payback__section-title">Before your next call</h2>
-              <p className="payback__section-note">
-                Said on 12 January.
-                <br />
-                Never made it into the record.
-              </p>
+              {/* THE DATE IS THE FIRST FACT'S, AND THE NOTE ONLY EXISTS IF
+                  THERE IS ONE. "Said on 12 January" was a literal from
+                  Sundaram's fixture printed on every deal, so a deal with
+                  nothing retrieved carried a note asserting something was said
+                  on a specific day directly above "Nothing retrieved yet." */}
+              {factDay ? (
+                <p className="payback__section-note">
+                  Said on {factDay}.
+                  <br />
+                  Never made it into the record.
+                </p>
+              ) : null}
             </div>
 
             {facts.length === 0 ? (

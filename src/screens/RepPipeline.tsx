@@ -414,9 +414,16 @@ export default function RepPipeline({
                 onClick={() => onSort(col.key)}
               >
                 {col.label}
-                <span className="th__caret" aria-hidden="true">
-                  {sort?.key === col.key ? (sort.dir === 1 ? "▲" : "▼") : ""}
-                </span>
+                {/* THE EMPTY SPAN WAS NOT FREE. `.th` is a flex row with a 4px
+                    gap, so an always-rendered caret span cost its gap whether
+                    it had a glyph in it or not — and on a right-aligned header
+                    that gap pushed every numeric label 4px left of the digits
+                    it labels. It renders only where it sorts now. */}
+                {sort?.key === col.key ? (
+                  <span className="th__caret" aria-hidden="true">
+                    {sort.dir === 1 ? "▲" : "▼"}
+                  </span>
+                ) : null}
               </button>
             ))}
           </div>
@@ -455,7 +462,19 @@ export default function RepPipeline({
               }}
             >
 
-              <span>
+              {/*
+                THE NAME IS THE CELL. Nothing else.
+
+                This cell used to stack five things — the name, the finding, the
+                Decide control, the escalation window and the "+N more" line —
+                which made the row 150px tall while the seven data cells beside
+                it were single lines centred in that height. So the company name
+                sat at the top of the row and its own amount, stage and close
+                date sat fifty pixels below it, aligned with nothing. A table
+                row whose subject and figures are not on the same line has
+                stopped being a table row.
+              */}
+              <span className="pipeline__name">
                 <a
                   href={`#/rep/deal/${deal.id}`}
                   className="pipeline__company"
@@ -467,42 +486,6 @@ export default function RepPipeline({
                 >
                   {account?.name}
                 </a>
-                {signal ? (
-                  <span className="pipeline__signal">
-                    {/* Only the sentence clamps. The window and the
-                        "+N more" line are separate facts and must survive. */}
-                    <span className="pipeline__why">
-                      {signal.whyItMatters}
-                    </span>
-                    <a
-                      href={`#/rep/signal/${signal.id}/decide`}
-                      className="pipeline__decide"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onOpenSignal(signal.id);
-                      }}
-                    >
-                      {/* The arrow is a ::after rather than a span, so it
-                          stays out of the link's accessible name and out of
-                          the DOM the accent budget is counted against. */}
-                      Decide
-                    </a>
-                    {/* The stakes, before she picks. A rep should not learn
-                        how long she has by opening the screen that asks her
-                        to choose. */}
-                    <span className="pipeline__window">
-                      goes to {DANIEL.name.split(" ")[0]} in{" "}
-                      {formatWindow(signal.escalationWindowHours)} unless you
-                      resolve it
-                    </span>
-                    {alsoOn > 0 ? (
-                      <span className="pipeline__also">
-                        +{alsoOn} more signal{alsoOn > 1 ? "s" : ""} on this
-                        deal
-                      </span>
-                    ) : null}
-                  </span>
-                ) : null}
               </span>
               <span className="pipeline__amount">{formatMoney(deal.amount)}</span>
               <span className="pipeline__stage">
@@ -555,6 +538,57 @@ export default function RepPipeline({
                   <span className="pipeline__meeting--none">none booked</span>
                 </span>
               )}
+
+              {/*
+                THE FINDING, ON ITS OWN BAND UNDER THE ROW.
+
+                It spans every column, so the sentence is not squeezed into the
+                name's width and the row above it can be a row. Three levels
+                instead of five: the deal and its figures, then what fired,
+                then when it travels. Decide sits at the right of the band, in
+                the same place on every row that has one, which is where a
+                reader looks for the action on a table row.
+              */}
+              {signal ? (
+                <span className="pipeline__signal">
+                  {/* Only the sentence clamps. The window and the "+N more"
+                      line are separate facts and must survive. */}
+                  <span className="pipeline__why">{signal.whyItMatters}</span>
+
+                  {/* The stakes, before she picks. A rep should not learn how
+                      long she has by opening the screen that asks her to
+                      choose. The "+N more" line joins it rather than starting
+                      a fourth stacked row of its own: both are notes about the
+                      same finding. */}
+                  <span className="pipeline__meta">
+                    <span className="pipeline__window">
+                      goes to {DANIEL.name.split(" ")[0]} in{" "}
+                      {formatWindow(signal.escalationWindowHours)} unless you
+                      resolve it
+                    </span>
+                    {alsoOn > 0 ? (
+                      <span className="pipeline__also">
+                        +{alsoOn} more signal{alsoOn > 1 ? "s" : ""} on this
+                        deal
+                      </span>
+                    ) : null}
+                  </span>
+
+                  <a
+                    href={`#/rep/signal/${signal.id}/decide`}
+                    className="pipeline__decide"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onOpenSignal(signal.id);
+                    }}
+                  >
+                    {/* The arrow is a ::after rather than a span, so it stays
+                        out of the link's accessible name and out of the DOM
+                        the accent budget is counted against. */}
+                    Decide
+                  </a>
+                </span>
+              ) : null}
             </div>
           );
         })}
