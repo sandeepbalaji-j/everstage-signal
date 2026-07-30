@@ -180,7 +180,14 @@ export default function CrmRecord({
                   last column belongs to the controls alone.
                 */}
                 <span className="crm__meta">
+                  {/* KEYED ON WHAT THE STAMP SAYS, so that keeping a write
+                      remounts it and the confirmation plays. React updates a
+                      text node in place otherwise, which is why the row used
+                      to change its own provenance between two frames with
+                      nothing to say it had. The key is the state, not a
+                      counter: it changes exactly when the words do. */}
                   <button
+                    key={kept ? "kept" : f.byRep ? "rep" : "signal"}
                     type="button"
                     className="crm__stamp"
                     aria-expanded={open}

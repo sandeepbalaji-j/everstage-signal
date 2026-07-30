@@ -41,13 +41,7 @@ const NOW = "2026-02-21T09:10:00+00:00";
 /** Small counts are words. The same table the capture screen already uses. */
 const COUNT_WORDS = ["", "One", "Two", "Three", "Four"];
 
-export default function DealView({
-  dealId,
-  onNext,
-}: {
-  dealId: string;
-  onNext?: () => void;
-}) {
+export default function DealView({ dealId }: { dealId: string }) {
   const { state, dispatch } = useApp();
   const account = getAccountForDeal(dealId);
   const draft = getDraftedEmail(dealId);
@@ -302,11 +296,6 @@ export default function DealView({
         </aside>
       </div>
 
-      <div className="payback__next">
-        <Button variant="secondary" onClick={onNext}>
-          See what Rohit gets
-        </Button>
-      </div>
     </main>
   );
 }

@@ -1542,11 +1542,9 @@
   white-space: nowrap;
 }
 
-.payback__next {
-  margin-top: var(--space-12);
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--hairline);
-}
+/* `.payback__next` was the rule and the margin under the three "next screen"
+   buttons. The buttons are gone and so is it — a dead rule for a class nothing
+   renders is the thing three of these passes have now found. */
 
 /* ----------------------------------------------------------------------------
    REP PIPELINE — Priya's book of business

@@ -7598,3 +7598,166 @@
 .pipeline__row > *:nth-child(8) {
   padding-right: var(--panel-pad);
 }
+
+/* ============================================================================
+   PHASE 42 · CONSEQUENCE MOTION
+
+   The build had arrival motion and almost no consequence motion. Measured by
+   driving the real interactions and counting `document.getAnimations()`: the
+   page entry, the row stagger and the receipt expansion all run, and then
+   **sending the drafted follow-up — the most consequential control on the deal
+   screen — produced zero running animations.** Keeping a CRM write, dismissing
+   a queue row and opening any of the three top-bar menus produced none either.
+
+   So the prototype animated when you ARRIVED somewhere and sat still when you
+   DID something, which is the wrong way round and is exactly what "a bit
+   static" describes: nothing the product does acknowledges that you did it.
+
+   Everything here obeys the rule this system already had — motion explains a
+   state change or it does not exist — and every duration is a token, so the
+   `prefers-reduced-motion` block that zeroes those tokens turns all of it off
+   without a second list to maintain. Transform and opacity only.
+   ========================================================================== */
+
+/* ---- 1 · surfaces that appear from nothing --------------------------------
+   A menu that is absent one frame and complete the next reads as a repaint.
+   6px is enough to say the panel came from the control that opened it, and
+   the transform origin puts the scale under the button rather than the
+   middle of the screen.
+   ------------------------------------------------------------------------ */
+
+.menu {
+  transform-origin: top right;
+  animation: menu-in var(--dur-reveal) var(--ease-out) both;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+/* The global search results, which open under a field the user is typing in.
+   No scale here: the list is anchored to the field's own left edge and a
+   scaling list under a caret reads as the field moving. */
+.topbar__results {
+  animation: results-in var(--dur-hover) var(--ease-out) both;
+}
+
+@keyframes results-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* The pipeline's inline filter field. It replaces a text control at the head
+   of the table, so it grows from that control's own edge. */
+.sift__input {
+  animation: sift-in var(--dur-reveal) var(--ease-out) both;
+  transform-origin: right center;
+}
+
+@keyframes sift-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.94);
+  }
+}
+
+/* ---- 2 · the draft is sent ------------------------------------------------
+   Three buttons are replaced by one sentence. It was an instant swap, on the
+   one control in the product that says something left the building. The
+   confirmation resolves rather than appearing: this is the same `resolve-in`
+   shape the Crystal panel uses when its sentence settles, because it is the
+   same kind of moment.
+   ------------------------------------------------------------------------ */
+
+.draft__sent,
+.followup__sent {
+  animation: sent-in var(--dur-resolve) var(--ease-out) both;
+}
+
+@keyframes sent-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+/* ---- 3 · a CRM write is kept ----------------------------------------------
+   The stamp stops saying "written" and starts saying "kept by you", and the
+   Keep control disappears. Both happened between frames. The stamp is keyed on
+   its own state in `CrmRecord`, so React remounts it and this plays; the row
+   marks itself once and goes quiet again.
+   ------------------------------------------------------------------------ */
+
+.crm__stamp {
+  animation: stamp-in var(--dur-reveal) var(--ease-out) both;
+}
+
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+/* ---- 4 · a queue row is deferred ------------------------------------------
+   "Not now" removed the row between frames, so five deals became four with no
+   account of which one left. The row now collapses through its own height and
+   the ones below it close the gap — `grid-template-rows: 0fr → 1fr` is the
+   same mechanism the capture screen's reveal already uses, and it is the only
+   way to animate to a height nobody has measured.
+   ------------------------------------------------------------------------ */
+
+.queue__row[data-leaving="true"] {
+  display: grid;
+  grid-template-rows: 1fr;
+  overflow: hidden;
+  animation: row-out var(--dur-reveal) var(--ease-exit) both;
+  pointer-events: none;
+}
+
+@keyframes row-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.995);
+  }
+}
+
+/* ---- 5 · the table is re-ordered -----------------------------------------
+   Sorting a column re-ran the entry stagger: nineteen rows faded up from
+   nothing, which says "this table just arrived" when what happened is that
+   the rows you were already reading moved. `RepPipeline` measures each row
+   before the sort and again after, and hands the difference back as a
+   transform to animate away — so a row you were looking at travels to where
+   it now belongs and you can follow it. This is the one animation in the
+   build that is genuinely explaining a data change rather than dressing one.
+   ------------------------------------------------------------------------ */
+
+.pipeline__row[data-sliding="true"] {
+  transition: transform var(--dur-reveal) var(--ease-out);
+  animation: none;
+}
+
+.pipeline__row[data-settling="true"] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .topbar__results,
+  .sift__input,
+  .draft__sent,
+  .followup__sent,
+  .crm__stamp,
+  .queue__row[data-leaving="true"] {
+    animation: none;
+  }
+
+  .pipeline__row[data-sliding="true"] {
+    transition: none;
+  }
+}

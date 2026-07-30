@@ -267,21 +267,25 @@ export default function App() {
             onConfirm={(dealId) => go(`/rep/deal/${dealId}`)}
           />
         );
+      /*
+       * THE "NEXT SCREEN" BUTTONS ARE GONE, and with them the last of the
+       * slideshow. Three screens ended with a secondary button on the ground
+       * that walked the reviewer to whichever screen came next in the story —
+       * "See what Rohit gets", "See the same nine weeks, twice", "Switch back
+       * to Priya, when it gets one wrong". They were Phase 12's answer to dead
+       * ends, and they were a narrator's voice inside the product: a rep
+       * looking at her own deal is not offered a link to her manager's queue.
+       *
+       * The guided tour is the thing that walks somebody through the story,
+       * and it has its own Back and Next. Turn it off and the addresses are
+       * still all there.
+       */
       case "rep-deal":
-        return <DealView dealId={route.dealId} onNext={() => go("/manager/queue")} />;
+        return <DealView dealId={route.dealId} />;
       case "rep-correct":
-        return (
-          <SignalCorrection
-            signalId={route.signalId}
-            onNext={() => go("/compare")}
-          />
-        );
+        return <SignalCorrection signalId={route.signalId} />;
       case "manager-queue":
-        return (
-          <ManagerQueue
-            onNext={() => go("/rep/signal/sig-ark-competitor/correct")}
-          />
-        );
+        return <ManagerQueue />;
       case "manager-deal":
         return <ManagerDeal dealId={route.dealId} />;
       case "manager-team":

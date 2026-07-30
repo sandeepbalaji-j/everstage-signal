@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, EmptyState, Receipt } from "../components/primitives";
 import { useApp } from "../state/AppState";
 import {
@@ -115,10 +115,39 @@ function statusLine(signal: ReturnType<typeof getSignalById>) {
 
 function QueueRow({ item, index = 0 }: { item: QueueItem; index?: number }) {
   const [composing, setComposing] = useState<string | null>(null);
+  /*
+   * DEFERRING A ROW HAS TO OUTLIVE THE ROW BY ONE ANIMATION.
+   *
+   * "Not now" dispatched straight to the store, the filter dropped the item,
+   * and five deals became four between two frames with nothing to say which
+   * one had gone. An exit animation cannot run on an element React has
+   * already unmounted, so the row marks itself as leaving, collapses, and
+   * dispatches when it is done. The store is still the only thing that knows
+   * the row is deferred — this just delays telling it by 200ms.
+   *
+   * IT IS A TIMER RATHER THAN `onAnimationEnd`, for two reasons and both of
+   * them are correctness rather than taste. Under `prefers-reduced-motion` the
+   * exit animation is `none`, so the event never fires and the row would sit
+   * there having swallowed a click. And React's animation events bubble, so a
+   * descendant finishing any animation during the leaving window would have
+   * dismissed the row early. A timer that reads the same preference the
+   * stylesheet reads cannot do either.
+   */
+  const [leaving, setLeaving] = useState(false);
   /* Opening the surrounding conversation IS opening the recording, so the
      expansion is what the visibility line keys off. */
   const [opened, setOpened] = useState(false);
   const { resolveSignal, dispatch } = useApp();
+
+  useEffect(() => {
+    if (!leaving) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const id = window.setTimeout(
+      () => dispatch({ type: "dismissQueueRow", signalId: item.signalId }),
+      still ? 0 : 200
+    );
+    return () => window.clearTimeout(id);
+  }, [leaving, dispatch, item.signalId]);
   const seeded = getSignalById(item.signalId);
   const signal = seeded ? resolveSignal(seeded) : undefined;
   const deal = getDealById(item.dealId);
@@ -135,6 +164,7 @@ function QueueRow({ item, index = 0 }: { item: QueueItem; index?: number }) {
   return (
     <article
       className="queue__row"
+      data-leaving={leaving ? "true" : undefined}
       style={{ "--i": Math.min(index, 12) } as React.CSSProperties}
     >
       {/* The rail. When the evidence existed — not when the row was built.
@@ -253,12 +283,7 @@ function QueueRow({ item, index = 0 }: { item: QueueItem; index?: number }) {
                     key={action}
                     variant={variant}
                     onClick={() =>
-                      isDefer
-                        ? dispatch({
-                            type: "dismissQueueRow",
-                            signalId: item.signalId,
-                          })
-                        : setComposing(action)
+                      isDefer ? setLeaving(true) : setComposing(action)
                     }
                   >
                     {action}
@@ -448,7 +473,7 @@ function AtRisk({ queued }: { queued: number }) {
   );
 }
 
-export default function ManagerQueue({ onNext }: { onNext?: () => void }) {
+export default function ManagerQueue() {
   const { state, resolveSignal } = useApp();
   const [openRow, setOpenRow] = useState<string | null>(null);
 
@@ -555,11 +580,6 @@ export default function ManagerQueue({ onNext }: { onNext?: () => void }) {
         </section>
       ) : null}
 
-      <div className="payback__next">
-        <Button variant="secondary" onClick={onNext}>
-          Switch back to Priya, when it gets one wrong
-        </Button>
-      </div>
     </main>
   );
 }

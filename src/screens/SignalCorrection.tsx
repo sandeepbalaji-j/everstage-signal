@@ -34,13 +34,7 @@ import type { DismissalReason } from "../data";
  * went, which is the only thing that would make her bother a second time.
  */
 
-export default function SignalCorrection({
-  signalId,
-  onNext,
-}: {
-  signalId: string;
-  onNext?: () => void;
-}) {
+export default function SignalCorrection({ signalId }: { signalId: string }) {
   const { dispatch, state } = useApp();
   const signal = getSignalById(signalId);
   const deal = signal ? getDealById(signal.dealId) : undefined;
@@ -214,11 +208,6 @@ export default function SignalCorrection({
       </aside>
       </div>
 
-      <div className="payback__next">
-        <Button variant="secondary" onClick={onNext}>
-          See the same nine weeks, twice
-        </Button>
-      </div>
     </main>
   );
 }

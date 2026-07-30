@@ -2595,3 +2595,92 @@ you can act, an amber reserved for elapsed and remaining time, and three voices 
 Schibsted Grotesk, Inter, IBM Plex Mono. It is the design system of the FinOps
 bill-verification cockpit, carrying this product's argument. What it refuses is what it
 always refused: no health score, no colour-coded rows, no red/amber/green on any deal.
+
+- **Phase 42 · CONSEQUENCE MOTION.** The build had arrival motion and almost no
+  consequence motion, and that is the whole diagnosis of "a bit static".
+  Measured by driving the real interactions and counting
+  `document.getAnimations()`: page entry, the row stagger and the receipt
+  expansion all run — and then **sending the drafted follow-up, the most
+  consequential control on the deal screen, produced ZERO running animations.**
+  Keeping a CRM write, deferring a queue row and opening any of the three top
+  bar menus produced none either. The prototype animated when you ARRIVED
+  somewhere and sat still when you DID something, which is the wrong way round:
+  nothing the product did acknowledged that you had done it.
+
+  Six moments, all of them state changes, because the rule this system already
+  had is that motion explains a state change or does not exist.
+
+  - **The menus and the two search fields** appeared complete between frames,
+    which reads as a repaint. 6px and a 0.98 scale from the corner they were
+    opened from; the results list under the global search does not scale,
+    because a scaling list under a caret reads as the field moving.
+  - **The draft is sent.** Three buttons become one sentence, and it now
+    resolves in the same shape the Crystal panel uses when its sentence
+    settles, since it is the same kind of moment.
+  - **A CRM write is kept.** The stamp stops saying "written" and starts
+    saying "kept by you", and the Keep control goes. Both happened between
+    frames. The stamp is keyed on its own state, so React remounts it and the
+    confirmation plays — **keyed on the state rather than a counter, so it
+    changes exactly when the words do.** Verified: keeping one write remounts
+    exactly one of the seven stamps.
+  - **A queue row is deferred.** "Not now" removed the row between frames, so
+    five deals became four with no account of which had gone. The row collapses
+    and the next one from the overflow takes its slot.
+  - **The table is re-ordered.** Sorting re-ran the entry stagger — nineteen
+    rows fading up from nothing, which says "this table just arrived" when what
+    happened is that rows you were reading MOVED. Measured 22 running
+    animations on one header click, because moving a DOM node restarts its CSS
+    animation. `RepPipeline` now measures every row before the sort and again
+    after, and hands each the difference back as a transform to animate away.
+    Measured after: **16 rows travel, and the arrival stagger is suppressed for
+    the whole gesture** — a row cannot both be arriving and be moving from
+    somewhere.
+
+  **TWO CORRECTNESS NOTES, both about exits.** An exit animation cannot run on
+  an element React has already unmounted, so the queue row marks itself as
+  leaving and dispatches when it is done. That dispatch is a TIMER and not
+  `onAnimationEnd`, for two reasons that are both correctness: under
+  `prefers-reduced-motion` the exit animation is `none`, so the event never
+  fires and the row would sit there having swallowed a click; and React's
+  animation events bubble, so a descendant finishing anything during the
+  leaving window would have dismissed the row early.
+
+  **NO ANIMATION LIBRARY.** Every duration is one of the five existing tokens,
+  which means the `prefers-reduced-motion` block that already zeroes those
+  tokens turns all of this off without a second list to maintain. Transform and
+  opacity only. A CSS transition is the right size of tool for a 200ms
+  acknowledgement, and a 30-50KB runtime in a bundle that has to open from a
+  USB stick is not.
+
+  Verified: reduced motion returns **0 running animations** on all six moments
+  and every one still works — the queue row still defers, the table still
+  sorts; typecheck clean; 0 overlaps and no horizontal overflow across eight
+  routes at rest; standalone rebuilt at 677 kB.
+
+- **Phase 43 · THE "NEXT SCREEN" BUTTONS ARE GONE, and with them the last of
+  the slideshow.** Three screens ended with a secondary button sitting on the
+  ground under a full-width rule, walking the reviewer to whichever screen came
+  next in the story: *See what Rohit gets* on the deal view, *See the same nine
+  weeks, twice* on the correction, *Switch back to Priya, when it gets one
+  wrong* on the queue.
+
+  They were Phase 12's answer to dead ends and they were a narrator's voice
+  inside the product. **A rep looking at her own deal is not offered a link to
+  her manager's queue**, and a manager triaging his Monday is not offered one
+  labelled with a rep's first name and a plot point. Every other sentence on
+  these screens was swept for exactly this in Phase 37; these were the same
+  fault wearing a button.
+
+  The guided tour is the thing that walks somebody through the story and it has
+  its own Back and Next, verified running all seven steps after the removal.
+  Also removed: three now-unused `onNext` props and their wiring in `App.tsx`,
+  and `.payback__next`, whose rule and margin nothing rendered any more.
+
+  **WHAT IT COSTS, stated rather than discovered later.** `/compare` and
+  `/rep/signal/:id/correct` now have **no entry point in the product outside
+  the tour**. Both are story screens rather than places a rep navigates to, both
+  are in the deck's deep-link list, and both are tour steps 4 and 7 — but a
+  reviewer who takes *Explore on your own* will not find them. If either ever
+  needs finding without the tour, that is the gap to close, and the answer is a
+  real place in the navigation rather than a button at the foot of an unrelated
+  screen.

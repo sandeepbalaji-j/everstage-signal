@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "../components/primitives";
 import {
   NOW,
@@ -270,7 +270,86 @@ export default function RepPipeline({
      rule line above the group says so, because a sorted table whose stated
      ordering no longer holds is worse than one that never claimed an order. */
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 } | null>(null);
-  const onSort = (key: SortKey) =>
+
+  /*
+   * THE ROWS TRAVEL TO WHERE THEY NOW BELONG.
+   *
+   * Sorting a column used to re-run the entry stagger — nineteen rows fading
+   * up from nothing, which says "this table just arrived" when what actually
+   * happened is that rows you were already reading moved. Measured: 22 running
+   * animations on a single header click. Moving a DOM node restarts its CSS
+   * animation, so React reordering the list replayed every row's arrival.
+   *
+   * So: record where every row is before the sort, and on the frame after it,
+   * hand each row the difference back as a transform and let it animate away.
+   * A row you are watching slides to its new position and you can follow it,
+   * which is the only reason to animate a sort at all.
+   *
+   * Rows are identified by deal id rather than by index, because index is the
+   * thing that just changed.
+   */
+  const rowTops = useRef(new Map<string, number>());
+
+  const measure = () => {
+    const map = new Map<string, number>();
+    document.querySelectorAll<HTMLElement>("[data-deal]").forEach((el) => {
+      const id = el.dataset.deal;
+      if (id) map.set(id, el.getBoundingClientRect().top);
+    });
+    rowTops.current = map;
+  };
+
+  useLayoutEffect(() => {
+    const previous = rowTops.current;
+    if (previous.size === 0) return;
+    rowTops.current = new Map();
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const moved: HTMLElement[] = [];
+    document.querySelectorAll<HTMLElement>("[data-deal]").forEach((el) => {
+      const id = el.dataset.deal;
+      const before = id ? previous.get(id) : undefined;
+      if (before === undefined) return;
+      const delta = before - el.getBoundingClientRect().top;
+      /* Sub-pixel drift is not a move. Animating it would put a transition on
+         every row of a table where two of them actually changed places. */
+      if (Math.abs(delta) < 1) return;
+      /* The entry stagger is suppressed for the whole gesture: a row cannot
+         both be arriving and be moving from somewhere. */
+      el.dataset.settling = "true";
+      el.style.transform = `translateY(${delta}px)`;
+      moved.push(el);
+    });
+    if (moved.length === 0) return;
+
+    const frame = requestAnimationFrame(() => {
+      moved.forEach((el) => {
+        el.dataset.sliding = "true";
+        el.style.transform = "";
+      });
+    });
+
+    const done = window.setTimeout(() => {
+      moved.forEach((el) => {
+        delete el.dataset.sliding;
+        delete el.dataset.settling;
+      });
+    }, 260);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(done);
+      moved.forEach((el) => {
+        el.style.transform = "";
+        delete el.dataset.sliding;
+        delete el.dataset.settling;
+      });
+    };
+  }, [sort]);
+
+  const onSort = (key: SortKey) => {
+    measure();
     setSort((prev) =>
       prev?.key === key
         ? prev.dir === 1
@@ -278,6 +357,7 @@ export default function RepPipeline({
           : null
         : { key, dir: 1 }
     );
+  };
 
   const [active, setActive] = useState<Set<string>>(new Set());
   const toggle = (key: string) =>
@@ -453,6 +533,7 @@ export default function RepPipeline({
             <div
               key={deal.id}
               data-row
+              data-deal={deal.id}
               className="pipeline__row"
               data-signal={signal ? "true" : undefined}
               style={{ "--i": Math.min(index, 12) } as React.CSSProperties}
